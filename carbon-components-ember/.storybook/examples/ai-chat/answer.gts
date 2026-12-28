@@ -8,13 +8,13 @@ import ConversationalSearchShell, {
 } from '../../../src/components/ai-chat/conversational-search-shell.gts';
 import InlineError from '../../../src/components/ai-chat/inline-error.gts';
 import Markdown from '../../../src/components/ai-chat/markdown.gts';
-import MessageItemShell from '../../../src/components/ai-chat/message-item-shell.gts';
+import Processing from '../../../src/components/ai-chat/processing.gts';
 import ReasoningSteps from '../../../src/components/ai-chat/reasoning-steps.gts';
 import ReasoningStepsToggle from '../../../src/components/ai-chat/reasoning-steps-toggle.gts';
 import ToolCallData from '../../../src/components/ai-chat/tool-call-data.gts';
-import Watsonx from '../../../src/components/icons/watsonx.ts';
 
 import type { ChainOfThoughtStepStatus } from '../../../src/components/ai-chat/chain-of-thought.gts';
+import type { SessionShellSignature } from '../../../src/components/ai-chat/session-shell.gts';
 import type { ChatMessage } from '../../../src/services/ai-chat-session.ts';
 import type { ReplyPart, Source, Thought, ToolCall } from './backend.ts';
 
@@ -49,6 +49,8 @@ export interface AnswerSignature {
     message: ChatMessage;
     /** Missing for an answer the session restored after a reload. */
     details?: AnswerDetails;
+    /** What `SessionShell` draws the message with. */
+    Message: SessionShellSignature['Blocks']['message'][1];
   };
 }
 
@@ -63,6 +65,15 @@ export default class Answer extends Component<AnswerSignature> {
 
   get isWorking() {
     return Boolean(this.args.message.streaming) && !this.args.message.text;
+  }
+
+  /** Whether there's nothing to show yet. */
+  get isWaiting() {
+    const { details } = this.args;
+
+    return (
+      this.isWorking && !details?.thoughts.length && !details?.calls.length
+    );
   }
 
   get showsThoughts() {
@@ -110,25 +121,16 @@ export default class Answer extends Component<AnswerSignature> {
   panelId = (name: string) => `${this.args.message.id}-${name}`;
 
   <template>
-    <MessageItemShell @rowType="response" ...attributes>
-      <:byline as |Byline|>
+    <@Message ...attributes>
+      <:reasoning>
         {{#if @details.thoughts.length}}
-          <Byline @label="Assistant">
-            <:avatar><Watsonx @svgClass="ai-chat-example__avatar" /></:avatar>
-            <:reasoning>
-              <ReasoningStepsToggle
-                @open={{this.showsThoughts}}
-                @panelId={{this.panelId "thoughts"}}
-                @onToggle={{this.toggleThoughts}}
-              />
-            </:reasoning>
-          </Byline>
-        {{else}}
-          <Byline @label="Assistant">
-            <:avatar><Watsonx @svgClass="ai-chat-example__avatar" /></:avatar>
-          </Byline>
+          <ReasoningStepsToggle
+            @open={{this.showsThoughts}}
+            @panelId={{this.panelId "thoughts"}}
+            @onToggle={{this.toggleThoughts}}
+          />
         {{/if}}
-      </:byline>
+      </:reasoning>
       <:default>
         {{#if @details.thoughts.length}}
           <ReasoningSteps
@@ -203,10 +205,10 @@ export default class Answer extends Component<AnswerSignature> {
           <InlineError class="ai-chat-example__failed">The assistant couldn't
             finish this answer. Try again.</InlineError>
         {{/if}}
-        {{#if @message.cancelled}}
-          <p class="ai-chat-example__stopped">This answer was stopped.</p>
+        {{#if this.isWaiting}}
+          <Processing @loop={{true}} @quickLoad={{true}} />
         {{/if}}
       </:default>
-    </MessageItemShell>
+    </@Message>
   </template>
 }

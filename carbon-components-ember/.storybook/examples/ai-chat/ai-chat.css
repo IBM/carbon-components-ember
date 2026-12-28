@@ -1,7 +1,3 @@
-.ai-chat-example {
-  block-size: 100%;
-}
-
 .ai-chat-example__welcome {
   display: flex;
   flex-direction: column;
@@ -29,58 +25,10 @@
   gap: 0.75rem;
 }
 
-/* The list scrolls a new prompt to its top, so the space is inside. */
-.ai-chat-example__message {
-  padding-block: 1rem 0.75rem;
-}
-
-/* The component leaves this button's look to the app. */
-.ai-chat-example .cds-aichat-messages-shell__scroll-down-button {
-  border: 1px solid var(--cds-border-subtle);
-  border-radius: 1rem;
-  background-color: var(--cds-layer);
-  box-shadow: 0 2px 6px var(--cds-shadow);
-  color: var(--cds-text-primary);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 0.75rem;
-  letter-spacing: 0.32px;
-  line-height: 1.33333;
-  margin-inline: auto;
-  padding: 0.4375rem 1rem;
-}
-
-.ai-chat-example .cds-aichat-messages-shell__scroll-down-button:hover {
-  background-color: var(--cds-layer-hover);
-}
-
-.ai-chat-example .cds-aichat-messages-shell__scroll-down-button:focus-visible {
-  outline: 2px solid var(--cds-focus);
-}
-
 .ai-chat-example__calls {
   margin-block-end: 0.75rem;
 }
 
-.ai-chat-example__avatar {
-  color: var(--cds-icon-primary);
-}
-
-.ai-chat-example__waiting {
-  margin-inline-start: 3rem;
-}
-
 .ai-chat-example__failed {
   margin-block-start: 0.5rem;
-}
-
-.ai-chat-example__stopped {
-  color: var(--cds-text-secondary);
-  font-size: 0.875rem;
-  font-style: italic;
-  margin-block-start: 0.5rem;
-}
-
-.ai-chat-example__input {
-  padding: 1rem;
 }

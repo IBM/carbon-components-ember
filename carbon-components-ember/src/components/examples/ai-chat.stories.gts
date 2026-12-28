@@ -28,7 +28,7 @@ const meta = preview.type<{ args: AIChatSignature['Args'] }>().meta({
     docs: {
       description: {
         component:
-          "A whole chat built from the AI Chat components, to try them together and to start your own from. It's example code to copy, not part of the package: it's in [`.storybook/examples/ai-chat/`](https://github.com/IBM/carbon-components-ember/tree/main/carbon-components-ember/.storybook/examples/ai-chat).\n\nPick a suggestion or type a question. The backend is a pretend one that knows a few answers: `reply()` in `backend.ts` streams each as text, reasoning steps, tool calls and sources. Yield the same parts from your own server's response, and the rest stays as it is. The `carbon.ai-chat-session` service keeps the conversation and stops a reply through its `AbortSignal`.",
+          "A whole chat built on `SessionShell`, with the other AI Chat components in its answers, to try them together and to start your own from. It's example code to copy, not part of the package: it's in [`.storybook/examples/ai-chat/`](https://github.com/IBM/carbon-components-ember/tree/main/carbon-components-ember/.storybook/examples/ai-chat).\n\nPick a suggestion or type a question. The backend is a pretend one that knows a few answers: `reply()` in `backend.ts` streams each as text, reasoning steps, tool calls and sources. Yield the same parts from your own server's response, and the rest stays as it is. The `carbon.ai-chat-session` service keeps the conversation and stops a reply through its `AbortSignal`.",
       },
     },
   },
@@ -68,11 +68,9 @@ Default.test(
 
     await userEvent.click(await canvas.findByRole('button', { name: prompt }));
     await expect(args.onSend).toHaveBeenCalledWith(prompt);
-    await expect(
-      canvas.getByRole('textbox', { name: 'Message' }),
-    ).toHaveFocus();
+    await expect(canvas.getByPlaceholderText('Type a message…')).toHaveFocus();
 
-    await canvas.findByText('The assistant answered.');
+    await canvas.findByText(/^Assistant said/);
     await expect(canvas.getByRole('table')).toBeVisible();
   },
 );
@@ -84,9 +82,8 @@ Default.test(
     await userEvent.click(
       await canvas.findByRole('button', { name: /fails$/ }),
     );
-    await canvas.findByText('The answer failed.');
     await expect(
-      canvas.getByText(/^The assistant couldn't finish/),
+      await canvas.findByText(/^The assistant couldn't finish/),
     ).toBeVisible();
     await expect(
       canvas.queryByRole('button', { name: 'Stop response' }),
@@ -104,7 +101,7 @@ Default.test(
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Stop response' }),
     );
-    await expect(canvas.getByText('This answer was stopped.')).toBeVisible();
+    await expect(canvas.getByText('Response stopped')).toBeVisible();
     await expect(canvas.queryByText('Query the error rates')).toBeNull();
 
     await userEvent.click(
