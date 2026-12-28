@@ -1137,7 +1137,7 @@ export function argumentNames(source) {
       depth += { '{': 1, '}': -1 }[source[end]] ?? 0;
     }
 
-    return [...source.slice(start, end).matchAll(/^ +(\w+)\??:/gm)].map(
+    return [...source.slice(start, end).matchAll(/^ +(\w+)\??[:(]/gm)].map(
       ([, name]) => name,
     );
   });

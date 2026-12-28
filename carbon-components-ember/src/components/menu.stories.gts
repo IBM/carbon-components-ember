@@ -14,14 +14,14 @@ import Paste from './icons/paste.ts';
 import TextBold from './icons/text-bold.ts';
 import TextItalic from './icons/text-italic.ts';
 import TrashCan from './icons/trash-can.ts';
+import guide from './menu.guide.md?raw';
 
 import '#storybook/styles/menu.css';
 
 import type { MenuSignature } from './menu.gts';
 
 // Mirrors Carbon React's single Menu story (`Default`); `Opening from a
-// trigger` and `Sizes` port the docs-app demos. The item components' API
-// isn't listed on this page; see their JSDoc in `src/components/menu/`.
+// trigger` and `Sizes` port the docs-app demos.
 //
 // Each story renders the menu into a local box passed as `@target`
 // (Menu defaults to `document.body`). The box carries a `transform`, which
@@ -50,7 +50,10 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/Menu',
   component: Menu,
   parameters: {
+    guide,
     docs: {
+      // The menu places itself in the window, so each story gets its own.
+      story: { inline: false, iframeHeight: '440px' },
       description: {
         component:
           "Menu is a low-level building block for rendering a floating list of actions, such as a context menu. It's a controlled component: pass `@open` and toggle it from `@onClose`/your own trigger. It yields `MenuItem`, `MenuItemSelectable` and `MenuItemRadioGroup` bound to it (`<Menu as |MenuItem MenuItemSelectable MenuItemRadioGroup|>`); group them in `MenuItemGroup` and separate them with `MenuItemDivider`, which you import. A `MenuItem` with a submenu yields the same three, bound to the submenu.\n\nBy default the Menu renders into `document.body`; `@target` renders it into another element. `@x`/`@y` position it; passing both edges of a trigger (`[x1, x2]`/`[y1, y2]`) lets it flip to the other side when it doesn't fit. Clicking a leaf item, pressing <kbd>Escape</kbd>, or moving focus outside the menu all call `@onClose`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/menu.gts)",
@@ -289,8 +292,10 @@ OpeningFromATrigger.test(
   },
 );
 
-// `@size` accepts `xs`, `sm` (default), `md`, or `lg`.
+// `@size` accepts `xs`, `sm` (default), `md`, or `lg`. Not on the docs page: an
+// open menu takes focus, which would scroll the page down to it.
 export const Sizes = meta.story({
+  tags: ['!autodocs'],
   args: {
     size: 'lg',
   },

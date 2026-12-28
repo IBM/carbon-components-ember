@@ -719,6 +719,7 @@ export interface CardSignature {
   Args: SharedArgs & {
     /** As in \`{{this.open}}\`. */
     open?: boolean;
+    onToggle?(open: boolean): void;
   };
   Blocks: {
     header: [];
@@ -729,7 +730,7 @@ const defaults = {
   label: 'Card',
 };
 `),
-    ['size', 'open'],
+    ['size', 'open', 'onToggle'],
   );
 });
 

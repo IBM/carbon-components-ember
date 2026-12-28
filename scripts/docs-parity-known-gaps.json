@@ -1,14 +1,3 @@
 {
-  "Components/Menu": {
-    "sections": [
-      "Positioning",
-      "MenuItem",
-      "MenuItemDivider",
-      "MenuItemGroup",
-      "MenuItemSelectable",
-      "MenuItemRadioGroup",
-      "Context menu (right-click menu)"
-    ]
-  },
   "Components/Section/Overview": { "page": true }
 }
