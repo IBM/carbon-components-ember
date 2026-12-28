@@ -24,6 +24,8 @@ export interface SessionShellMessageSignature {
   Element: MessageItemShellSignature['Element'];
   Args: {
     message: ChatMessage;
+    /** The id of what describes the message's button. */
+    contentId: string;
     assistantName: string;
     assistantAvatarUrl: SessionShellSignature['Args']['assistantAvatarUrl'];
   };
@@ -93,27 +95,29 @@ export default class SessionShellMessage extends Component<SessionShellMessageSi
         {{/if}}
       </:byline>
       <:default>
-        {{~#if (has-block)~}}
-          {{~yield~}}
-        {{~else if this.isAnswer~}}
-          {{~#if @message.text~}}
-            <Markdown
-              @markdown={{@message.text}}
-              @streaming={{@message.streaming}}
-            />
-          {{~else if @message.streaming~}}
-            <Processing @loop={{true}} @quickLoad={{true}} />
+        <div id={{@contentId}}>
+          {{~#if (has-block)~}}
+            {{~yield~}}
+          {{~else if this.isAnswer~}}
+            {{~#if @message.text~}}
+              <Markdown
+                @markdown={{@message.text}}
+                @streaming={{@message.streaming}}
+              />
+            {{~else if @message.streaming~}}
+              <Processing @loop={{true}} @quickLoad={{true}} />
+            {{~/if~}}
+          {{~else~}}
+            <UserMessageContent @content={{this.content}} />
           {{~/if~}}
-        {{~else~}}
-          <UserMessageContent @content={{this.content}} />
-        {{~/if~}}
-        {{~#if @message.cancelled~}}
-          <SystemMessage
-            class="cds-aichat-session-shell__stopped"
-            @inline={{true}}
-            @responseStopped={{true}}
-          >{{this.defaultText "stopped"}}</SystemMessage>
-        {{~/if~}}
+          {{~#if @message.cancelled~}}
+            <SystemMessage
+              class="cds-aichat-session-shell__stopped"
+              @inline={{true}}
+              @responseStopped={{true}}
+            >{{this.defaultText "stopped"}}</SystemMessage>
+          {{~/if~}}
+        </div>
       </:default>
       <:attachment>{{yield to="attachment"}}</:attachment>
       <:footer>{{yield to="footer"}}</:footer>

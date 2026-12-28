@@ -502,12 +502,12 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     await focus(handles[2]!);
     await triggerKeyEvent(handles[2]!, 'keydown', 'ArrowDown');
     assert.dom(handles[2]).isFocused('there is none after it');
+    assert.dom(handles[2]).hasAria('label', 'Assistant said');
     assert
-      .dom(handles[2])
-      .hasAttribute('aria-label', 'Assistant said How can I help?');
+      .dom(`#${handles[2]!.getAttribute('aria-describedby')}`)
+      .hasText('How can I help?');
     await triggerKeyEvent(handles[2]!, 'keydown', 'ArrowUp');
     assert.dom(handles[1]).isFocused();
-    assert.dom(handles[2]).hasAttribute('aria-label', 'Assistant said');
     await triggerKeyEvent(handles[1]!, 'keydown', 'Home');
     assert.dom(handles[0]).isFocused();
     await triggerKeyEvent(handles[0]!, 'keydown', 'End');

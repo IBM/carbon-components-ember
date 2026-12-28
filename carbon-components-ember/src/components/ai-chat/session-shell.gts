@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { concat } from '@ember/helper';
 import { guidFor } from '@ember/object/internals';
 import { service } from '@ember/service';
 import { waitForPromise } from '@ember/test-waiters';
@@ -107,7 +108,7 @@ export interface SessionShellSignature {
       message: ChatMessage,
       Message: WithBoundArgs<
         typeof SessionShellMessage,
-        'message' | 'assistantName' | 'assistantAvatarUrl'
+        'message' | 'contentId' | 'assistantName' | 'assistantAvatarUrl'
       >,
     ];
     /**
@@ -245,7 +246,8 @@ export default class SessionShell extends Component<SessionShellSignature> {
   // arrow keys move between them, and Escape goes to the input. Not the message
   // itself, which a screen reader would read again as anything in it gets the
   // focus. The newest one's is a tab stop, so that any browser can scroll the
-  // messages from the keyboard.
+  // messages from the keyboard. Its text is the button's description, not part
+  // of the name, which would read each message twice.
   moveFromMessage = (event: KeyboardEvent): void => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
@@ -271,20 +273,6 @@ export default class SessionShell extends Component<SessionShellSignature> {
       next.focus({ preventScroll: true });
       next.parentElement?.scrollIntoView({ block: 'nearest' });
     }
-  };
-
-  // With the message's text only while it's focused, or reading the page would
-  // give each message twice.
-  nameHandle = (message: ChatMessage, event: FocusEvent): void => {
-    const handle = event.currentTarget as HTMLElement;
-    const said = this.said(message);
-
-    handle.setAttribute(
-      'aria-label',
-      event.type === 'focus'
-        ? `${said} ${spokenText(handle.parentElement!)}`
-        : said,
-    );
   };
 
   readAloud = (message: ChatMessage, event: Event): void => {
@@ -468,8 +456,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
                       class="cds-aichat-session-shell__message-handle cds--visually-hidden"
                       tabindex={{if (eq message this.newestMessage) "0" "-1"}}
                       aria-label={{this.said message}}
-                      {{on "focus" (fn this.nameHandle message)}}
-                      {{on "blur" (fn this.nameHandle message)}}
+                      aria-describedby="{{this.id}}-{{message.id}}-content"
                       {{on "click" (fn this.readAloud message)}}
                       {{on "keydown" this.moveFromMessage}}
                     ></button>
@@ -477,6 +464,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
                       (component
                         SessionShellMessage
                         message=message
+                        contentId=(concat this.id "-" message.id "-content")
                         assistantName=this.assistantName
                         assistantAvatarUrl=@assistantAvatarUrl
                       )
