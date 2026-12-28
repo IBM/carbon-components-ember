@@ -34,7 +34,10 @@
   position: sticky;
   z-index: 1;
   inset-block-start: 0;
-  padding-block: 1.5rem 0.5rem;
+
+  /* Wide enough to cover the outlines that scroll under it. */
+  padding: 1.5rem 1px 0.5rem;
+  margin-inline: -1px;
   background: var(--cds-background);
 }
 
@@ -42,7 +45,9 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
   gap: 1px;
-  padding-block-start: 1px;
+
+  /* Room for the items' outlines, which the next heading would cover. */
+  padding-block: 1px;
 }
 
 /* Search results have no heading. */
@@ -76,7 +81,6 @@
 }
 
 .icon-library-story__name {
-  margin-block-start: auto;
   overflow-wrap: anywhere;
 }
 
@@ -123,9 +127,9 @@
 }
 
 .icon-library-story__deprecated {
+  display: flex;
+  justify-content: center;
   padding: 0 0.5rem 0.75rem;
-  color: var(--cds-text-helper);
-  text-align: center;
 }
 
 @media (width < 42rem) {

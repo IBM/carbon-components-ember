@@ -12,6 +12,7 @@ import icons from 'virtual:carbon-icons';
 
 // The MCP server's, so people and agents find the same icons.
 import { searchIcons } from '../../../carbon-components-ember-mcp/search.mjs';
+import DefinitionTooltip from '../../src/components/definition-tooltip.gts';
 import Dropdown from '../../src/components/dropdown.gts';
 import Checkmark from '../../src/components/icons/checkmark.ts';
 import Download from '../../src/components/icons/download.ts';
@@ -274,8 +275,11 @@ export default class IconLibrary extends Component {
                 </button>
                 {{#if icon.deprecated}}
                   <p class="icon-library-story__deprecated cds--type-label-01">
-                    Deprecated:
-                    {{icon.deprecated}}
+                    <DefinitionTooltip
+                      @autoAlign={{true}}
+                      @definition={{icon.deprecated}}
+                      @openOnHover={{true}}
+                    >Deprecated</DefinitionTooltip>
                   </p>
                 {{/if}}
               </li>

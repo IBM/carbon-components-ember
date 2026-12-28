@@ -86,6 +86,16 @@ Default.test('says when it can’t copy', async (context) => {
   await expect(canvas.getByText('Couldn’t copy')).toBeVisible();
 });
 
+Default.test('says why an icon is deprecated', async (context) => {
+  const { canvas, userEvent } = context;
+
+  await search(context, 'twitter', /for “twitter”$/);
+  await userEvent.hover(canvas.getByRole('button', { name: 'Deprecated' }));
+  await waitFor(() =>
+    expect(canvas.getByText(/Replaced with LogoX/)).toBeVisible(),
+  );
+});
+
 Default.test('downloads the SVG', async (context) => {
   const { canvas, userEvent } = context;
   const links: HTMLAnchorElement[] = [];
