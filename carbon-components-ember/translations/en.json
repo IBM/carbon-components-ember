@@ -367,6 +367,14 @@
     "defaultMessage": "Hide reasoning steps",
     "description": "AI Chat ReasoningStepsToggle's text while open."
   },
+  "carbon.ai-chat.session-shell.assistant-name": {
+    "defaultMessage": "Assistant",
+    "description": "Names who sent an answer in AI Chat SessionShell, without @assistantName."
+  },
+  "carbon.ai-chat.session-shell.assistant-said": {
+    "defaultMessage": "{assistantName} said",
+    "description": "Announced before the text of an answer in AI Chat SessionShell. assistantName: who sent it."
+  },
   "carbon.ai-chat.session-shell.chat-history": {
     "defaultMessage": "Chat history",
     "description": "Names AI Chat SessionShell's button that shows and hides past chats, and is its tooltip."
@@ -391,9 +399,21 @@
     "defaultMessage": "Rename",
     "description": "Renames a chat, in its menu in AI Chat SessionShell's history."
   },
+  "carbon.ai-chat.session-shell.scroll-to-bottom": {
+    "defaultMessage": "Scroll to bottom",
+    "description": "AI Chat SessionShell's button that scrolls to the newest message."
+  },
   "carbon.ai-chat.session-shell.stopped": {
-    "defaultMessage": "(stopped)",
-    "description": "Follows a reply that was stopped in AI Chat SessionShell."
+    "defaultMessage": "Response stopped",
+    "description": "Follows an answer that was stopped in AI Chat SessionShell."
+  },
+  "carbon.ai-chat.session-shell.you": {
+    "defaultMessage": "You",
+    "description": "Names who sent the user's messages in AI Chat SessionShell."
+  },
+  "carbon.ai-chat.session-shell.you-said": {
+    "defaultMessage": "You said",
+    "description": "Announced before the user's message in AI Chat SessionShell, when it's read again."
   },
   "carbon.ai-chat.table.download-label-text": {
     "defaultMessage": "Download table data",

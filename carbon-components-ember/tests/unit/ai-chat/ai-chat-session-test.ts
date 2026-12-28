@@ -303,6 +303,20 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     assert.true(restarted);
   });
 
+  test('takeUnannounced() is true once for an answer, and not after a restart()', function (assert) {
+    const session = getService(this);
+    const first = session.receive('Hello');
+    const second = session.receive('How can I help?');
+    const question = session.send('Hi')!;
+
+    assert.true(session.takeUnannounced(first.id));
+    assert.false(session.takeUnannounced(first.id), 'the second time');
+    assert.false(session.takeUnannounced(question.id), "the user's message");
+
+    session.restart();
+    assert.false(session.takeUnannounced(second.id));
+  });
+
   module('multi-instance isolation (for())', function () {
     test('for() returns the same instance for the same id, and a distinct instance for a different id', function (assert) {
       const registry = getRegistry(this);
@@ -549,6 +563,23 @@ module('Unit | Service | ai-chat-session', function (hooks) {
       const newMessage = secondSession.send('after reload');
 
       assert.notStrictEqual(newMessage?.id, restoredMessage?.id);
+    });
+
+    test('a restored answer is not unannounced, even with the id of one it replaces', function (assert) {
+      const session = getService(this);
+      const storage = createFakeStorage();
+      const greeting = session.receive('Welcome');
+
+      storage.setItem(
+        'carbon-ai-chat-session',
+        JSON.stringify({
+          version: 1,
+          messages: [{ id: greeting.id, role: 'assistant', text: 'Hello' }],
+          draft: '',
+        }),
+      );
+      assert.true(session.enablePersistence(storage));
+      assert.false(session.takeUnannounced(greeting.id));
     });
 
     test('setDraft()/appendChunk() debounce their persistence instead of writing on every call', async function (assert) {

@@ -15,14 +15,24 @@ import {
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
+import { trackedObject } from '@ember/reactive/collections';
 import { service } from '@ember/service';
+import { resetCodeMirrorRuntimeForTests } from '#src/components/ai-chat/-code-snippet/codemirror-loader.ts';
 import SessionShell from '#src/components/ai-chat/session-shell.gts';
 import { findButton, waitForAnimationFrame } from '../../helpers';
 import style from 'ember-style-modifier';
 
+import type { SessionShellSignature } from '#src/components/ai-chat/session-shell.gts';
 import type { TestContext } from '@ember/test-helpers';
 import type Owner from '@ember/owner';
 import type ChatSessionService from '#src/services/ai-chat-session.ts';
+
+const PICTURE =
+  'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
+// Without the sender's name.
+const textOf = (role: 'user' | 'assistant') =>
+  `.cds-aichat-session-shell__message--${role} .cds-aichat-message-item-shell__content`;
 
 module('Integration | Component | ai-chat/SessionShell', (hooks) => {
   setupRenderingTest(hooks);
@@ -71,9 +81,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     await fillIn('.cds-aichat-prompt-line__field', 'hello there');
     await triggerKeyEvent('.cds-aichat-prompt-line__field', 'keydown', 'Enter');
 
-    assert
-      .dom('.cds-aichat-session-shell__message--user')
-      .hasText('hello there');
+    assert.dom(textOf('user')).hasText('hello there');
     assert.strictEqual(session(this).draft, '');
   });
 
@@ -86,14 +94,12 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     await fillIn('.cds-aichat-prompt-line__field', 'via button');
     await click(findButton('Send'));
 
-    assert
-      .dom('.cds-aichat-session-shell__message--user')
-      .hasText('via button');
+    assert.dom(textOf('user')).hasText('via button');
     assert.dom(findButton('Send')).isDisabled('there is nothing left to send');
     assert.dom('.cds-aichat-prompt-line__field').isFocused();
   });
 
-  test('a streaming assistant message shows the Processing indicator until finalized', async function (assert) {
+  test('a streaming assistant message shows the Processing indicator until its text arrives', async function (assert) {
     const svc = session(this);
 
     svc.open = true;
@@ -105,7 +111,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
     assert.dom('.cds-aichat-processing').exists();
 
-    svc.finalizeStreaming(message.id);
+    svc.appendChunk(message.id, 'Hello');
     await settled();
 
     assert.dom('.cds-aichat-processing').doesNotExist();
@@ -150,9 +156,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
       nodeBefore,
       'the DOM node survives a second appendChunk call',
     );
-    assert
-      .dom('.cds-aichat-session-shell__message--assistant')
-      .hasText('hello there');
+    assert.dom(textOf('assistant')).hasText('hello there');
   });
 
   test('the stop button cancels the active stream and hides once cancelled', async function (assert) {
@@ -178,7 +182,9 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
       svc.messages.find((m) => m.id === message.id)?.cancelled,
       true,
     );
-    assert.dom('.cds-aichat-session-shell__stopped-label').exists();
+    assert
+      .dom('.cds-aichat-session-shell__stopped')
+      .hasText('Response stopped');
   });
 
   test('@messagesAriaLabel and @aiEnabled are forwarded to ChatShell', async function (assert) {
@@ -191,6 +197,20 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
     assert.dom('[aria-label="Conversation"]').exists();
     assert.dom('.cds-aichat-shell.ai-theme').exists();
+  });
+
+  test('@showFrame and @cornerAll are forwarded to ChatShell', async function (assert) {
+    session(this).open = true;
+    await render(
+      <template>
+        <SessionShell @showFrame={{true}} @cornerAll="round" />
+      </template>,
+    );
+
+    assert
+      .dom('.cds-aichat-shell')
+      .doesNotHaveClass('frameless')
+      .hasClass('round-start-start');
   });
 
   test('@showHistory and @showWorkspace are forwarded to ChatShell', async function (assert) {
@@ -314,9 +334,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     );
 
     assert
-      .dom(
-        '[data-test-widget="support"] .cds-aichat-session-shell__message--user',
-      )
+      .dom(`[data-test-widget="support"] ${textOf('user')}`)
       .hasText('support question');
     assert
       .dom(
@@ -342,6 +360,306 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
     assert.strictEqual(svc.messages.length, 1);
     assert.strictEqual(svc.messages[0]?.text, 'no instance id');
+  });
+
+  test('messages are Markdown, with who sent them', async function (assert) {
+    const svc = session(this);
+
+    svc.open = true;
+    svc.send('Is it **sunny**?');
+    svc.receive('Yes, *very*.');
+
+    const state = trackedObject<SessionShellSignature['Args']>({});
+
+    await render(
+      <template>
+        <SessionShell
+          @assistantName={{state.assistantName}}
+          @assistantAvatarUrl={{state.assistantAvatarUrl}}
+        />
+      </template>,
+    );
+
+    assert.dom('[class*="message--user"] strong').hasText('sunny');
+    assert.dom('[class*="message--assistant"] em').hasText('very');
+    assert
+      .dom('[class*="message--assistant"] .cds-aichat-message-byline__label')
+      .hasText('Assistant');
+    assert.dom('.cds-aichat-session-shell__avatar').exists();
+
+    state.assistantName = 'Weather';
+    state.assistantAvatarUrl = PICTURE;
+    await settled();
+
+    assert
+      .dom('[class*="message--assistant"] .cds-aichat-message-byline__label')
+      .hasText('Weather');
+    assert
+      .dom('.cds-aichat-message-byline__avatar img')
+      .hasAttribute('src', PICTURE);
+  });
+
+  test('a <:message> block draws the messages', async function (assert) {
+    const svc = session(this);
+
+    svc.open = true;
+    svc.send('Hi');
+
+    const answer = svc.receive('', { streaming: true });
+
+    await render(
+      <template>
+        <SessionShell>
+          <:message as |message Message|>
+            {{#if (eq message.role "assistant")}}
+              <Message data-test-answer>
+                <:reasoning><button type="button">Steps</button></:reasoning>
+                <:default><p data-test-text>{{message.text}}!</p></:default>
+                <:footer>Was this helpful?</:footer>
+              </Message>
+            {{else}}
+              <Message />
+            {{/if}}
+          </:message>
+        </SessionShell>
+      </template>,
+    );
+
+    const text = find('[data-test-text]');
+
+    assert.dom(textOf('user')).hasText('Hi');
+    assert
+      .dom('[data-test-answer] .cds-aichat-message-byline__reasoning')
+      .hasText('|Steps');
+    assert
+      .dom('.cds-aichat-message-item-shell__footer', find('[data-test-answer]'))
+      .hasText('Was this helpful?');
+
+    svc.appendChunk(answer.id, 'Hello');
+    await settled();
+
+    assert.dom('[data-test-text]').hasText('Hello!');
+    assert.strictEqual(find('[data-test-text]'), text, 'updated in place');
+
+    svc.cancelStreaming();
+    await settled();
+
+    assert
+      .dom('[data-test-answer] .cds-aichat-session-shell__stopped')
+      .exists('a stopped answer says so');
+  });
+
+  test('a <:homeScreen> block shows until the first message', async function (assert) {
+    const svc = session(this);
+
+    svc.open = true;
+    await render(
+      <template>
+        <SessionShell>
+          <:homeScreen as |send|>
+            <button
+              type="button"
+              data-test-starter
+              {{on "click" (fn send "What can you do?")}}
+            >What can you do?</button>
+          </:homeScreen>
+        </SessionShell>
+      </template>,
+    );
+
+    assert.dom('.cds-aichat-messages-shell').doesNotExist();
+
+    await focus('[data-test-starter]');
+    await click('[data-test-starter]');
+
+    assert.dom('[data-test-starter]').doesNotExist();
+    assert.dom(textOf('user')).hasText('What can you do?');
+    assert.dom('.cds-aichat-prompt-line__field').isFocused();
+
+    svc.restart();
+    await settled();
+
+    assert.dom('[data-test-starter]').exists('a new chat starts with it');
+  });
+
+  test('the arrow keys move between the messages', async function (assert) {
+    const svc = session(this);
+
+    svc.open = true;
+    svc.send('Hi');
+    svc.receive('Hello');
+    svc.receive('How can I help?');
+    await render(<template><SessionShell /></template>);
+
+    const handles = findAll('.cds-aichat-session-shell__message-handle');
+
+    assert.deepEqual(
+      handles.map((handle) => (handle as HTMLElement).tabIndex),
+      [-1, -1, 0],
+      'the newest one is a tab stop',
+    );
+
+    await focus(handles[2]!);
+    await triggerKeyEvent(handles[2]!, 'keydown', 'ArrowDown');
+    assert.dom(handles[2]).isFocused('there is none after it');
+    assert.dom(handles[2]).hasAria('label', 'Assistant said');
+    assert
+      .dom(`#${handles[2]!.getAttribute('aria-describedby')}`)
+      .hasText('How can I help?');
+    await triggerKeyEvent(handles[2]!, 'keydown', 'ArrowUp');
+    assert.dom(handles[1]).isFocused();
+    await triggerKeyEvent(handles[1]!, 'keydown', 'Home');
+    assert.dom(handles[0]).isFocused();
+    await triggerKeyEvent(handles[0]!, 'keydown', 'End');
+    assert.dom(handles[2]).isFocused();
+
+    await click(handles[0]!);
+    assert
+      .dom('.cds-aichat-session-shell > [aria-live]:nth-of-type(2)')
+      .hasText('You said Hi', 'read again');
+
+    await triggerKeyEvent(handles[0]!, 'keydown', 'Escape');
+    assert.dom('.cds-aichat-prompt-line__field').isFocused();
+
+    svc.receive('Anything else?');
+    await settled();
+    assert.dom(handles[2]).hasAttribute('tabindex', '-1');
+    assert
+      .dom(findAll('.cds-aichat-session-shell__message-handle').at(-1))
+      .hasAttribute('tabindex', '0', 'the new one is the tab stop');
+
+    svc.isReadonly = true;
+    await settled();
+    await focus(handles[0]!);
+    await triggerKeyEvent(handles[0]!, 'keydown', 'Escape');
+    assert
+      .dom(findButton('Chat history'))
+      .isFocused("a read-only chat's input can't take it");
+  });
+
+  module('what screen readers hear', () => {
+    const said = () =>
+      findAll('.cds-aichat-session-shell > [aria-live="polite"]')
+        .map((region) => region.textContent)
+        .join('');
+
+    test('each answer once, when it is done', async function (assert) {
+      const svc = session(this);
+
+      svc.open = true;
+      await render(<template><SessionShell @assistantName="Ada" /></template>);
+
+      svc.send('Hi');
+      await settled();
+      assert.strictEqual(said(), '', 'not what the user sent');
+
+      const answer = svc.receive('', { streaming: true });
+
+      svc.appendChunk(answer.id, 'It is **sunny**\n\n');
+      await settled();
+      assert.strictEqual(said(), '', 'nothing while it streams');
+
+      svc.appendChunk(answer.id, '- today');
+      svc.finalizeStreaming(answer.id);
+      await settled();
+      assert.strictEqual(said(), 'Ada said It is sunny today');
+
+      svc.send('Thanks');
+      await settled();
+      svc.receive('It is sunny today');
+      await settled();
+      assert.strictEqual(said(), 'Ada said It is sunny today', 'said again');
+      assert
+        .dom('.cds-aichat-session-shell > [aria-live]:nth-of-type(2)')
+        .hasText('Ada said It is sunny today', 'in another region');
+    });
+
+    test('an answer that came while the chat was closed, as it opens', async function (assert) {
+      session(this).receive('Welcome');
+      await render(<template><SessionShell /></template>);
+      assert.strictEqual(said(), '');
+
+      await click('.cds-aichat-launcher__button');
+      assert.strictEqual(said(), 'Assistant said Welcome');
+
+      await click(findButton('Close chat'));
+      await click('.cds-aichat-launcher__button');
+      assert
+        .dom('.cds-aichat-session-shell > [aria-live]:nth-of-type(1)')
+        .hasText('Assistant said Welcome', 'not said again');
+    });
+
+    test('that an answer was stopped, and no restored ones', async function (assert) {
+      const svc = session(this);
+      const storage = new Map([
+        [
+          'chat',
+          JSON.stringify({
+            version: 1,
+            messages: [{ id: 'old', role: 'assistant', text: 'Old' }],
+            draft: '',
+            open: true,
+          }),
+        ],
+      ]);
+
+      svc.enablePersistence(
+        {
+          getItem: (key) => storage.get(key) ?? null,
+          setItem: () => {},
+          removeItem: () => {},
+        },
+        'chat',
+      );
+      await render(<template><SessionShell /></template>);
+      assert.dom(textOf('assistant')).hasText('Old');
+      assert.strictEqual(said(), '');
+
+      svc.receive('It', { streaming: true });
+      svc.cancelStreaming();
+      await settled();
+      assert.strictEqual(said(), 'Assistant said It Response stopped');
+    });
+
+    test('the code in an answer, and nothing for an empty one', async function (assert) {
+      const svc = session(this);
+
+      resetCodeMirrorRuntimeForTests();
+      svc.open = true;
+      await render(<template><SessionShell /></template>);
+
+      svc.receive('');
+      await settled();
+      assert.strictEqual(said(), '');
+
+      svc.receive('Run this:\n\n```js\nstart();\n```');
+      await settled();
+      assert.true(
+        /^Assistant said Run this: .* start \( \) ;$/.test(said()),
+        said(),
+      );
+    });
+
+    test('an answer once, in two shells with the same session', async function (assert) {
+      const svc = session(this);
+
+      svc.open = true;
+      await render(
+        <template>
+          <SessionShell />
+          <SessionShell />
+        </template>,
+      );
+      svc.receive('Hello');
+      await settled();
+
+      const ids = findAll('.cds-aichat-session-shell__message').map(
+        ({ id }) => id,
+      );
+
+      assert.strictEqual(said(), 'Assistant said Hello');
+      assert.strictEqual(new Set(ids).size, 2, "each message's id is unique");
+    });
   });
 
   test('opening and closing the chat keep the focus in it', async function (assert) {

@@ -1,10 +1,13 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
+import { trackedMap } from '@ember/reactive/collections';
 import { service } from '@ember/service';
-import { expect, fn, waitFor } from 'storybook/test';
+import { expect, fn as spy, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
+import ChatButton from './chat-button.gts';
+import FeedbackButtons from './feedback-buttons.gts';
 import SessionShell from './session-shell.gts';
 import { afterRender } from '../../utils/after-render.ts';
 
@@ -166,6 +169,62 @@ class SessionShellHost extends Component<{ Args: HostArgs }> {
   </template>
 }
 
+const PROMPTS = ['Plan a trip to Lisbon', 'Find a recipe for tonight'];
+
+/** The same host, with a chat of its own look that's open from the start. */
+class CustomContentHost extends SessionShellHost {
+  // The answers the user liked, or didn't.
+  feedback = trackedMap<string, boolean>();
+
+  constructor(owner: Owner, args: HostArgs) {
+    super(owner, args);
+    afterRender(this, () => {
+      this.session.open = true;
+    });
+  }
+
+  rate = (id: string, isPositive: boolean) => {
+    this.feedback.set(id, isPositive);
+  };
+
+  <template>
+    <SessionShell
+      @instanceId={{@instanceId}}
+      @aiEnabled={{@aiEnabled}}
+      @assistantName="Travel desk"
+      @closedLabel={{@closedLabel}}
+      @messagesAriaLabel={{@messagesAriaLabel}}
+    >
+      <:homeScreen as |send|>
+        <div class="ai-chat-session-shell-story__home-screen">
+          <h2>Where to next?</h2>
+          {{#each PROMPTS key="@identity" as |prompt|}}
+            <ChatButton
+              @isQuickAction={{true}}
+              {{on "click" (fn send prompt)}}
+            >{{prompt}}</ChatButton>
+          {{/each}}
+        </div>
+      </:homeScreen>
+      <:message as |message Message|>
+        <Message>
+          <:footer>
+            {{#if (and (eq message.role "assistant") (not message.streaming))}}
+              {{#let (this.feedback.get message.id) as |isPositive|}}
+                <FeedbackButtons
+                  @isPositiveSelected={{eq isPositive true}}
+                  @isNegativeSelected={{eq isPositive false}}
+                  @onClick={{fn this.rate message.id}}
+                />
+              {{/let}}
+            {{/if}}
+          </:footer>
+        </Message>
+      </:message>
+    </SessionShell>
+  </template>
+}
+
 type StoryArgs = SessionShellSignature['Args'] & {
   onSend: (message: ChatMessage) => void;
 };
@@ -177,7 +236,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`SessionShell` is a whole chat: this addon's `Launcher`, `ChatShell` and `PromptLine`, wired to the `carbon.ai-chat-session` service, which holds the messages and whether the chat is open. Give each chat an `@instanceId` when a page has more than one.\n\nYour app writes the replies, as with upstream's `customSendMessage`: listen for the session's `send` event, then call `receive()`, `appendChunk()` as text arrives, and `finalizeStreaming()`. Check `getAbortSignal()` between chunks, so the stop button also stops your reply. These stories simulate one.\n\n`@historyItems` fills the chat history panel, and the `history` block replaces it. The `workspace` block is yours to fill, and the session's `toggleWorkspace()` shows it. Call the session's `enablePersistence()` to restore the conversation when the page reloads. It covers the core of `@carbon/ai-chat`'s React app shell: messages are plain text, and there are no custom panels and no handing over to a human agent.",
+          "`SessionShell` is a whole chat: this addon's `Launcher`, `ChatShell`, `MessagesShell` and `PromptLine`, wired to the `carbon.ai-chat-session` service, which holds the messages and whether the chat is open. Give each chat an `@instanceId` when a page has more than one.\n\nYour app writes the replies, as with upstream's `customSendMessage`: listen for the session's `send` event, then call `receive()`, `appendChunk()` as text arrives, and `finalizeStreaming()`. Check `getAbortSignal()` between chunks, so the stop button also stops your reply. These stories simulate one.\n\nAn answer is Markdown. To show more in one, such as a card, reasoning steps or feedback buttons, draw the messages in the `message` block, and greet the user in the `homeScreen` block. Screen readers hear each answer once it's done, and the arrow keys move between the messages.\n\n`@historyItems` fills the chat history panel, and the `history` block replaces it. The `workspace` block is yours to fill, and the session's `toggleWorkspace()` shows it. Call the session's `enablePersistence()` to restore the conversation when the page reloads. It covers the core of `@carbon/ai-chat`'s React app shell: there are no custom panels and no handing over to a human agent.",
       },
     },
   },
@@ -185,7 +244,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     closedLabel: 'Open chat',
     messagesAriaLabel: 'Chat messages',
     aiEnabled: false,
-    onSend: fn(),
+    onSend: spy(),
   },
   argTypes: {
     instanceId: { control: false },
@@ -337,5 +396,50 @@ MultipleInstances.test(
     await waitFor(() => expect(canvas.getAllByText(REPLY)).toHaveLength(1), {
       timeout: 5000,
     });
+  },
+);
+
+export const CustomContent = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The `homeScreen` block shows until the first message, and yields a function that sends a prompt. The `message` block draws each message: `<Message />` as it would be without the block, and its own blocks replace the text or add to it. Here, a finished answer gets `FeedbackButtons` in the `footer`.',
+      },
+    },
+  },
+  render: (args: StoryArgs) => {
+    const instanceId = uniqueId('storybook-session-shell-custom');
+
+    return <template>
+      <div class="ai-chat-session-shell-story__frame">
+        <CustomContentHost
+          @instanceId={{instanceId}}
+          @aiEnabled={{args.aiEnabled}}
+          @closedLabel={{args.closedLabel}}
+          @messagesAriaLabel={{args.messagesAriaLabel}}
+          @onSend={{args.onSend}}
+        />
+      </div>
+    </template>;
+  },
+});
+
+CustomContent.test(
+  'sends a prompt from the home screen, and takes feedback on the answer',
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole('button', { name: PROMPTS[0] }),
+    );
+    await expect(canvas.getByPlaceholderText('Type a message…')).toHaveFocus();
+
+    const like = await canvas.findByRole(
+      'button',
+      { name: 'Good response' },
+      { timeout: 5000 },
+    );
+
+    await userEvent.click(like);
+    await waitFor(() => expect(like).toHaveAttribute('aria-pressed', 'true'));
   },
 );

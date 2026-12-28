@@ -53,6 +53,20 @@ export default defineMain({
   `,
 
   previewHead: (head) => `${head}
+    <script>
+      /* A deploy replaces the files that a page opened before it still needs.
+         Reload it, but not again within a minute: the old page can come back
+         from GitHub's cache. */
+      window.addEventListener('vite:preloadError', () => {
+        const key = 'carbon-components-ember:reloaded';
+        const last = Number(sessionStorage.getItem(key));
+
+        if (navigator.onLine && Date.now() - last > 60000) {
+          sessionStorage.setItem(key, String(Date.now()));
+          window.parent.location.reload();
+        }
+      });
+    </script>
     <style>
       /* As in @carbon/react's Storybook: the docs page follows the OS
          light/dark preference (see theme.ts), while each story block shows
