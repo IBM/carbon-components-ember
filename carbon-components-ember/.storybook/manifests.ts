@@ -3,13 +3,16 @@
  * each component's import at the barrel that exports it:
  * `carbon-components-ember/components`, or `/ai-chat`, `/charts` and
  * `/ibm-products`. Every component is a named export there, including those that
- * aren't their file's default export. It adds each page's guide, and
- * fills in the Welcome page's Carbon versions. It also publishes the icons and
- * design tokens, for our MCP server to search.
+ * aren't their file's default export. It makes each story's example a module
+ * that builds, adds each page's guide, and fills in the Welcome page's Carbon
+ * versions. It also publishes the icons and design tokens, for our MCP server to
+ * search.
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
+import { createExamples } from '../scripts/stackblitz/project.mjs';
 import { carbonVersions } from './carbon-versions.ts';
 import { iconsManifest } from './icons-manifest.ts';
 import { tokensManifest } from './tokens-manifest.ts';
@@ -71,6 +74,41 @@ function guideOf(id: string, storiesPath: string) {
   return { [guide.id]: guide };
 }
 
+interface Page {
+  examples: Map<string, string>;
+  files: string[];
+}
+
+const pages = new Map<string, Page & { time: number }>();
+
+const lastEdit = (files: string[]) =>
+  Math.max(
+    ...files.map(
+      (file) => statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? Infinity,
+    ),
+  );
+
+/**
+ * The code of a page's stories, by their id: what "Open in StackBlitz" opens.
+ * The framework's snippet is only the template, without the functions, data and
+ * imports it uses. The dev server asks on every read, so a page is written again
+ * only once one of the files it's read from changes.
+ */
+async function examplesOf(storiesPath: string) {
+  const file = fileURLToPath(new URL(`../${storiesPath}`, import.meta.url));
+  const written = pages.get(file);
+
+  if (written && written.time === lastEdit(written.files)) {
+    return written.examples;
+  }
+
+  const page: Page = await createExamples()(file);
+
+  pages.set(file, { ...page, time: lastEdit(page.files) });
+
+  return page.examples;
+}
+
 /**
  * Agents get an MDX page's source, so the `{synced.react}` in one is replaced
  * with the version the page shows.
@@ -95,7 +133,10 @@ function fillInVersions(manifests: Manifests | undefined) {
   }
 }
 
-export const experimental_manifests = (manifests: Manifests | undefined) => {
+export const experimental_manifests = async (
+  manifests: Manifests | undefined,
+  { watch }: { watch?: boolean } = {},
+) => {
   fillInVersions(manifests);
 
   const byFile = barrelExports();
@@ -120,6 +161,25 @@ export const experimental_manifests = (manifests: Manifests | undefined) => {
 
     if (exported?.names.has(component.name)) {
       component.import = `import { ${component.name} } from 'carbon-components-ember/${exported.barrel}';`;
+    }
+
+    const examples = await examplesOf(component.path).catch((error: Error) => {
+      // On the dev server, it's being edited: the page keeps the framework's
+      // snippets meanwhile.
+      if (watch) {
+        return undefined;
+      }
+
+      throw new Error(`The examples of ${component.path}: ${error.message}`, {
+        cause: error,
+      });
+    });
+
+    if (examples) {
+      // Those that the docs page leaves out have no example.
+      component.stories = component.stories
+        .filter((story) => examples.has(story.id))
+        .map((story) => ({ ...story, snippet: examples.get(story.id) }));
     }
 
     const docs = guideOf(id, component.path);

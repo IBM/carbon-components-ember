@@ -11,6 +11,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { withoutRepeats } from './examples.mjs';
+
 const storybook = process.argv[2] ?? 'storybook-static';
 const skill = path.join(
   import.meta.dirname,
@@ -129,9 +131,11 @@ function page(component, title) {
     lines.push(
       '## Examples',
       '',
-      "`{{@name}}` and `args.name` are the story's controls: pass your own values. Its `*-story__*` classes are only for the demo.",
+      'Each is a whole module, with the files of its own it needs after it. Replace its callbacks and data with yours. Its `*-story__*` classes are only for the demo.',
       '',
     );
+
+    const shown = new Map();
 
     for (const story of component.stories) {
       lines.push(`### ${story.name}`, '');
@@ -141,7 +145,12 @@ function page(component, title) {
       }
 
       if (story.snippet) {
-        lines.push('```gts', story.snippet.trim(), '```', '');
+        lines.push(
+          '```gts',
+          withoutRepeats(story.snippet.trim(), shown),
+          '```',
+          '',
+        );
       }
     }
   }
