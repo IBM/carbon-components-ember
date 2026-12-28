@@ -19,6 +19,7 @@ import { ScopedFeatureFlags } from '../../utils/feature-flags.ts';
 import { tabbables } from '../../utils/tabbable.ts';
 import { textDefaults } from '../../utils/translator.ts';
 
+import type { ComponentLike } from '@glint/template';
 import type { IconComponent } from '../icon.gts';
 import type { RouteArgs } from '../-private/router-link.gts';
 import type { ToolbarAction, ToolbarSignature } from './toolbar.gts';
@@ -83,6 +84,8 @@ export interface ChatHeaderSignature {
     navigationOverflowOnClick?: () => void;
     /** Called once rendered, with the header's `requestFocus()`. */
     onReady?: (header: ChatHeaderHandle) => void;
+    /** The buttons of what the header is in, after its own. SessionShell sets it. */
+    windowActions?: ComponentLike;
   };
   Blocks: {
     /** Upstream `navigation` slot, used when `@navigationType` is `'none'`. */
@@ -288,7 +291,12 @@ export default class ChatHeader extends Component<ChatHeaderSignature> {
         {{~/if~}}
       </:title>
       <:decorator>{{~yield to="decorator"~}}</:decorator>
-      <:fixedActions>{{~yield to="fixedActions"~}}</:fixedActions>
+      <:fixedActions>
+        {{~yield to="fixedActions"~}}
+        {{~#if @windowActions~}}
+          <@windowActions />
+        {{~/if~}}
+      </:fixedActions>
     </Toolbar>
   </template>
 }

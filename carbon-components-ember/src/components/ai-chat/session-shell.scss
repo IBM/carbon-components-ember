@@ -14,18 +14,6 @@ $block-class: "cds-aichat-session-shell";
   block-size: 100%;
 }
 
-.#{$block-class}__header {
-  display: flex;
-  align-items: center;
-  gap: layout.$spacing-01;
-  padding-inline-end: layout.$spacing-03;
-}
-
-.#{$block-class}__header-content {
-  flex: 1;
-  min-inline-size: 0;
-}
-
 .#{$block-class}__home-screen {
   overflow: auto;
   block-size: 100%;

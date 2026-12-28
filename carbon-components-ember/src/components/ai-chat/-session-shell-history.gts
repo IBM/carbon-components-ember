@@ -12,6 +12,7 @@ import ChatHistoryContent from './chat-history-content.gts';
 import ChatHistoryDeletePanel from './chat-history-delete-panel.gts';
 import ChatHistoryHeader from './chat-history-header.gts';
 import ChatHistoryPanel from './chat-history-panel.gts';
+import ChatHistorySearchItem from './chat-history-search-item.gts';
 import ChatHistoryToolbar from './chat-history-toolbar.gts';
 import Edit from '../icons/edit.ts';
 import TrashCan from '../icons/trash-can.ts';
@@ -34,9 +35,11 @@ export interface SessionShellHistorySignature {
 export default class SessionShellHistory extends Component<SessionShellHistorySignature> {
   @tracked renamingId: string | null = null;
   @tracked deletingId: string | null = null;
+  @tracked query = '';
 
   defaultText = textDefaults(this, 'ai-chat.session-shell', {
     delete: 'Delete',
+    'no-chats': 'No available chats',
     rename: 'Rename',
   });
 
@@ -70,9 +73,30 @@ export default class SessionShellHistory extends Component<SessionShellHistorySi
     ];
   }
 
+  search = (query: string) => {
+    this.query = query.trim().toLowerCase();
+  };
+
+  clearSearch = () => {
+    this.query = '';
+  };
+
+  // The ones whose name has what's searched for.
+  get items() {
+    const items = this.args.shell.args.historyItems ?? [];
+
+    return this.query
+      ? items.filter(({ name }) => name.toLowerCase().includes(this.query))
+      : items;
+  }
+
+  get resultsCount() {
+    return this.query ? this.items.length : undefined;
+  }
+
   select = ({ itemId }: { itemId?: string }) => {
     if (itemId) {
-      this.args.shell.args.onHistoryItemSelect?.(itemId);
+      this.args.shell.selectChat(itemId);
     }
   };
 
@@ -105,7 +129,7 @@ export default class SessionShellHistory extends Component<SessionShellHistorySi
 
   // The next chat gets the focus, else the one before it, else New chat.
   confirmDelete = ({ itemId }: { itemId?: string }) => {
-    const items = this.args.shell.args.historyItems ?? [];
+    const { items } = this;
     const index = items.findIndex((item) => item.id === itemId);
     const neighbor = items[index + 1] ?? items[index - 1];
 
@@ -154,13 +178,17 @@ export default class SessionShellHistory extends Component<SessionShellHistorySi
         />
       </:header>
       <:toolbar>
-        <ChatHistoryToolbar @onNewChat={{@shell.newChat}} />
+        <ChatHistoryToolbar
+          @onNewChat={{@shell.newChat}}
+          @onSearch={{this.search}}
+          @onSearchClear={{this.clearSearch}}
+        />
       </:toolbar>
       <:content>
-        <ChatHistoryContent @resultsCount={{@shell.args.historyItems.length}}>
+        <ChatHistoryContent @resultsCount={{this.resultsCount}}>
           <ChatHistoryPanel as |Items|>
             <Items as |Item|>
-              {{#each @shell.args.historyItems key="id" as |item|}}
+              {{#each this.items key="id" as |item|}}
                 <Item
                   @id={{item.id}}
                   data-chat-id={{item.id}}
@@ -173,6 +201,10 @@ export default class SessionShellHistory extends Component<SessionShellHistorySi
                   @onRenameSave={{fn this.saveRename item.id}}
                   @onRenameCancel={{this.cancelRename}}
                 />
+              {{else if this.query}}
+                <ChatHistorySearchItem @disabled={{true}}>
+                  {{~this.defaultText "no-chats"~}}
+                </ChatHistorySearchItem>
               {{/each}}
             </Items>
           </ChatHistoryPanel>

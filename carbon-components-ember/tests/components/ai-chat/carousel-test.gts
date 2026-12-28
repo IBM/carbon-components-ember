@@ -13,7 +13,7 @@ import { tracked } from '@glimmer/tracking';
 import { rawTimeout } from 'ember-concurrency';
 import Component from '@glimmer/component';
 import styleModifier from 'ember-style-modifier';
-import { waitForAnimationFrame } from '../../helpers';
+import { findButton, waitForAnimationFrame } from '../../helpers';
 import Carousel from '#src/components/ai-chat/carousel.gts';
 
 import type { CarouselResponse } from '@carbon/utilities/carousel';
@@ -87,6 +87,17 @@ module('Integration | Component | ai-chat/Carousel', (hooks) => {
     await click('.cds-aichat-carousel__previous-btn');
     assert.dom('.cds-aichat-carousel__indicator').hasText('1 / 3');
     assert.dom(findAll('.carousel__view')[0]).hasClass('carousel__view-active');
+  });
+
+  test('its buttons have names without the arguments', async function (assert) {
+    await render(
+      <template>
+        <Carousel><div>View 1</div><div>View 2</div></Carousel>
+      </template>,
+    );
+
+    assert.dom(findButton('Go to previous slide.')).exists();
+    assert.dom(findButton('Go to next slide.')).exists();
   });
 
   test('clicking next past the last view is a no-op, matching upstream (no disabled state)', async function (assert) {
