@@ -48,6 +48,31 @@ const PERSISTENCE_KEY = 'storybook:ai-chat/session-shell/with-persistence';
 let renderCount = 0;
 const uniqueId = (prefix: string) => `${prefix}-${++renderCount}`;
 
+interface PastChat extends SessionShellHistoryItem {
+  messages: ChatMessage[];
+}
+
+const pastChat = (id: string, name: string, texts: string[]): PastChat => ({
+  id,
+  name,
+  messages: texts.map((text, index) => ({
+    id: `${id}-${index}`,
+    role: index % 2 ? 'assistant' : 'user',
+    text,
+  })),
+});
+
+const PAST_CHATS = [
+  pastChat('trip', 'Trip planning', [
+    'What should I see in Porto?',
+    'The Ribeira district, the Livraria Lello and the Dom Luís I Bridge.',
+  ]),
+  pastChat('recipe', 'Recipe ideas', [
+    'What can I cook with leeks?',
+    'A leek and potato soup, or a quiche.',
+  ]),
+];
+
 interface HostArgs {
   instanceId: string;
   persistenceKey?: string;
@@ -63,17 +88,14 @@ interface HostArgs {
  * Plays the host application's part: listens for the session's `'send'`
  * event and streams a simulated reply back through `receive()`/
  * `appendChunk()`/`finalizeStreaming()`, checking `getAbortSignal()` between
- * chunks so the stop button (`cancelStreaming()`) breaks the loop. Also
- * owns the history panel's item list, which is host data.
+ * chunks so the stop button (`cancelStreaming()`) breaks the loop. Also keeps
+ * the past chats, which is the host's part too.
  */
 class SessionShellHost extends Component<{ Args: HostArgs }> {
   @service('carbon.ai-chat-session') declare sessions: ChatSessionService;
 
-  @tracked historyItems: SessionShellHistoryItem[] = [
-    { id: 'trip', name: 'Trip planning' },
-    { id: 'recipe', name: 'Recipe ideas' },
-  ];
-  @tracked selectedHistoryItemId?: string;
+  @tracked chats = PAST_CHATS;
+  @tracked chatId?: string;
 
   session: ChatSession;
 
@@ -131,18 +153,50 @@ class SessionShellHost extends Component<{ Args: HostArgs }> {
     this.session.finalizeStreaming(response.id);
   }
 
-  selectHistoryItem = (id: string) => {
-    this.selectedHistoryItemId = id;
+  // Before another chat takes its place.
+  keepChat() {
+    this.session.cancelStreaming();
+
+    const { messages } = this.session;
+    const question = messages.find(({ role }) => role === 'user');
+
+    if (this.chatId) {
+      this.chats = this.chats.map((chat) =>
+        chat.id === this.chatId ? { ...chat, messages } : chat,
+      );
+    } else if (question) {
+      this.chats = [
+        { id: question.id, name: question.text, messages },
+        ...this.chats,
+      ];
+    }
+  }
+
+  selectChat = (id: string) => {
+    this.keepChat();
+    this.chatId = id;
+    this.session.load(this.chats.find((chat) => chat.id === id)!.messages);
   };
 
-  renameHistoryItem = (id: string, name: string) => {
-    this.historyItems = this.historyItems.map((item) =>
-      item.id === id ? { ...item, name } : item,
+  startChat = () => {
+    this.keepChat();
+    this.chatId = undefined;
+    this.session.restart();
+  };
+
+  renameChat = (id: string, name: string) => {
+    this.chats = this.chats.map((chat) =>
+      chat.id === id ? { ...chat, name } : chat,
     );
   };
 
-  deleteHistoryItem = (id: string) => {
-    this.historyItems = this.historyItems.filter((item) => item.id !== id);
+  deleteChat = (id: string) => {
+    this.chats = this.chats.filter((chat) => chat.id !== id);
+
+    if (id === this.chatId) {
+      this.chatId = undefined;
+      this.session.restart();
+    }
   };
 
   <template>
@@ -152,11 +206,12 @@ class SessionShellHost extends Component<{ Args: HostArgs }> {
         @aiEnabled={{@aiEnabled}}
         @closedLabel={{@closedLabel}}
         @messagesAriaLabel={{@messagesAriaLabel}}
-        @historyItems={{this.historyItems}}
-        @selectedHistoryItemId={{this.selectedHistoryItemId}}
-        @onHistoryItemSelect={{this.selectHistoryItem}}
-        @onHistoryItemRename={{this.renameHistoryItem}}
-        @onHistoryItemDelete={{this.deleteHistoryItem}}
+        @historyItems={{this.chats}}
+        @selectedHistoryItemId={{this.chatId}}
+        @onHistoryItemSelect={{this.selectChat}}
+        @onHistoryItemRename={{this.renameChat}}
+        @onHistoryItemDelete={{this.deleteChat}}
+        @onNewChat={{this.startChat}}
       />
     {{else}}
       <SessionShell
@@ -294,6 +349,39 @@ Default.test(
     await waitFor(() => expect(canvas.getByText(REPLY)).toBeInTheDocument(), {
       timeout: 5000,
     });
+  },
+);
+
+Default.test(
+  'keeps the chat, and shows it again from the history',
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open chat' }));
+    await userEvent.type(
+      await canvas.findByPlaceholderText('Type a message…'),
+      'Plan a trip to Lisbon{Enter}',
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Chat history' }));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Recipe ideas' }),
+    );
+    await expect(
+      await canvas.findByText('A leek and potato soup, or a quiche.'),
+    ).toBeVisible();
+    await expect(canvas.queryByText('Hello! How can I help?')).toBeNull();
+
+    // On a narrow page, selecting a chat closed the history.
+    if (!canvas.queryByRole('button', { name: 'Plan a trip to Lisbon' })) {
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Chat history' }),
+      );
+    }
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Plan a trip to Lisbon' }),
+    );
+    await expect(
+      await canvas.findByText('Hello! How can I help?'),
+    ).toBeVisible();
   },
 );
 

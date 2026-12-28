@@ -1237,6 +1237,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
       await click('.cds--side-nav__link');
       assert.false(svc.showHistory);
       assert.deepEqual(calls, ['1', '1']);
+      assert.dom(findButton('Chat history')).isFocused();
     });
 
     test('a history that already shows is open at once in its panel', async function (assert) {
@@ -1294,17 +1295,15 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
     test('a <:history> block overrides the default assembly entirely', async function (assert) {
       session(this).open = true;
-      session(this).showHistory = true;
 
       await render(
         <template>
-          <SessionShell
-            @historyItems={{array (hash id="1" name="Trip planning")}}
-          >
+          <SessionShell>
             <:history><div class="custom-history">Custom history content</div></:history>
           </SessionShell>
         </template>,
       );
+      await click(findButton('Chat history'));
 
       assert.dom('.custom-history').hasText('Custom history content');
       assert.dom('.cds-aichat-history-shell').doesNotExist();
