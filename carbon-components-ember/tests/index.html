@@ -26,6 +26,13 @@
       import "ember-testing";
     </script>
 
+    <!-- Before the tests register: the imports of a glob come first in their
+      script. -->
+    <script type="module">
+      import { splitTests } from "./helpers/split.js";
+      splitTests();
+    </script>
+
     <script type="module">
       import { start } from "./test-helper.js";
       import.meta.glob("./**/*.{js,ts,gjs,gts}", { eager: true });

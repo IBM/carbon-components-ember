@@ -23,18 +23,25 @@ function snapshotWriter(app) {
   });
 }
 
-const testPage = [
-  'tests/index.html?hidepassed',
-  process.env.UPDATE_SNAPSHOTS ? 'save-snapshots' : null,
-  // Fails tests that leave something behind (tests/helpers/leaks.gts).
-  process.env.LEAKS ? 'leaks=gc' : null,
-]
-  .filter(Boolean)
-  .join('&');
+// Each page runs its share of the tests, at the same time as the others
+// (tests/helpers/split.ts).
+const PAGES = 4;
+
+const testPages = Array.from({ length: PAGES }, (_, partition) =>
+  [
+    `tests/index.html?hidepassed&split=${PAGES}&partition=${partition}`,
+    process.env.UPDATE_SNAPSHOTS ? 'save-snapshots' : null,
+    // Fails tests that leave something behind (tests/helpers/leaks.gts).
+    process.env.LEAKS ? 'leaks=gc' : null,
+  ]
+    .filter(Boolean)
+    .join('&'),
+);
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    test_page: testPage,
+    test_page: testPages,
+    parallel: PAGES,
     cwd: 'dist-tests',
     disable_watching: true,
     launch_in_ci: ['Chrome'],

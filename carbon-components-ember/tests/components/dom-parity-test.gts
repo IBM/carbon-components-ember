@@ -7217,6 +7217,19 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('v12-release', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-release');
+      await render(<template><NumberInput @label="Number label" /></template>);
+      assertDomParity(
+        assert,
+        numberInputFixture,
+        'v12-release',
+        this.element.firstElementChild,
+      );
+    });
+
     test('disabled', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -7376,6 +7389,7 @@ module('DOM parity | Carbon React', function (hooks) {
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, numberInputFixture, [
         'default',
+        'v12-release',
         'disabled',
         'invalid',
         'warn',
