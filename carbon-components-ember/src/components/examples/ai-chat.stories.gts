@@ -19,7 +19,8 @@ import type { AIChatSignature } from '#storybook/examples/ai-chat/ai-chat.gts';
 //   and options to pick in an answer, and a human agent who takes over.
 // - The sidebar's settings: this story's controls have some of them.
 
-let count = 0;
+// Each visit has a conversation of its own, which a changed control keeps.
+let visits = 0;
 
 const meta = preview.type<{ args: AIChatSignature['Args'] }>().meta({
   title: 'Examples/AIChat',
@@ -36,12 +37,15 @@ const meta = preview.type<{ args: AIChatSignature['Args'] }>().meta({
     delay: { control: { type: 'number', min: 0, step: 10 } },
   },
   args: { aiEnabled: true, delay: 40, onSend: spy() },
+  // Its cleanup runs on leaving the story, not when a control changes.
+  beforeEach: () => () => {
+    visits++;
+  },
 });
 
 export const Default = meta.story({
   render: (args: AIChatSignature['Args']) => {
-    // Each render has a conversation of its own.
-    const instanceId = `storybook-example-${++count}`;
+    const instanceId = `storybook-example-${visits}`;
 
     return <template>
       <div class="examples-ai-chat-story__frame">
@@ -94,12 +98,14 @@ Default.test(
   'stops an answer, and starts over',
   async ({ canvas, userEvent }) => {
     await userEvent.click(
-      await canvas.findByRole('button', { name: /^Why did checkout/ }),
+      await canvas.findByRole('button', { name: /^Which services/ }),
     );
+    await canvas.findByText('Query the error rates');
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Stop response' }),
     );
-    await expect(canvas.getByText('You stopped this answer.')).toBeVisible();
+    await expect(canvas.getByText('This answer was stopped.')).toBeVisible();
+    await expect(canvas.queryByText('Query the error rates')).toBeNull();
 
     await userEvent.click(
       canvas.getByRole('button', { name: 'Restart conversation' }),

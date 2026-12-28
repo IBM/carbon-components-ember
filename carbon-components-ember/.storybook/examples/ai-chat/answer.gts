@@ -37,13 +37,18 @@ export class AnswerDetails {
       ];
     }
   }
+
+  dropUnfinishedCalls() {
+    this.calls = this.calls.filter((call) => call.output);
+  }
 }
 
 export interface AnswerSignature {
   Element: HTMLDivElement;
   Args: {
     message: ChatMessage;
-    details: AnswerDetails;
+    /** Missing for an answer the session restored after a reload. */
+    details?: AnswerDetails;
   };
 }
 
@@ -74,7 +79,7 @@ export default class Answer extends Component<AnswerSignature> {
 
     return insertHighlightMarkdown(
       message.text,
-      this.showsSources ? details.sources[this.source] : null,
+      this.showsSources ? details?.sources[this.source] : null,
     );
   }
 
@@ -99,7 +104,7 @@ export default class Answer extends Component<AnswerSignature> {
       return 'success';
     }
 
-    return this.args.message.streaming ? 'processing' : 'failure';
+    return this.args.details?.failed ? 'failure' : 'processing';
   };
 
   panelId = (name: string) => `${this.args.message.id}-${name}`;
@@ -199,7 +204,7 @@ export default class Answer extends Component<AnswerSignature> {
             finish this answer. Try again.</InlineError>
         {{/if}}
         {{#if @message.cancelled}}
-          <p class="ai-chat-example__stopped">You stopped this answer.</p>
+          <p class="ai-chat-example__stopped">This answer was stopped.</p>
         {{/if}}
       </:default>
     </MessageItemShell>

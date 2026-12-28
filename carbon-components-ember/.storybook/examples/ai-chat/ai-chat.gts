@@ -50,6 +50,10 @@ export interface AIChatSignature {
   };
 }
 
+// What the answers have besides their text. Kept as long as the session, so a
+// chat that's drawn again still has it.
+const DETAILS = new WeakMap<ChatSession, Map<string, AnswerDetails>>();
+
 /** A prompt as `UserMessageContent` takes it, a paragraph for each line. */
 const documentOf = (text: string) => ({
   type: 'doc',
@@ -63,7 +67,7 @@ export default class AIChat extends Component<AIChatSignature> {
   @service('carbon.ai-chat-session') declare sessions: ChatSessionService;
 
   session: ChatSession;
-  details = trackedMap<string, AnswerDetails>();
+  details: Map<string, AnswerDetails>;
   @tracked announcement = '';
 
   #promptLine?: PromptLineApi;
@@ -71,6 +75,8 @@ export default class AIChat extends Component<AIChatSignature> {
   constructor(owner: Owner, args: AIChatSignature['Args']) {
     super(owner, args);
     this.session = this.sessions.for(args.instanceId);
+    this.details = DETAILS.get(this.session) ?? trackedMap();
+    DETAILS.set(this.session, this.details);
     this.session.on('send', this.answer);
     registerDestructor(this, () => {
       this.session.off('send', this.answer);
@@ -163,6 +169,8 @@ export default class AIChat extends Component<AIChatSignature> {
     } catch {
       // Stopped by the user, or the chat is gone.
       if (signal?.aborted) {
+        details.dropUnfinishedCalls();
+
         return;
       }
 
@@ -200,31 +208,29 @@ export default class AIChat extends Component<AIChatSignature> {
           >
             <:default as |row|>
               {{#each this.session.messages key="id" as |message|}}
-                {{#let (this.detailsOf message) as |details|}}
-                  {{#if details}}
-                    <Answer
-                      class="ai-chat-example__message"
-                      id={{message.id}}
-                      @message={{message}}
-                      @details={{details}}
-                      {{row response=true streaming=message.streaming}}
-                    />
-                  {{else}}
-                    <MessageItemShell
-                      class="ai-chat-example__message"
-                      id={{message.id}}
-                      @rowType="request"
-                      {{row pinnable=true}}
-                    >
-                      <:byline as |Byline|><Byline @label="You" /></:byline>
-                      <:default>
-                        <UserMessageContent
-                          @content={{documentOf message.text}}
-                        />
-                      </:default>
-                    </MessageItemShell>
-                  {{/if}}
-                {{/let}}
+                {{#if (eq message.role "assistant")}}
+                  <Answer
+                    class="ai-chat-example__message"
+                    id={{message.id}}
+                    @message={{message}}
+                    @details={{this.detailsOf message}}
+                    {{row response=true streaming=message.streaming}}
+                  />
+                {{else}}
+                  <MessageItemShell
+                    class="ai-chat-example__message"
+                    id={{message.id}}
+                    @rowType="request"
+                    {{row pinnable=true}}
+                  >
+                    <:byline as |Byline|><Byline @label="You" /></:byline>
+                    <:default>
+                      <UserMessageContent
+                        @content={{documentOf message.text}}
+                      />
+                    </:default>
+                  </MessageItemShell>
+                {{/if}}
               {{/each}}
             </:default>
             <:processing>
