@@ -54,6 +54,12 @@ export default class MarkdownCodeBlock extends Component<MarkdownCodeBlockSignat
     'code-snippet-copy-button-tooltip-content': 'Copy code',
   });
 
+  // markdown-it ends the code with a newline, and the snippet would show and
+  // count the empty text after it as a line.
+  get code() {
+    return this.args.codeBlock.code.replace(/\n$/, '');
+  }
+
   get highlight() {
     return this.args.options.codeSnippetHighlight ?? true;
   }
@@ -74,7 +80,7 @@ export default class MarkdownCodeBlock extends Component<MarkdownCodeBlockSignat
       <:body>
         <CodeSnippet
           data-rounded
-          @code={{@codeBlock.code}}
+          @code={{this.code}}
           @language={{@codeBlock.language}}
           @detectLanguage={{true}}
           @highlight={{this.highlight}}
