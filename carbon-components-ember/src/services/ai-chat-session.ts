@@ -406,6 +406,15 @@ export class ChatSession {
    * demo and its regression test both do).
    */
   private replaceMessages(messages: ChatMessage[]) {
+    // First, as stored messages of another shape make these throw.
+    bumpMessageIdCounter(messages);
+    // One saved mid-stream has nothing left to finish it, and would make
+    // `isStreaming` true forever. Same sanitize-on-load principle as
+    // upstream's own `launcherIsExpanded: false` override in `loadSession()`.
+    const settled = messages.map((message) =>
+      message.streaming ? { ...message, streaming: false } : message,
+    );
+
     for (const [id, controller] of this.#streamControllers) {
       this.#cancelledResponses.add(id);
       controller.abort();
@@ -413,13 +422,7 @@ export class ChatSession {
 
     this.#streamControllers.clear();
     this.#unannounced.clear();
-    bumpMessageIdCounter(messages);
-    // One saved mid-stream has nothing left to finish it, and would make
-    // `isStreaming` true forever. Same sanitize-on-load principle as
-    // upstream's own `launcherIsExpanded: false` override in `loadSession()`.
-    this.messages = messages.map((message) =>
-      message.streaming ? { ...message, streaming: false } : message,
-    );
+    this.messages = settled;
   }
 
   /**
@@ -581,10 +584,6 @@ export class ChatSession {
         this.clearPersistedSession();
 
         return false;
-      }
-
-      if (!Array.isArray(persisted.messages)) {
-        throw new TypeError('The stored messages are not a list');
       }
 
       this.replaceMessages(persisted.messages);

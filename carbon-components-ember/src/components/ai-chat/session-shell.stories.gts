@@ -159,10 +159,14 @@ class SessionShellHost extends Component<{ Args: HostArgs }> {
 
     const { messages } = this.session;
     const question = messages.find(({ role }) => role === 'user');
+    // By its first message, as a session restored after a reload has no id.
+    const kept = this.chats.find(
+      (chat) => chat.messages[0]?.id === messages[0]?.id,
+    );
 
-    if (this.chatId) {
+    if (kept) {
       this.chats = this.chats.map((chat) =>
-        chat.id === this.chatId ? { ...chat, messages } : chat,
+        chat === kept ? { ...chat, messages } : chat,
       );
     } else if (question) {
       this.chats = [
