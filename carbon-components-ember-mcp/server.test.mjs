@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
+import { searchIcons, searchTokens } from './search.mjs';
 import {
   DOCS_URL,
   installedAddon,
@@ -108,6 +109,53 @@ test('reads each manifest once', async () => {
   await assert.rejects(provide(undefined, './manifests/docs.json'));
 });
 
+const fixture = async (name) =>
+  JSON.parse(
+    await fs.readFile(path.join(fixtures, 'manifests', `${name}.json`)),
+  );
+
+test('finds icons by name, alias and category, deprecated ones last', async () => {
+  const { icons } = await fixture('icons');
+  const names = (query) => searchIcons(icons, query).map(({ name }) => name);
+
+  assert.deepEqual(names('wastebin'), ['TrashCan']);
+  // In a name, before in an alias.
+  assert.deepEqual(names('trash icon'), ['TrashCan', 'MappingClear']);
+  assert.deepEqual(names('Warnings'), ['Warning', 'WarningAlt']);
+  assert.deepEqual(names('4k'), ['_4K']);
+  assert.deepEqual(names('twitter logo'), ['LogoX', 'LogoTwitter']);
+  // Small words count when they're in a name, and two can be one there.
+  assert.equal(names('zoom in')[0], 'ZoomIn');
+  assert.equal(names('log in')[0], 'Login');
+  assert.deepEqual(names('nothing like it'), []);
+});
+
+test('finds tokens by name, description and value', async () => {
+  const tokens = await fixture('tokens');
+  const names = (query) =>
+    searchTokens(tokens, query).map((token) => token.class ?? token.property);
+
+  assert.equal(names('error text')[0], '--cds-text-error');
+  assert.equal(names('primary text color')[0], '--cds-text-primary');
+  assert.equal(names('card background')[0], '--cds-layer');
+  // 16px is 1rem: a space, or a font size.
+  assert.deepEqual(names('16px'), ['--cds-spacing-05', 'cds--type-body-02']);
+  assert.equal(names('16px padding')[0], '--cds-spacing-05');
+  assert.deepEqual(names('.75rem'), ['--cds-spacing-04']);
+  assert.deepEqual(names('rgba(0,0,0,0.6)'), ['--cds-overlay']);
+  assert.equal(names('text on color')[0], '--cds-text-on-color');
+  // A color in any theme, long or short.
+  assert.deepEqual(names('#0F62FE'), ['--cds-interactive']);
+  assert.ok(names('#fff').includes('--cds-layer-01'));
+  assert.deepEqual(names('#dc2626'), []);
+  // Type styles come before the tokens for highlighting code.
+  assert.deepEqual(names('heading'), [
+    'cds--type-heading-03',
+    'cds--type-fluid-heading-03',
+    '--cds-syntax-heading',
+  ]);
+});
+
 function connect(...args) {
   const child = spawn(
     process.execPath,
@@ -145,7 +193,7 @@ function connect(...args) {
   };
 }
 
-test("serves Storybook's docs tools over stdio", async (t) => {
+test('serves the docs and search tools over stdio', async (t) => {
   const client = connect('--manifests', fixtures);
   t.after(() => client.close());
 
@@ -166,7 +214,13 @@ test("serves Storybook's docs tools over stdio", async (t) => {
   const { result: tools } = await client.request('tools/list', {});
   assert.deepEqual(
     tools.tools.map((tool) => tool.name),
-    ['docs-list', 'docs-show', 'docs-show-story'],
+    [
+      'docs-list',
+      'docs-show',
+      'docs-show-story',
+      'icons-search',
+      'tokens-search',
+    ],
   );
 
   const { result: list } = await client.request('tools/call', {
@@ -181,6 +235,49 @@ test("serves Storybook's docs tools over stdio", async (t) => {
   });
   assert.match(show.content[0].text, /import \{ Button \} from/);
   assert.match(show.content[0].text, /@kind/);
+
+  const { result: icons } = await client.request('tools/call', {
+    name: 'icons-search',
+    arguments: { query: 'trash', limit: 1 },
+  });
+  assert.match(
+    icons.content[0].text,
+    /`import TrashCan from 'carbon-components-ember\/components\/icons\/trash-can';`/,
+  );
+  assert.match(icons.content[0].text, /\n\n1 more: /);
+
+  const { result: tokens } = await client.request('tools/call', {
+    name: 'tokens-search',
+    arguments: { query: 'layer background' },
+  });
+  assert.match(tokens.content[0].text, /`var\(--cds-layer\)`/);
+  assert.match(tokens.content[0].text, /g100 #262626/);
+
+  const { result: none } = await client.request('tools/call', {
+    name: 'tokens-search',
+    arguments: { query: 'zebra' },
+  });
+  assert.match(none.content[0].text, /^No tokens match "zebra"/);
+});
+
+test("says so when a release's docs have nothing to search", async (t) => {
+  const docs = await fs.mkdtemp(path.join(os.tmpdir(), 'cce-mcp-'));
+  t.after(() => fs.rm(docs, { recursive: true }));
+  const client = connect('--manifests', docs);
+  t.after(() => client.close());
+  await client.request('initialize', {
+    protocolVersion: '2025-06-18',
+    capabilities: {},
+    clientInfo: { name: 'test', version: '0' },
+  });
+  client.notify('notifications/initialized');
+
+  const { result } = await client.request('tools/call', {
+    name: 'icons-search',
+    arguments: { query: 'trash' },
+  });
+  assert.equal(result.isError, true);
+  assert.match(result.content[0].text, /declarations\/components\/icons/);
 });
 
 test('publishes the files the server reads', () => {
@@ -196,7 +293,7 @@ test('publishes the files the server reads', () => {
     ),
   );
   const packed = files.map((file) => file.path);
-  for (const file of ['bin.mjs', 'server.mjs']) {
+  for (const file of ['bin.mjs', 'search.mjs', 'server.mjs']) {
     assert.ok(packed.includes(file), `${file} isn't published`);
   }
 });

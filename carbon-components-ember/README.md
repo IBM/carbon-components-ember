@@ -182,7 +182,7 @@ Install it with one of these. We recommend pnpm, which needs no other tool:
 - **[`skills`](https://github.com/vercel-labs/skills),** for npm and Yarn: add it as a dev dependency, and `"postinstall": "skills sync -y"` to the scripts in your `package.json`. It links the skill on every install. Yarn 2 and later need `nodeLinker: node-modules`.
 - **No tool:** tell your agent, in your `AGENTS.md`, to read `node_modules/carbon-components-ember/skills/carbon-components-ember/SKILL.md` before working on the UI.
 
-[`carbon-components-ember-mcp`](https://github.com/IBM/carbon-components-ember/tree/main/carbon-components-ember-mcp#readme) serves the same docs over MCP, and gives agents the skill's instructions when they connect. Install it in your app, so it only changes when you update it, and add it from your app's directory, for example in Claude Code:
+[`carbon-components-ember-mcp`](https://github.com/IBM/carbon-components-ember/tree/main/carbon-components-ember-mcp#readme) serves the same docs over MCP, searches Carbon's icons and design tokens, and gives agents the skill's instructions when they connect. Install it in your app, so it only changes when you update it, and add it from your app's directory, for example in Claude Code:
 
 ```sh
 pnpm add -D carbon-components-ember-mcp
@@ -190,6 +190,21 @@ claude mcp add carbon-components-ember -- node node_modules/carbon-components-em
 ```
 
 The server's README covers VS Code and Cursor.
+
+If your app has its own Storybook, compose ours into it, in its `main.ts`:
+
+```ts
+refs: {
+  carbon: {
+    title: 'Carbon',
+    url: 'https://ibm.github.io/carbon-components-ember/versions/v4.0.0-carbon-components-ember',
+  },
+},
+```
+
+Our pages join its sidebar and, with [`@storybook/addon-mcp`](https://github.com/storybookjs/mcp/tree/main/packages/addon-mcp#readme), its MCP endpoint serves our components' docs beside your own. Use the version you have installed, or `versions/main`.
+
+Tools that read documentation from the web can start from [`llms.txt`](https://ibm.github.io/carbon-components-ember/versions/main/llms.txt), which lists the same pages for `main`, or [`llms-full.txt`](https://ibm.github.io/carbon-components-ember/versions/main/llms-full.txt), which has them all in one file.
 
 ## Feature flags
 

@@ -21,6 +21,7 @@
   "files": [
     "bin.mjs",
     "README.md",
+    "search.mjs",
     "server.mjs"
   ],
   "scripts": {

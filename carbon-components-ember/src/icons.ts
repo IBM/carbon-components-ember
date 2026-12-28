@@ -1,3 +1,5 @@
+export { default as _4KFilled } from './components/icons/_4-k-filled.ts'
+export { default as _4K } from './components/icons/_4-k.ts'
 export { default as AcceptActionUsage } from './components/icons/accept-action-usage.ts'
 export { default as AccessibilityAlt } from './components/icons/accessibility-alt.ts'
 export { default as AccessibilityColorFilled } from './components/icons/accessibility-color-filled.ts'

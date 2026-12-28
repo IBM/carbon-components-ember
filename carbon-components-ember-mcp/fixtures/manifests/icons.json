@@ -1,0 +1,152 @@
+{
+  "v": 1,
+  "icons": [
+    {
+      "name": "_4K",
+      "module": "_4-k",
+      "title": "4K",
+      "aliases": [
+        "four k",
+        "resolution",
+        "pixels",
+        "HD",
+        "high definition",
+        "file size",
+        "4K file"
+      ],
+      "category": "Organization, File"
+    },
+    {
+      "name": "LogoTwitter",
+      "module": "logo-twitter",
+      "title": "Logo Twitter",
+      "aliases": [
+        "brand",
+        "emblem",
+        "logotype",
+        "symbol",
+        "id",
+        "avatar",
+        "tag",
+        "identification"
+      ],
+      "category": "Brand, Social",
+      "deprecated": "Icon no longer relevant. Replaced with LogoX."
+    },
+    {
+      "name": "LogoX",
+      "module": "logo-x",
+      "title": "Logo X",
+      "aliases": ["logo", "Twitter", "X", "identifier"],
+      "category": "Brand, Social"
+    },
+    {
+      "name": "MappingClear",
+      "module": "mapping-clear",
+      "title": "Mapping clear",
+      "aliases": [
+        "show",
+        "view",
+        "delete",
+        "hide",
+        "mask",
+        "map",
+        "trash",
+        "remove",
+        "flow"
+      ],
+      "category": "Organization, Data"
+    },
+    {
+      "name": "CloudLogging",
+      "module": "cloud-logging",
+      "title": "IBM Cloud® Log Analysis",
+      "aliases": [
+        "cloud",
+        "logging",
+        "log",
+        "app",
+        "interface",
+        "software",
+        "catalog",
+        "catalogue"
+      ],
+      "category": "Enterprise, App catalogue"
+    },
+    {
+      "name": "Login",
+      "module": "login",
+      "title": "Login",
+      "aliases": [
+        "log on",
+        "password",
+        "enter",
+        "sign in",
+        "sign on",
+        "pin",
+        "username"
+      ],
+      "category": "Actions, Operations"
+    },
+    {
+      "name": "TrashCan",
+      "module": "trash-can",
+      "title": "Trash can",
+      "aliases": [
+        "trash",
+        "waste",
+        "delete",
+        "litter",
+        "bin",
+        "wastebin",
+        "destroy",
+        "remove"
+      ],
+      "category": "Actions, Formatting"
+    },
+    {
+      "name": "Warning",
+      "module": "warning",
+      "title": "Warning",
+      "aliases": [
+        "halt",
+        "stop",
+        "caution",
+        "danger",
+        "warn",
+        "alert",
+        "notification"
+      ],
+      "category": "Organization, Status"
+    },
+    {
+      "name": "WarningAlt",
+      "module": "warning-alt",
+      "title": "Warning alt",
+      "aliases": [
+        "halt",
+        "stop",
+        "caution",
+        "danger",
+        "warn",
+        "alert",
+        "notification"
+      ],
+      "category": "Organization, Status"
+    },
+    {
+      "name": "ZoomArea",
+      "module": "zoom-area",
+      "title": "Zoom area",
+      "aliases": ["expand", "inspect", "size", "enlarge", "detail"],
+      "category": "Actions, Navigation"
+    },
+    {
+      "name": "ZoomIn",
+      "module": "zoom-in",
+      "title": "Zoom in",
+      "aliases": ["expand", "inspect", "size", "enlarge", "detail"],
+      "category": "Actions, Navigation"
+    }
+  ]
+}

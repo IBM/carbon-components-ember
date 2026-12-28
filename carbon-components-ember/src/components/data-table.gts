@@ -159,7 +159,11 @@ export interface DataTableSignature<
      * wraps. Might have performance issues; intended for smaller tables.
      */
     experimentalAutoAlign?: boolean;
-    /** Picks the rows a search shows. Defaults to rows with a cell containing it. */
+    /**
+     * Picks the rows a search shows, by returning their ids. A row's cell is
+     * `cellsById[getCellId(rowId, header.key)]`. Defaults to rows with a cell
+     * containing the search.
+     */
     filterRows?: FilterRowsFn;
     /** Lets users sort by every header, unless a header says otherwise. */
     isSortable?: boolean;

@@ -10,7 +10,7 @@ Like Carbon React's render function, the block gets everything it needs in one o
 | --- | --- |
 | `table.rows` | The rows to show, sorted and filtered, each with its `cells`, and the object from `@rows` as `data` |
 | `table.headers` | The columns |
-| `table.selectedRows` | The selected rows, leaving out disabled ones |
+| `table.selectedRows` | The selected rows, those a search hides included, leaving out disabled ones |
 | `table.batchActionProps` | Whether the batch actions show, and the number of selected and of all rows |
 
 ### Actions

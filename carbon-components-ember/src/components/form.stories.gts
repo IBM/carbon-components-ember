@@ -29,6 +29,8 @@ import TextArea from './text-area.gts';
 import TextAreaSkeleton from './text-area-skeleton.gts';
 import TextInput from './text-input.gts';
 import TextInputSkeleton from './text-input-skeleton.gts';
+import guide from './form.guide.md?raw';
+
 import '#storybook/styles/form.css';
 
 import type { TOC } from '@ember/component/template-only';
@@ -897,6 +899,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/Form',
   component: Form,
   parameters: {
+    guide,
     docs: {
       story: { inline: false, iframeHeight: '640px' },
       description: {

@@ -29,7 +29,7 @@ index 6ab3bcaf1e458b3e3badc971f595cc937b5837ed..a3d71b65a9c242c24c9267a5a7cd8f85
  	};
  	unmount = (element) => {
 diff --git a/dist/provider-rWa677R9.mjs b/dist/provider-rWa677R9.mjs
-index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..1ebef1102f0da8b723c5c0cb9f28170732506b2f 100644
+index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..8118148e5a2168c1707a7f3680ad7de94bc6165e 100644
 --- a/dist/provider-rWa677R9.mjs
 +++ b/dist/provider-rWa677R9.mjs
 @@ -316,9 +316,9 @@ function isStructuralObject(type) {
@@ -44,7 +44,17 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..1ebef1102f0da8b723c5c0cb9f281707
  }
  function buildArgTypeInfo(input, ctx, depth = 0) {
  	let type = input;
-@@ -368,7 +368,7 @@ function buildArgTypeInfo(input, ctx, depth = 0) {
+@@ -326,7 +326,8 @@ function buildArgTypeInfo(input, ctx, depth = 0) {
+ 		const stripped = ctx.checker.getNonNullableType(type);
+ 		if (stripped !== type) type = stripped;
+ 	}
+-	const raw = ctx.checker.typeToString(type, void 0, ts.TypeFormatFlags.NoTruncation);
++	const hidesValues = (type.flags & ts.TypeFlags.Union) !== 0 || isCallable(type);
++	const raw = ctx.checker.typeToString(type, void 0, ts.TypeFormatFlags.NoTruncation | (hidesValues ? ts.TypeFormatFlags.InTypeAlias : 0));
+ 	if ((type.flags & ts.TypeFlags.StringLike) !== 0) return {
+ 		category: "string",
+ 		raw
+@@ -368,7 +369,7 @@ function buildArgTypeInfo(input, ctx, depth = 0) {
  			}
  		};
  	}
@@ -53,7 +63,7 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..1ebef1102f0da8b723c5c0cb9f281707
  		const properties = {};
  		for (const prop of ctx.checker.getPropertiesOfType(type)) {
  			if ((prop.flags & ts.SymbolFlags.Method) !== 0) continue;
-@@ -864,6 +864,7 @@ async function parseSignatures(files, opts) {
+@@ -864,6 +865,7 @@ async function parseSignatures(files, opts) {
  }
  function extractSignatures(program, files, base) {
  	const ctx = {
@@ -61,7 +71,7 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..1ebef1102f0da8b723c5c0cb9f281707
  		checker: program.getTypeChecker(),
  		base,
  		knownModules: resolveKnownModules(program, program.getSourceFile(files[0] && rootName(files[0]))?.fileName ?? path.resolve(base, files[0]))
-@@ -1360,9 +1361,12 @@ function resolveLocalComponentFile(storyPath, source) {
+@@ -1360,9 +1362,12 @@ function resolveLocalComponentFile(storyPath, source) {
  	const resolved = path.resolve(path.dirname(storyPath), source);
  	return existsSync(resolved) ? normalizeFilePath(resolved) : void 0;
  }
@@ -75,7 +85,7 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..1ebef1102f0da8b723c5c0cb9f281707
  }
  /**
  * The local function a `render` refers to: `render: renderX` → `renderX`,
-@@ -1446,6 +1450,7 @@ function parseStoryFile(storyPath) {
+@@ -1446,6 +1451,7 @@ function parseStoryFile(storyPath) {
  	const exportedDeclarators = /* @__PURE__ */ new Map();
  	let metaDepth = 0;
  	let metaRenderDepth = 0;
@@ -83,7 +93,7 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..1ebef1102f0da8b723c5c0cb9f281707
  	let metaTemplate;
  	const helpers = [];
  	const helperTemplates = /* @__PURE__ */ new Map();
-@@ -1501,14 +1506,17 @@ function parseStoryFile(storyPath) {
+@@ -1501,14 +1507,17 @@ function parseStoryFile(storyPath) {
  		},
  		Property(node) {
  			if (metaDepth > 0 && isRenderKey(node)) metaRenderDepth++;

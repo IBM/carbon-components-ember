@@ -1,6 +1,7 @@
 /**
  * The StackBlitz projects of the stories: each is a small app, as `test-app`
- * is, whose application template is the story.
+ * is, whose application template is the story. Agents read the same code as the
+ * story's example (.storybook/manifests.ts).
  */
 
 import fs from 'node:fs';
@@ -367,6 +368,45 @@ const PADDING = {
   fullscreen: '',
 };
 
+// Reads the modules that a stories file uses once. It's read again with its
+// stories, as an edit can be to any of them.
+function loader(modules = new Map()) {
+  return (source, from) => {
+    const file = source.startsWith('#storybook/')
+      ? path.join(storybook, source.slice('#storybook/'.length))
+      : path.resolve(from ? path.dirname(from.file) : root, source);
+
+    if (!modules.has(file)) {
+      modules.set(file, new Module(file));
+    }
+
+    return modules.get(file);
+  };
+}
+
+const MAIN = 'app/templates/application.gts';
+
+/** A story as the app's template, with the files it needs of ours. */
+function write(module, objects, load, barrels, vite) {
+  const app = new Project(barrels, load, vite);
+  const story = storyApp(module, objects, load);
+  const imports = app.importsOf(story.imports, MAIN, story.code);
+  const copies = app.copies();
+
+  app.addStyles(story.styles);
+
+  const packageStyles = [...app.packageStyles].map(
+    (file) => `import '${file}';`,
+  );
+
+  return {
+    app,
+    code: [...packageStyles, imports, story.code].join('\n\n'),
+    copies,
+    layout: story.layout,
+  };
+}
+
 /** Files Storybook serves (`.storybook/public`), and links to its pages. */
 function withStorybookUrls(code, assets) {
   return code
@@ -388,43 +428,20 @@ export function createProjects(vite) {
       .map((file) => file.replaceAll(path.sep, '/')),
   );
 
-  // Reads the modules that a stories file uses once. It's read again with its
-  // stories, as an edit can be to any of them.
-  const loader = () => {
-    const modules = new Map();
-
-    return (source, from) => {
-      const file = source.startsWith('#storybook/')
-        ? path.join(storybook, source.slice('#storybook/'.length))
-        : path.resolve(from ? path.dirname(from.file) : root, source);
-
-      if (!modules.has(file)) {
-        modules.set(file, new Module(file));
-      }
-
-      return modules.get(file);
-    };
-  };
-
   async function project(module, load, name, objects) {
     const { id, title } = describe(objects, name);
-    const app = new Project(barrels, load, vite);
-    const main = 'app/templates/application.gts';
-    const story = storyApp(module, objects, load);
-    const imports = app.importsOf(story.imports, main, story.code);
-    const copies = app.copies();
-
-    app.addStyles(story.styles);
-
-    const packageStyles = [...app.packageStyles].map(
-      (file) => `import '${file}';`,
+    const { app, code, copies, layout } = write(
+      module,
+      objects,
+      load,
+      barrels,
+      vite,
     );
-    const code = [...packageStyles, imports, story.code].join('\n\n');
     const css = await app.styles([code, ...copies.flat()].join('\n'));
     const files = [
-      [main, code],
+      [MAIN, code],
       ...copies,
-      ['app/styles.css', PADDING[story.layout ?? 'padded'] + css],
+      ['app/styles.css', PADDING[layout ?? 'padded'] + css],
       ['package.json', JSON.stringify(packageJson(id, app.packages))],
       ...(app.packages.has('ember-concurrency')
         ? [['babel.config.mjs', babelConfig]]
@@ -461,6 +478,38 @@ export function createProjects(vite) {
     }
 
     return projects;
+  };
+}
+
+/**
+ * Returns a function that writes a stories file's stories as code to read, by
+ * their id: the template, then the files it needs of ours, each after a comment
+ * with its path. Also returns the files that it read them from.
+ */
+export function createExamples() {
+  const barrels = readBarrels();
+
+  return async function examplesOf(file) {
+    const module = new Module(file);
+    const modules = new Map();
+    const load = loader(modules);
+    const examples = new Map();
+
+    for (const [name, objects] of readDocsStories(module)) {
+      const { code, copies } = write(module, objects, load, barrels);
+      const files = [[MAIN, code], ...copies].map(async ([to, contents]) => {
+        const formatted = (await format(contents, to)).trim();
+
+        return to === MAIN ? formatted : `// ${to}\n${formatted}`;
+      });
+
+      examples.set(
+        describe(objects, name).id,
+        (await Promise.all(files)).join('\n\n'),
+      );
+    }
+
+    return { examples, files: [file, ...modules.keys()] };
   };
 }
 
