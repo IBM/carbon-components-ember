@@ -234,6 +234,36 @@ module('Integration | Component | ai-chat/ChatShell layout', (hooks) => {
       assert.strictEqual(announced(), 'Workspace closed, returned to chat');
     });
 
+    test('takes the focus its panel covers, and gives it back', async function (assert) {
+      const state = new State();
+
+      state.width = 400;
+      await render900(state);
+      await focus('[data-test-trigger]');
+      await set(state, { workspace: true });
+      assert.dom('[data-test-notes]').isFocused();
+
+      await set(state, { workspace: false });
+      await waitForAnimationFrame();
+      await settled();
+      assert.dom('[data-test-trigger]').isFocused();
+    });
+
+    test('takes no focus from outside what it covers', async function (assert) {
+      const state = new State();
+
+      state.width = 400;
+      await render900(state);
+      await set(state, { workspace: true });
+      assert.dom('[data-test-notes]').isNotFocused('nothing had it');
+
+      await set(state, { workspace: false });
+      await resize(state, 500);
+      await focus('[data-test-trigger]');
+      await set(state, { workspace: true });
+      assert.dom('[data-test-trigger]').isFocused('it covers nothing');
+    });
+
     test('slides into its panel only as it opens', async function (assert) {
       const state = new State();
       const classes: string[] = [];
