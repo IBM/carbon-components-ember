@@ -83,7 +83,7 @@ export interface DropdownSignature<T> {
       itemToString?: (item: T) => string;
       /**
        * The currently selected item (controlled). Wins over internal state
-       * whenever it is defined.
+       * whenever it is defined. `null` selects none, which clears the field.
        */
       selectedItem?: T | null;
       /**

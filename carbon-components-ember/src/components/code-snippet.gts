@@ -21,7 +21,10 @@ export interface CodeSnippetSignature {
   Args: {
     /** The variant: `single` (one line, the default), `multi` or `inline`. */
     type?: 'single' | 'multi' | 'inline';
-    /** How the copy button's tooltip aligns with it. Defaults to `'bottom'`. */
+    /**
+     * How the copy button's tooltip aligns with it. Defaults to `'bottom'`. At
+     * the edge of a Modal, which would cut it off, use `'bottom-end'`.
+     */
     align?: PopoverAlignment;
     /** **Experimental**: keeps the copy button's tooltip in view. */
     autoAlign?: boolean;
@@ -30,7 +33,10 @@ export interface CodeSnippetSignature {
      * Defaults to `'Copy to clipboard'`, as in Carbon React.
      */
     ariaLabel?: string;
-    /** The copy button's description. Defaults to `'Copy to clipboard'`. */
+    /**
+     * The copy button's label and tooltip, except on an inline snippet, which
+     * `@ariaLabel` labels. Defaults to `'Copy to clipboard'`.
+     */
     copyButtonDescription?: string;
     /** The text to copy, instead of the code's. */
     copyText?: string;

@@ -64,16 +64,14 @@ export interface ModalSignature {
      * Specify whether or not the Modal content should have any inner padding.
      */
     isFullWidth?: boolean;
-    /**
-     * Specify the description for the loading text
-     */
+    /** What the primary button says while `@loadingStatus` isn't `inactive`. */
     loadingDescription?: string;
-    /**
-     * Specify the description for the loading text
-     */
+    /** Labels the loading icon. Defaults to "loading", or to the status when it's finished or an error. */
     loadingIconDescription?: string;
     /**
-     * Specify loading status
+     * Any status but `inactive`, the default, shows an InlineLoading in the
+     * primary button, and disables it and `@secondaryButtonText`'s, though not
+     * those of `@secondaryButtons`.
      */
     loadingStatus?: InlineLoadingSignature['Args']['status'];
     /**
@@ -88,9 +86,7 @@ export interface ModalSignature {
      * Specify the content of the modal header label.
      */
     modalLabel?: string;
-    /**
-     * Specify an optional handler to be invoked when loading is successful
-     */
+    /** Called 1.5 seconds after `@loadingStatus` becomes `finished`, to close the modal, for example. */
     onLoadingSuccess?: () => void;
     /**
      * Specify a handler for closing modal. The handler should take care of

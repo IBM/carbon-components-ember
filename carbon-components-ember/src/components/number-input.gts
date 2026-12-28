@@ -73,9 +73,9 @@ export interface NumberInputSignature {
       /** The label's text. Use `@hideLabel` to hide it visually. */
       label?: string;
       /**
-       * The value. The field goes back to it unless `@onChange` updates it,
-       * which `type="text"` calls on blur. There, a string is parsed with
-       * `@locale` and `@formatOptions`, and an empty one is `NaN`.
+       * The value (controlled): the field goes back to it unless `@onChange`
+       * updates it. With `type="text"`, a string is parsed with `@locale` and
+       * `@formatOptions`, and an empty one is `NaN`.
        */
       value?: number | string;
       /**
@@ -123,7 +123,11 @@ export interface NumberInputSignature {
       step?: number;
       /** The value a step starts from when the input is empty. */
       stepStartValue?: number;
-      /** `true` to let the field be empty, rather than invalid. */
+      /**
+       * `true` to let the field be empty, rather than invalid. `@onChange`
+       * then gets `''` when the user clears it, and `0` without this. With
+       * `type="text"`, it gets `NaN` either way.
+       */
       allowEmpty?: boolean;
       /** `true` to disable the input and its steppers. */
       disabled?: boolean;

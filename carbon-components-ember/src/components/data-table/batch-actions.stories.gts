@@ -16,6 +16,7 @@ import TableBatchAction from '../table/table-batch-action.gts';
 import TableBody from '../table/table-body.gts';
 import TableHead from '../table/table-head.gts';
 import TableRow from '../table/table-row.gts';
+import guide from './batch-actions.guide.md?raw';
 
 import type { DataTableRow } from '../data-table.gts';
 import type { TableArgs } from '#storybook/fixtures/data-table.gts';
@@ -39,6 +40,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/DataTable/Batch Actions',
   component: DataTable,
   parameters: {
+    guide,
     docs: {
       description: {
         component: `\`table.TableBatchActions\` is the batch bar for the table's selected rows, shown once a row is selected and wired to the table's \`Cancel\`. Give it \`TableBatchAction\`s, and read the rows to act on from the yielded \`table.selectedRows\`. It goes in \`table.TableToolbar\`, next to its \`Content\`.

@@ -35,13 +35,17 @@ export interface ModalFooterSignature {
      * Specify the message read by screen readers for the danger button
      */
     dangerDescription?: string;
-    /** Specify the description for the loading text */
+    /** What the primary button says while `@loadingStatus` isn't `inactive`. */
     loadingDescription?: string;
-    /** Specify the description for the loading icon */
+    /** Labels the loading icon. Defaults to "loading", or to the status when it's finished or an error. */
     loadingIconDescription?: string;
-    /** Loading status */
+    /**
+     * Any status but `inactive`, the default, shows an InlineLoading in the
+     * primary button, and disables it and `@secondaryButtonText`'s, though not
+     * those of `@secondaryButtons`.
+     */
     loadingStatus?: ModalSignature['Args']['loadingStatus'];
-    /** Specify an optional handler to be invoked when loading is successful */
+    /** Called 1.5 seconds after `@loadingStatus` becomes `finished`, to close the modal, for example. */
     onLoadingSuccess?: () => void;
     /**
      * Specify an optional function for when the modal is requesting to be

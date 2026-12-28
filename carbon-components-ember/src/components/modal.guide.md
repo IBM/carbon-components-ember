@@ -32,6 +32,12 @@ Content taller than the modal scrolls, and fades out at the bottom to show there
 
 `ComposedModal` takes buttons of your own in its footer.
 
+## Showing progress
+
+When the action takes time, set `@loadingStatus` to `active` and `@loadingDescription` to what's happening, such as "Deleting...". They replace the primary button's text, and it's disabled meanwhile, as is the one with `@secondaryButtonText`. The close button isn't, nor are the buttons of `@secondaryButtons`, so `@onRequestClose` and their own `onClick` decide whether the user can leave.
+
+Once it's done, set the status to `finished`, and close the modal in `@onLoadingSuccess`, which follows 1.5 seconds later. If it fails, set it back to `inactive` so the user can try again, and say what went wrong in the body. [With Inline Loading](#anchor--components-modal--with-inline-loading) shows the status.
+
 ## Using modal title as message
 
 When the message is one short sentence, make it the `@modalHeading` and leave out the block, rather than repeat it in the body.
@@ -47,6 +53,8 @@ When it opens, focus goes to the first of these that it has:
 3. the primary button, or a passive modal's close button
 
 When it closes, focus goes back to the element that had it before.
+
+When its content changes while it's open, from a form to the result for example, the focused element may go with the old content. Move focus to the new content then, such as its heading with `tabindex="-1"`.
 
 ### Specifying a query selector to the target element
 
