@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, fillIn } from '@ember/test-helpers';
+import { render, click, fillIn, find } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import Feedback from '#src/components/ai-chat/feedback.gts';
@@ -24,6 +24,22 @@ module('Integration | Component | ai-chat/Feedback', (hooks) => {
     assert
       .dom('.cds-aichat-feedback__container')
       .doesNotHaveClass('cds-aichat-feedback__container--closed');
+  });
+
+  test("the text area is named after the panel's title", async function (assert) {
+    await render(
+      <template>
+        <Feedback
+          @isOpen={{true}}
+          @title="What went wrong?"
+          @showTextArea={{true}}
+        />
+      </template>,
+    );
+
+    const labelledBy = find('textarea')!.getAttribute('aria-labelledby')!;
+
+    assert.dom(document.getElementById(labelledBy)).hasText('What went wrong?');
   });
 
   test('@isOpen false adds the closed modifier class', async function (assert) {
