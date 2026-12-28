@@ -13,8 +13,6 @@ import type { AIChatSignature } from '#storybook/examples/ai-chat/ai-chat.gts';
 // .storybook/examples/ai-chat/, not the package.
 //
 // Parity gaps (#1212):
-// - Not here yet: cards with pictures or links, carousels of them, audio and
-//   video, file uploads and the workspace.
 // - No AI Chat component for it: embedded pages (upstream's iframe), dates
 //   and options to pick in an answer, and a human agent who takes over.
 // - The sidebar's settings: this story's controls have some of them.
@@ -28,7 +26,7 @@ const meta = preview.type<{ args: AIChatSignature['Args'] }>().meta({
     docs: {
       description: {
         component:
-          "A whole chat built on `SessionShell`, with the other AI Chat components in its answers, to try them together and to start your own from. It's example code to copy, not part of the package: it's in [`.storybook/examples/ai-chat/`](https://github.com/IBM/carbon-components-ember/tree/main/carbon-components-ember/.storybook/examples/ai-chat).\n\nPick a suggestion or type a question. The backend is a pretend one that knows a few answers: `reply()` in `backend.ts` streams each as text, reasoning steps, tool calls, sources, or a plan the user approves before it runs. Yield the same parts from your own server's response, and the rest stays as it is. The `carbon.ai-chat-session` service keeps the conversation that shows and stops a reply through its `AbortSignal`.\n\nThe history has a few past chats, and each new one from its first question on. `chats.ts` keeps them until the page reloads: load and save them on your server there. `@onFeedback` gets what the user thinks of an answer.",
+          "A whole chat built on `SessionShell`, with the other AI Chat components in its answers, to try them together and to start your own from. It's example code to copy, not part of the package: it's in [`.storybook/examples/ai-chat/`](https://github.com/IBM/carbon-components-ember/tree/main/carbon-components-ember/.storybook/examples/ai-chat).\n\nPick a suggestion or type a question. The backend is a pretend one that knows a few answers: `reply()` in `backend.ts` streams each as text, reasoning steps, tool calls, sources, cards to choose from, a recording, a report, or a plan the user approves before it runs. Yield the same parts from your own server's response, and the rest stays as it is. The `carbon.ai-chat-session` service keeps the conversation that shows and stops a reply through its `AbortSignal`.\n\nThe button beside the input adds files. `upload()` in `backend.ts` gets each one as soon as it's added: send it to your server there. A report opens in the workspace, beside the chat or, where there's no room for both, over it.\n\nThe history has a few past chats, and each new one from its first question on. `chats.ts` keeps them until the page reloads: load and save them on your server there. `@onFeedback` gets what the user thinks of an answer.",
       },
     },
   },
@@ -62,6 +60,8 @@ export const Default = meta.story({
 });
 
 type TestContext = Parameters<Parameters<typeof Default.test>[2]>[0];
+
+const ERROR = '.cds-aichat-error-message__text';
 
 const openHistory = ({ canvas, userEvent }: TestContext) =>
   userEvent.click(canvas.getByRole('button', { name: 'Chat history' }));
@@ -264,5 +264,99 @@ Default.test(
       ).toBeNull(),
     );
     await expect(canvas.queryByText(/team does/)).toBeNull();
+  },
+);
+
+Default.test(
+  'sends the card the user chooses from a carousel',
+  { args: { delay: 2 } },
+  async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /^Which server size/ }),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Next size' }),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Choose Medium' }),
+    );
+    await expect(args.onSend).toHaveBeenLastCalledWith('Use the Medium size');
+    await expect(
+      await canvas.findByText(/^Search moves to the Medium size/),
+    ).toBeVisible();
+  },
+);
+
+Default.test(
+  'opens a report in the workspace',
+  { args: { delay: 2 } },
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /^Write a report/ }),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'View details' }),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Publish' }),
+    );
+    await expect(canvas.getByText('Published')).toBeVisible();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Close report' }));
+    await waitFor(() => expect(canvas.queryByText('Published')).toBeNull());
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('heading', { name: 'Checkout incident' }),
+      ).toHaveFocus(),
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'View details' }),
+    ).toBeEnabled();
+  },
+);
+
+Default.test(
+  'plays a recording, with what it says',
+  { args: { delay: 2 } },
+  async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /^Play the handover/ }),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /Transcript/ }),
+    );
+    await expect(await canvas.findByText(/^A quiet week/)).toBeVisible();
+    await expect(canvasElement.querySelector('audio')).toBeVisible();
+  },
+);
+
+Default.test(
+  'sends files, without the one that fails',
+  { args: { delay: 2 } },
+  async ({ canvas, canvasElement, userEvent, args }) => {
+    await canvas.findByRole('button', { name: 'Add files to upload' });
+    await userEvent.upload(
+      canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!,
+      [
+        new File(['checkout'], 'checkout.log', { type: 'text/plain' }),
+        new File([], 'empty.csv', { type: 'text/csv' }),
+      ],
+    );
+    await expect(
+      await canvas.findByText(/The file is empty/, { selector: ERROR }),
+    ).toBeVisible();
+
+    const send = canvas.getByRole('button', { name: 'Send' });
+
+    await expect(send).toBeDisabled();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Remove empty.csv' }),
+    );
+    await userEvent.click(send);
+    await expect(args.onSend).toHaveBeenCalled();
+    await expect(
+      await canvas.findByText(/^This demo doesn't read it/),
+    ).toBeVisible();
+    await expect(canvas.queryByText('empty.csv')).toBeNull();
   },
 );

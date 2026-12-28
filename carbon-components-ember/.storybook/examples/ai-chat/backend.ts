@@ -2,6 +2,8 @@
 // app, send the prompt with `fetch(url, { signal })` and yield the same parts
 // as they arrive.
 
+import type { FileAttachment } from '../../../src/components/ai-chat/file-uploads.gts';
+
 /** A step of the assistant's reasoning. */
 export interface Thought {
   title: string;
@@ -36,6 +38,34 @@ export interface Plan {
   result: string;
 }
 
+/** A server the assistant suggests. */
+export interface ServerSize {
+  name: string;
+  text: string;
+  /** How much of it each day of last week would have used, in percent. */
+  load: number[];
+}
+
+/** Something to play. */
+export interface Recording {
+  type: 'audio' | 'video';
+  title: string;
+  /** Where the file is. */
+  source: string;
+  /** Where the video's captions are. */
+  captions?: string;
+  /** What the audio says. */
+  transcript?: string;
+}
+
+/** A document the assistant wrote. */
+export interface Report {
+  title: string;
+  subtitle: string;
+  /** In Markdown. */
+  text: string;
+}
+
 export type ReplyPart =
   /** More of the answer, in Markdown. */
   | { type: 'text'; text: string }
@@ -43,7 +73,10 @@ export type ReplyPart =
   /** A new call, or one that's done. */
   | { type: 'tool'; call: ToolCall }
   | { type: 'sources'; sources: Source[] }
-  | { type: 'plan'; plan: Plan };
+  | { type: 'plan'; plan: Plan }
+  | { type: 'sizes'; sizes: ServerSize[] }
+  | { type: 'recording'; recording: Recording }
+  | { type: 'report'; report: Report };
 
 interface Reply {
   /** What the welcome screen suggests asking. */
@@ -56,12 +89,21 @@ interface Reply {
   /** Each with the words of the answer it's the source of. */
   sources?: (Omit<Source, 'ranges'> & { quote: string })[];
   plan?: Plan;
+  sizes?: ServerSize[];
+  recording?: Recording;
+  report?: Report;
   /** Whether the connection drops after the answer's words. */
   fails?: boolean;
 }
 
 const code = (language: string, value: string) =>
   `\`\`\`${language}\n${value}\n\`\`\``;
+
+// The most CPUs search used on each day of last week.
+const PEAKS = [5.2, 5.6, 9.1, 6, 5.4, 3.1, 2.8];
+
+const loadOn = (cpus: number) =>
+  PEAKS.map((peak) => Math.round((peak / cpus) * 100));
 
 const REPLIES: Reply[] = [
   {
@@ -124,6 +166,83 @@ Most of them came in one spike on Tuesday afternoon. Ask me why checkout slowed 
 3. Rolling back at 14:45 fixed it.
 
 To release it again safely, look up all the rates in one request.`,
+  },
+  {
+    prompt: 'Which server size fits search?',
+    keywords: /size|server/i,
+    answer:
+      'These are the sizes you can choose from, with the load search had on each day of last week. **Medium** fits every day but Wednesday.',
+    sizes: [
+      {
+        name: 'Small',
+        text: '4 CPUs and 16 GB of memory, for $70 a month.',
+        load: loadOn(4),
+      },
+      {
+        name: 'Medium',
+        text: '8 CPUs and 32 GB of memory, for $140 a month.',
+        load: loadOn(8),
+      },
+      {
+        name: 'Large',
+        text: '16 CPUs and 64 GB of memory, for $280 a month.',
+        load: loadOn(16),
+      },
+    ],
+  },
+  {
+    prompt: 'Write a report on the checkout incident',
+    keywords: /report|incident/i,
+    answer: "Here's a draft. Read it before you publish it.",
+    report: {
+      title: 'Checkout incident',
+      subtitle: 'Tuesday, 14:02 to 14:45',
+      text: `### What happened
+
+Checkout took up to 2.4 seconds to respond for 40 minutes, and 1.4% of its requests failed.
+
+| Time | Event |
+| --- | --- |
+| 14:02 | A release of checkout |
+| 14:05 | Response times rise from 180 ms to 2.4 s |
+| 14:11 | The alert reaches the person on call |
+| 14:45 | The release is rolled back |
+
+### Why it happened
+
+The release looked up the tax rate once for every item in the cart. The tax service then limited how many it answers.
+
+### What we change
+
+- [ ] Look up all the rates in one request
+- [ ] Test releases with a cart of 60 items
+- [ ] Alert when checkout takes longer than a second`,
+    },
+  },
+  {
+    prompt: 'Play the handover from the last shift',
+    keywords: /handover|play|listen/i,
+    answer:
+      "Here's what the last person on call said. It's a sample recording, so it plays a tone.",
+    recording: {
+      type: 'audio',
+      title: 'Handover from Monday',
+      source: 'demo-support/sample-audio.mp3',
+      transcript:
+        'A quiet week. The only alert was about checkout on Tuesday, and the report is on its way. Search moves to bigger servers on Thursday, so expect a short blip.',
+    },
+  },
+  {
+    prompt: 'Show me how to roll back a release',
+    keywords: /roll|video|watch/i,
+    answer:
+      "This video walks you through it. It's a sample too, so there isn't much to see.",
+    recording: {
+      type: 'video',
+      title: 'Rolling back a release',
+      source: 'demo-support/sample-video.mp4',
+      captions: 'demo-support/sample-captions.vtt',
+    },
   },
   {
     prompt: 'Write a script that restarts a service',
@@ -215,10 +334,47 @@ const wait = (milliseconds: number, signal?: AbortSignal) =>
     signal?.addEventListener('abort', stop, { once: true });
   });
 
+/** Confirms the size the user chose. */
+const choice = (prompt: string): Reply | undefined => {
+  const name = /^Use the (\w+) size$/.exec(prompt)?.[1];
+
+  return name
+    ? {
+        ...UNKNOWN,
+        answer: `Search moves to the ${name} size tonight at 2:00. It stays up while it moves.`,
+      }
+    : undefined;
+};
+
+/** Says which files came with a message. */
+const receipt = (files: FileAttachment[]): Reply => ({
+  ...UNKNOWN,
+  answer: `Your ${files.length === 1 ? 'file is' : 'files are'} here:
+
+| Name | Type | Size |
+| --- | --- | --- |
+${files
+  .map(
+    ({ name, mimeType, file }) =>
+      `| ${name} | ${mimeType || 'Unknown'} | ${file ? `${file.size.toLocaleString('en')} bytes` : 'Unknown'} |`,
+  )
+  .join('\n')}
+
+This demo doesn't read ${files.length === 1 ? 'it' : 'them'}. Your own backend would.`,
+});
+
 const find = (prompt: string) =>
   REPLIES.find((reply) => reply.prompt === prompt) ??
+  choice(prompt) ??
   REPLIES.find((reply) => reply.keywords.test(prompt)) ??
   UNKNOWN;
+
+interface ReplyOptions {
+  /** The files that came with the prompt. */
+  files?: FileAttachment[];
+  signal?: AbortSignal;
+  delay?: number;
+}
 
 /**
  * Streams the reply to `prompt`: its reasoning and the tools it calls first,
@@ -226,7 +382,7 @@ const find = (prompt: string) =>
  */
 export async function* reply(
   prompt: string,
-  { signal, delay = 40 }: { signal?: AbortSignal; delay?: number } = {},
+  { files, signal, delay = 40 }: ReplyOptions = {},
 ): AsyncGenerator<ReplyPart> {
   const {
     thoughts = [],
@@ -234,8 +390,11 @@ export async function* reply(
     answer,
     sources,
     plan,
+    sizes,
+    recording,
+    report,
     fails,
-  } = find(prompt);
+  } = files?.length ? receipt(files) : find(prompt);
 
   await wait(delay * 20, signal);
 
@@ -273,8 +432,32 @@ export async function* reply(
   if (plan) {
     yield { type: 'plan', plan };
   }
+
+  if (sizes) {
+    yield { type: 'sizes', sizes };
+  }
+
+  if (recording) {
+    yield { type: 'recording', recording };
+  }
+
+  if (report) {
+    yield { type: 'report', report };
+  }
 }
 
 /** Runs a step of a plan the user approved. */
 export const runStep = (_step: Plan['steps'][number], delay = 40) =>
   wait(delay * 40);
+
+/**
+ * Uploads a file. Send yours with `fetch(url, { method: 'POST', body: file,
+ * signal })`, and return the id your server gives it.
+ */
+export async function upload(file: File, signal: AbortSignal, delay = 40) {
+  await wait(delay * 40, signal);
+
+  if (!file.size) {
+    throw new Error('The file is empty.');
+  }
+}

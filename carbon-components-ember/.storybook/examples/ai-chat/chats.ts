@@ -3,6 +3,7 @@ import { trackedMap } from '@ember/reactive/collections';
 
 import type { ChatMessage } from '../../../src/services/ai-chat-session.ts';
 import type { AnswerDetails } from './answer.gts';
+import type { ReportDraft } from './report.gts';
 
 // Stands in for the chats your server keeps. In your app, list them as the chat
 // opens, load a chat's messages when it's selected, and save what changes.
@@ -53,6 +54,8 @@ const past = () => [
 export class Chats {
   @tracked current = new Chat();
   @tracked past = past();
+  /** What the workspace shows, or showed last. */
+  @tracked report?: ReportDraft;
 
   /** Puts a new chat in the history, named after its first question. */
   keepCurrent(question: string) {
