@@ -42,8 +42,9 @@ export interface VideoPlayerSignature {
     /** Video source URL (required). */
     source: string;
     /**
-     * The player's accessible name. `@loadingLabel`, `@readyLabel` or
-     * `@errorLabel` follows it, as in "Video player - Loading".
+     * The accessible name of the player's region. The video inside it is named
+     * with `@loadingLabel`, `@readyLabel` or `@errorLabel` too, as in
+     * "Video player - Loading".
      * @default 'Video player'
      */
     ariaLabel?: string;
@@ -75,17 +76,17 @@ export interface VideoPlayerSignature {
      */
     readyStatusMessage?: string;
     /**
-     * Follows `@ariaLabel` while the video loads.
+     * Follows `@ariaLabel` in the video's name while it loads.
      * @default 'Loading'
      */
     loadingLabel?: string;
     /**
-     * Follows `@ariaLabel` once the video can play.
+     * Follows `@ariaLabel` in the video's name once it can play.
      * @default 'Ready'
      */
     readyLabel?: string;
     /**
-     * Follows `@ariaLabel` when the video fails to load.
+     * Follows `@ariaLabel` in the video's name when it fails to load.
      * @default 'Error'
      */
     errorLabel?: string;

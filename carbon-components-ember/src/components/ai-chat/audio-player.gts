@@ -34,8 +34,9 @@ export interface AudioPlayerSignature {
     /** Audio source URL (required). */
     source: string;
     /**
-     * The player's accessible name. `@loadingLabel`, `@readyLabel` or
-     * `@errorLabel` follows it, as in "Audio player - Loading".
+     * The accessible name of the player's region. The audio inside it is named
+     * with `@loadingLabel`, `@readyLabel` or `@errorLabel` too, as in
+     * "Audio player - Loading".
      * @default 'Audio player'
      */
     ariaLabel?: string;
@@ -60,17 +61,17 @@ export interface AudioPlayerSignature {
      */
     readyStatusMessage?: string;
     /**
-     * Follows `@ariaLabel` while the audio loads.
+     * Follows `@ariaLabel` in the audio's name while it loads.
      * @default 'Loading'
      */
     loadingLabel?: string;
     /**
-     * Follows `@ariaLabel` once the audio can play.
+     * Follows `@ariaLabel` in the audio's name once it can play.
      * @default 'Ready'
      */
     readyLabel?: string;
     /**
-     * Follows `@ariaLabel` when the audio fails to load.
+     * Follows `@ariaLabel` in the audio's name when it fails to load.
      * @default 'Error'
      */
     errorLabel?: string;

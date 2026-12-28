@@ -16,7 +16,7 @@ export interface TableBatchActionSignature {
   Element: ButtonSignature['Element'];
   Args: ButtonSignature['Args'] & {
     /**
-     * The icon's description.
+     * Names the button, in its tooltip, when `@hasIconOnly` is set.
      * @default 'Add'
      */
     iconDescription?: string;

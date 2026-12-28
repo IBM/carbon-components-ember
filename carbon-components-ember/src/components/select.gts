@@ -60,7 +60,7 @@ export interface SelectSignature {
        */
       inline?: boolean;
       /**
-       * The label above the field.
+       * The field's label.
        * @default 'Select'
        */
       labelText?: string;

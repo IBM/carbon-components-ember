@@ -11,7 +11,8 @@ export interface ProgressBarSignature {
   Element: HTMLDivElement;
   Args: {
     /**
-     * `finished` and `error` color the bar and show an icon after the label.
+     * `finished` and `error` fill the bar in their color, or hide it when
+     * `@type` is `inline`, and show an icon after the label.
      * @default 'active'
      */
     status?: 'active' | 'finished' | 'error';
