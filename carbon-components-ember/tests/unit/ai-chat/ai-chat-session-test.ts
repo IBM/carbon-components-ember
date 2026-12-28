@@ -584,16 +584,19 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     });
 
     test('stored messages of another shape are discarded, and a reply goes on', function (assert) {
-      const storage = createFakeStorage();
-
-      storage.setItem(
-        'carbon-ai-chat-session',
-        JSON.stringify({ version: 1, messages: {} }),
-      );
       const session = getService(this);
       const { id } = session.receive('', { streaming: true });
 
-      assert.false(session.enablePersistence(storage));
+      for (const messages of [{}, [null]]) {
+        const storage = createFakeStorage();
+
+        storage.setItem(
+          'carbon-ai-chat-session',
+          JSON.stringify({ version: 1, messages }),
+        );
+        assert.false(session.enablePersistence(storage));
+      }
+
       session.appendChunk(id, 'Hello');
       assert.true(session.isStreaming);
       assert.strictEqual(session.messages[0]?.text, 'Hello');
