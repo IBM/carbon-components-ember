@@ -1,8 +1,9 @@
 /**
  * An MCP server, over stdio, with the docs of the carbon-components-ember
  * version a project has installed. It serves the same tools as Storybook's
- * own MCP endpoint, reading the components manifest published with that
- * version's docs, and gives agents that version's skill as instructions.
+ * own MCP endpoint, and a search of Carbon's icons and design tokens, reading
+ * the manifests published with that version's docs, and gives agents that
+ * version's skill as instructions.
  */
 
 import fs from 'node:fs/promises';
@@ -19,6 +20,8 @@ import {
 import { ValibotJsonSchemaAdapter } from '@tmcp/adapter-valibot';
 import { StdioTransport } from '@tmcp/transport-stdio';
 import { McpServer } from 'tmcp';
+
+import { addIconsSearchTool, addTokensSearchTool } from './search.mjs';
 
 const pkg = createRequire(import.meta.url)('./package.json');
 
@@ -113,8 +116,9 @@ async function read(location, relative) {
 }
 
 /**
- * Reads the manifests (`./manifests/components.json`, and `docs.json` if
- * there is one) from a URL or directory. The tools ask for them on every
+ * Reads the manifests (`./manifests/components.json`, and `docs.json`,
+ * `icons.json` and `tokens.json` where the docs have them) from a URL or
+ * directory. The tools ask for them on every
  * call, so each is read once; only a failure other than "not found" is
  * retried.
  */
@@ -166,6 +170,8 @@ export async function createServer(label, addon) {
   await addListAllDocumentationTool(server);
   await addGetDocumentationTool(server);
   await addGetStoryDocumentationTool(server);
+  addIconsSearchTool(server);
+  addTokensSearchTool(server);
 
   return server;
 }

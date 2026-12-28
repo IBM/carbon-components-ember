@@ -3,13 +3,16 @@
  * each component's import at the barrel that exports it:
  * `carbon-components-ember/components`, or `/ai-chat`, `/charts` and
  * `/ibm-products`. Every component is a named export there, including those that
- * aren't their file's default export. It adds each page's guide, and fills in
- * the Welcome page's Carbon versions.
+ * aren't their file's default export. It adds each page's guide, and
+ * fills in the Welcome page's Carbon versions. It also publishes the icons and
+ * design tokens, for our MCP server to search.
  */
 
 import { readFileSync } from 'node:fs';
 
 import { carbonVersions } from './carbon-versions.ts';
+import { iconsManifest } from './icons-manifest.ts';
+import { tokensManifest } from './tokens-manifest.ts';
 
 import type { Manifests } from 'storybook/internal/types';
 
@@ -127,5 +130,5 @@ export const experimental_manifests = (manifests: Manifests | undefined) => {
     }
   }
 
-  return manifests;
+  return { ...manifests, icons: iconsManifest(), tokens: tokensManifest() };
 };

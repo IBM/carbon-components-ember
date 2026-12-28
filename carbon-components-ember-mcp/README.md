@@ -2,7 +2,9 @@
 
 Gives your AI coding agent the docs for [carbon-components-ember](https://github.com/IBM/carbon-components-ember), in the version your app has installed. For each component, the agent can read its description, how to import it, its arguments and blocks, and example usage from its stories.
 
-It's an [MCP](https://modelcontextprotocol.io/) server that talks over stdio. It offers the same docs tools as the MCP endpoint of carbon-components-ember's Storybook.
+It can also search Carbon's icons and design tokens, so it doesn't have to guess a name.
+
+It's an [MCP](https://modelcontextprotocol.io/) server that talks over stdio. Its docs tools are those of the MCP endpoint of carbon-components-ember's Storybook.
 
 ## Set up
 
@@ -51,11 +53,13 @@ Other agents take the same command: `node node_modules/carbon-components-ember-m
 
 ## Tools
 
-| Tool              | What it returns                                                          |
-| ----------------- | ------------------------------------------------------------------------ |
-| `docs-list`       | Every component, with its ID and a summary                               |
-| `docs-show`       | One component: its description, import, guidance, API and story examples |
-| `docs-show-story` | One story's example code                                                 |
+| Tool              | What it returns                                                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `docs-list`       | Every component, with its ID and a summary                                                                                    |
+| `docs-show`       | One component: its description, import, guidance, API and story examples                                                      |
+| `docs-show-story` | One story's example code                                                                                                      |
+| `icons-search`    | The icons that match a word such as "trash" or "warning", each with its import                                                |
+| `tokens-search`   | The CSS custom properties and type classes for a use such as "error text", or in place of a value such as `16px` or `#0f62fe` |
 
 ## Instructions for your agent
 
