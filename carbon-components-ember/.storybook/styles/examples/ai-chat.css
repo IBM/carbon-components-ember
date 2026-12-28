@@ -1,0 +1,9 @@
+.examples-ai-chat-story__frame {
+  block-size: 42rem;
+}
+
+/* On its own, not on the docs page: the window's height, less its padding. */
+#storybook-root .examples-ai-chat-story__frame {
+  block-size: calc(100dvh - 2rem);
+  min-block-size: 30rem;
+}
