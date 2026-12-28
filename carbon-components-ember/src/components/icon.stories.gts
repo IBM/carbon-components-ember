@@ -5,9 +5,10 @@ import BookmarkSvg from '@carbon/icons/es/bookmark/32';
 import preview from '#storybook/preview.ts';
 import Icon, { registerIcon } from './icon.gts';
 import Bee from './icons/bee.ts';
+import Bookmark from './icons/bookmark.ts';
 import Edit from './icons/edit.ts';
-// eslint-disable-next-line no-restricted-imports -- the gallery story lists every icon
-import * as Icons from '../icons.ts';
+import Information from './icons/information.ts';
+import Task from './icons/task.ts';
 
 import '#storybook/styles/icon.css';
 
@@ -19,10 +20,6 @@ import type { IconSignature } from './icon.gts';
 // components. The rest show the generated icon components exported from
 // `carbon-components-ember/icons`, and the base `Icon` for SVGs registered
 // by name.
-
-const ICONS = Object.entries(
-  Icons as unknown as Record<string, typeof Icon>,
-).map(([name, component]) => ({ name, component }));
 
 // Like the decorator on Carbon React's page: the size, then the icon.
 const sizeLabel = (size: IconSignature['Args']['size']) => {
@@ -43,21 +40,19 @@ const withSizeHeading: Decorator<IconSignature['Args']> = (
   </section>
 </template>;
 
-const meta = preview
-  .type<{ args: IconSignature['Args'] & { filter?: string; limit?: number } }>()
-  .meta({
-    title: 'Elements/Icons',
-    component: Icon,
-    parameters: {
-      docs: {
-        description: {
-          component: `Every icon in \`@carbon/icons\` is a component exported from \`carbon-components-ember/icons\` (\`<Bee />\`), as \`@carbon/icons-react\` exports them. \`@size\` takes a number, in pixels, 16 by default, or a string with a unit: \`<Edit @size="1rem" />\` scales with the browser's font size, which helps people who make text bigger. A component that renders an icon you give it as \`@renderIcon\` takes one with its size bound the same way: \`@renderIcon={{component Edit size="1rem"}}\`.\n\nTo render an SVG from \`@carbon/icons\` by name, register it with \`registerIcon(name, svg)\` and render \`<Icon @icon="name" />\`.
+const meta = preview.type<{ args: IconSignature['Args'] }>().meta({
+  title: 'Elements/Icons',
+  component: Icon,
+  parameters: {
+    docs: {
+      description: {
+        component: `Every icon in \`@carbon/icons\` is a component exported from \`carbon-components-ember/icons\` (\`<Bee />\`), as \`@carbon/icons-react\` exports them. Find one by what it shows in the [icon library](?path=/story/elements-icon-library--default), and copy its import. \`@size\` takes a number, in pixels, 16 by default, or a string with a unit: \`<Edit @size="1rem" />\` scales with the browser's font size, which helps people who make text bigger. A component that renders an icon you give it as \`@renderIcon\` takes one with its size bound the same way: \`@renderIcon={{component Edit size="1rem"}}\`.\n\nTo render an SVG from \`@carbon/icons\` by name, register it with \`registerIcon(name, svg)\` and render \`<Icon @icon="name" />\`.
 
 [Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/icon.gts) | [Usage guidelines](https://carbondesignsystem.com/elements/icons/usage/)`,
-        },
       },
     },
-  });
+  },
+});
 
 export const Default = meta.story({
   args: { size: 16 },
@@ -154,99 +149,21 @@ export const IconComponents = meta.story({
     },
   },
   render: (args) => <template>
-    <Icons.Bookmark @size={{args.size}} />
-    <Icons.Task @size={{args.size}} />
-    <Icons.Information @size={{args.size}} />
+    <Bookmark @size={{args.size}} />
+    <Task @size={{args.size}} />
+    <Information @size={{args.size}} />
   </template>,
 });
 
 export const Sizes = meta.story({
   render: () => <template>
-    <Icons.Bookmark @size={{16}} />
-    <Icons.Bookmark @size={{20}} />
-    <Icons.Bookmark @size={{24}} />
-    <Icons.Bookmark @size={{32}} />
+    <Bookmark @size={{16}} />
+    <Bookmark @size={{20}} />
+    <Bookmark @size={{24}} />
+    <Bookmark @size={{32}} />
   </template>,
 });
 
 export const Loading = meta.story({
   args: { loading: true },
 });
-
-export const Gallery = meta.story({
-  args: {
-    filter: '',
-    size: 32,
-    limit: 200,
-  },
-  argTypes: {
-    filter: { control: 'text', description: 'Filter icons by name' },
-    limit: {
-      control: { type: 'number', min: 1 },
-      description: 'Render at most this many icons',
-    },
-    size: { control: 'select', options: [16, 20, 24, 32] },
-  },
-  parameters: {
-    controls: { include: ['filter', 'size', 'limit'] },
-    docs: {
-      description: {
-        story: `Every generated icon component exported from \`carbon-components-ember/icons\` (${ICONS.length} in total). Use the filter control to search by name.`,
-      },
-    },
-  },
-  render: (args) => {
-    const term = (args.filter ?? '').trim().toLowerCase();
-    const matching = ICONS.filter(({ name }) =>
-      name.toLowerCase().includes(term),
-    );
-    const shown = matching.slice(0, args.limit ?? 200);
-
-    return <template>
-      <p class="cds--label">
-        Showing
-        {{shown.length}}
-        of
-        {{matching.length}}
-        matching icons ({{ICONS.length}}
-        total)
-      </p>
-      <ul class="icon-story__list">
-        {{#each shown as |entry|}}
-          <li class="icon-story__item">
-            <entry.component @size={{args.size}} />
-            <code class="icon-story__code">
-              {{entry.name}}
-            </code>
-          </li>
-        {{/each}}
-      </ul>
-    </template>;
-  },
-});
-
-export const GalleryFiltered = Gallery.extend({
-  args: { filter: 'bookmark' },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'The gallery filtered to the icons whose names contain `bookmark`.',
-      },
-    },
-  },
-});
-
-GalleryFiltered.test(
-  'lists the icons matching the filter',
-  async ({ canvas, canvasElement }) => {
-    await expect(canvas.getAllByRole('listitem')).toHaveLength(3);
-    await expect(canvasElement.querySelectorAll('svg')).toHaveLength(3);
-    await expect(canvas.getByText('Bookmark')).toBeVisible();
-    await expect(canvas.getByText('BookmarkAdd')).toBeVisible();
-    await expect(canvas.getByText('BookmarkFilled')).toBeVisible();
-    await expect(
-      canvas.getByText(/Showing 3 of 3 matching icons/),
-    ).toBeVisible();
-  },
-);

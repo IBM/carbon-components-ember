@@ -5,6 +5,7 @@ import { defineMain } from 'ember-storybook/node';
 
 import { stackBlitz } from '../scripts/stackblitz/vite-plugin.mjs';
 import { getIbmAnalyticsHeads } from './ibm-analytics.ts';
+import { iconsModule } from './icons-manifest.ts';
 
 // Only the published site counts: the docs workflow sets IBM_ANALYTICS when
 // it builds main or a release, not for local runs, tests or PR previews.
@@ -107,11 +108,15 @@ export default defineMain({
     ${previewAnalyticsHead}
   `,
 
-  // Story tests build no docs pages, so no button either.
-  viteFinal: (config) =>
-    process.env['VITEST']
-      ? config
-      : { ...config, plugins: [...(config.plugins ?? []), stackBlitz()] },
+  viteFinal: (config) => ({
+    ...config,
+    plugins: [
+      ...(config.plugins ?? []),
+      iconsModule(),
+      // Story tests build no docs pages, so no button either.
+      !process.env['VITEST'] && stackBlitz(),
+    ],
+  }),
 
   core: {
     disableTelemetry: true,
