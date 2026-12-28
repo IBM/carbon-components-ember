@@ -1,6 +1,6 @@
 import { getPendingWaiterState, hasPendingWaiters } from '@ember/test-waiters';
 import { afterEach, expect, inject, vi } from 'vitest';
-import { commands, server, userEvent } from 'vitest/browser';
+import { commands, page, server, userEvent } from 'vitest/browser';
 import { pressKeysWith } from './real-keys.ts';
 
 declare module 'vitest' {
@@ -99,6 +99,27 @@ const withScreenshots = new Set(stories);
 // 'all' with --update, 'none' on CI and 'new' otherwise.
 const { updateSnapshot } = server.config.snapshotOptions;
 
+// The browser paints only what's in the viewport, so a taller page's screenshot
+// ends in blank space. The next story gets its own viewport back (from
+// @storybook/addon-vitest).
+async function fitViewport() {
+  const { innerWidth, innerHeight } = window;
+  // Counts what's positioned below the page's content too, such as a menu.
+  const pageHeight = () => document.documentElement.scrollHeight;
+  const height = pageHeight();
+
+  if (height <= innerHeight) {
+    return;
+  }
+
+  await page.viewport(innerWidth, height);
+
+  // A page sized in `vh` grows too, so no viewport shows all of it.
+  if (pageHeight() > height) {
+    await page.viewport(innerWidth, innerHeight);
+  }
+}
+
 afterEach(async ({ story, task }) => {
   // Story tests (`.test()`) rerender their story; screenshot it once. The
   // screenshots are Chromium's.
@@ -130,6 +151,7 @@ afterEach(async ({ story, task }) => {
 
       throw new Error(`Test waiters still pending: ${JSON.stringify(waiters)}`);
     });
+  await fitViewport();
   // A font starts loading when layout first needs it: lay the page out, so
   // `fonts.ready` waits for every font the story uses.
   document.documentElement.getBoundingClientRect();
