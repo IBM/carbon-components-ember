@@ -49,7 +49,10 @@ export interface ChatHistoryPanelItemSignature {
     rename?: boolean;
     /** The options in the item's overflow menu. Choosing one calls `@onMenuAction` with its `text`. */
     actions?: ChatHistoryItemAction[];
-    /** @default 'Options' */
+    /**
+     * The label of the button that opens the item's overflow menu.
+     * @default 'Options'
+     */
     overflowMenuLabel?: string;
     /**
      * `true` to always show the overflow-actions menu (usually bound from `ChatHistoryPanel`/`ChatHistoryPanelItems`).

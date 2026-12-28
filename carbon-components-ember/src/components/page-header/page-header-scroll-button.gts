@@ -29,9 +29,15 @@ export interface PageHeaderScrollButtonSignature {
   > & {
     /** The page header it's in: `PageHeader` yields this part bound to itself. */
     pageHeader: PageHeader;
-    /** @default 'ghost' */
+    /**
+     * The button's style.
+     * @default 'ghost'
+     */
     kind?: IconButtonSignature['Args']['kind'];
-    /** @default 'md' */
+    /**
+     * The button's size.
+     * @default 'md'
+     */
     size?: IconButtonSignature['Args']['size'];
     /**
      * The button's label while the content is showing.

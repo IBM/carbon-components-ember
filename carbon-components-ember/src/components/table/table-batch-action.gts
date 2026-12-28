@@ -15,7 +15,10 @@ import type { ButtonSignature } from '../button.gts';
 export interface TableBatchActionSignature {
   Element: ButtonSignature['Element'];
   Args: ButtonSignature['Args'] & {
-    /** @default 'Add' */
+    /**
+     * The icon's description.
+     * @default 'Add'
+     */
     iconDescription?: string;
   };
   Blocks: {

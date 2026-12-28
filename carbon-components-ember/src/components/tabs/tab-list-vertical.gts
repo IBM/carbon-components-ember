@@ -29,7 +29,11 @@ export interface TabListVerticalSignature {
   Element: HTMLDivElement;
   Args: {
     tabs: TabsBase & { height?: string };
-    /** @default 'automatic' */
+    /**
+     * `automatic` selects a tab as soon as an arrow key moves focus to it.
+     * `manual` only moves focus; pressing the tab selects it.
+     * @default 'automatic'
+     */
     activation?: TabListSignature['Args']['activation'];
     /** Classes for the outer `.cds--tabs` element, as Carbon React's `className`. */
     className?: string;

@@ -16,7 +16,10 @@ import type { EmptyStateSignature } from './empty-state.gts';
 export interface NotFoundEmptyStateSignature {
   Element: HTMLDivElement;
   Args: Omit<EmptyStateSignature['Args'], 'illustration'> & {
-    /** @default 'light' */
+    /**
+     * The page's theme, for the illustration's colors: `light` or `dark`.
+     * @default 'light'
+     */
     illustrationTheme?: EmptyStateIllustrationSignature['Args']['theme'];
   };
   Blocks: EmptyStateSignature['Blocks'];

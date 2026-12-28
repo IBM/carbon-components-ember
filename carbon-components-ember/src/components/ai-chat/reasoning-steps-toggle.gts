@@ -19,9 +19,15 @@ export interface ReasoningStepsToggleSignature {
      * @default false
      */
     open?: boolean;
-    /** @default 'Hide reasoning steps' */
+    /**
+     * The toggle's text while the panel is open.
+     * @default 'Hide reasoning steps'
+     */
     openLabelText?: string;
-    /** @default 'Show reasoning steps' */
+    /**
+     * The toggle's text while the panel is closed.
+     * @default 'Show reasoning steps'
+     */
     closedLabelText?: string;
     /** `aria-controls` target — typically a `ReasoningSteps`' own id. */
     panelId?: string;

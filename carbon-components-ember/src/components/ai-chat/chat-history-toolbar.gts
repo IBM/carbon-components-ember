@@ -33,7 +33,10 @@ export interface ChatHistoryToolbarSignature {
   Args: {
     /** `true` to focus the search field once it renders. */
     autofocus?: boolean;
-    /** @default 'New chat' */
+    /**
+     * The label of the button that starts a chat.
+     * @default 'New chat'
+     */
     newChatLabel?: string;
     /** `true` to remove the search field from the toolbar. */
     searchOff?: boolean;

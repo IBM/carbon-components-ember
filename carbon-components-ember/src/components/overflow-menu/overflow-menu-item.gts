@@ -18,7 +18,10 @@ export interface OverflowMenuItemSignature {
   Args: RouteArgs & {
     /** Hidden text read after a delete item's text. */
     dangerDescription?: string;
-    /** @default false */
+    /**
+     * Disables the item.
+     * @default false
+     */
     disabled?: boolean;
     /**
      * Draws a divider above the item.

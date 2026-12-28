@@ -34,7 +34,10 @@ export interface ChainOfThoughtStepSignature {
     stepNumber?: number;
     /** Overrides the numbered `@title` entirely when set. */
     labelText?: string;
-    /** @default 'success' */
+    /**
+     * How the step went, which its icon shows.
+     * @default 'success'
+     */
     status?: ChainOfThoughtStepStatus;
     /**
      * Whether the step's body panel is expanded. Without `@controlled`, a click changes it too.

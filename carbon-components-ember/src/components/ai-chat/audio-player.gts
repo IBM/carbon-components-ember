@@ -33,7 +33,11 @@ export interface AudioPlayerSignature {
   Args: {
     /** Audio source URL (required). */
     source: string;
-    /** @default 'Audio player' */
+    /**
+     * The player's accessible name. `@loadingLabel`, `@readyLabel` or
+     * `@errorLabel` follows it, as in "Audio player - Loading".
+     * @default 'Audio player'
+     */
     ariaLabel?: string;
     /**
      * Whether the audio should be playing. Only reacted to on later change - the initial value is applied via provider autoplay.
@@ -45,15 +49,30 @@ export interface AudioPlayerSignature {
      * @default 'Failed to load audio'
      */
     errorMessage?: string;
-    /** @default 'Audio player loading' */
+    /**
+     * What a screen reader hears when the audio starts loading.
+     * @default 'Audio player loading'
+     */
     loadingStatusMessage?: string;
-    /** @default 'Audio player ready' */
+    /**
+     * What a screen reader hears once the audio can play.
+     * @default 'Audio player ready'
+     */
     readyStatusMessage?: string;
-    /** @default 'Loading' */
+    /**
+     * Follows `@ariaLabel` while the audio loads.
+     * @default 'Loading'
+     */
     loadingLabel?: string;
-    /** @default 'Ready' */
+    /**
+     * Follows `@ariaLabel` once the audio can play.
+     * @default 'Ready'
+     */
     readyLabel?: string;
-    /** @default 'Error' */
+    /**
+     * Follows `@ariaLabel` when the audio fails to load.
+     * @default 'Error'
+     */
     errorLabel?: string;
     /** Called when the audio has loaded and can play. */
     onReady?: () => void;

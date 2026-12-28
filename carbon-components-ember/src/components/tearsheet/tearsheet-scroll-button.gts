@@ -28,11 +28,20 @@ export interface TearsheetScrollButtonSignature {
   > & {
     /** The Tearsheet it's in: `Tearsheet` yields this part bound to itself. */
     tearsheet: Tearsheet;
-    /** @default true */
+    /**
+     * Keeps the button's tooltip within the viewport.
+     * @default true
+     */
     autoAlign?: boolean;
-    /** @default 'ghost' */
+    /**
+     * The button's style.
+     * @default 'ghost'
+     */
     kind?: IconButtonSignature['Args']['kind'];
-    /** @default 'md' */
+    /**
+     * The button's size.
+     * @default 'md'
+     */
     size?: IconButtonSignature['Args']['size'];
     /**
      * The button's label while the header shows.

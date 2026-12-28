@@ -16,7 +16,10 @@ import type { BreadcrumbItemSignature } from '../breadcrumb/breadcrumb-item.gts'
 export interface PageHeaderTitleBreadcrumbSignature {
   Element: BreadcrumbItemSignature['Element'];
   Args: BreadcrumbItemSignature['Args'] & {
-    /** @default true */
+    /**
+     * Marks it as the page the reader is on.
+     * @default true
+     */
     isCurrentPage?: boolean;
     /** The page header it's in: `PageHeader` yields this part bound to itself. */
     pageHeader: PageHeader;

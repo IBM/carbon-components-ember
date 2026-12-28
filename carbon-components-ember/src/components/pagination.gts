@@ -168,7 +168,10 @@ export interface PaginationSignature {
      * @default false
      */
     pagesUnknown?: boolean;
-    /** @default 'md' */
+    /**
+     * The height of the bar and its selects.
+     * @default 'md'
+     */
     size?: 'xs' | 'sm' | 'md' | 'lg';
     /** The total number of items. */
     totalItems?: number;

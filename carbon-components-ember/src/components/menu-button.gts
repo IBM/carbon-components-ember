@@ -24,9 +24,15 @@ export interface MenuButtonSignature {
   Args: {
     /** The button's text, and the menu's accessible name. */
     label: string;
-    /** @default 'primary' */
+    /**
+     * The button's style.
+     * @default 'primary'
+     */
     kind?: 'primary' | 'tertiary' | 'ghost';
-    /** @default 'lg' */
+    /**
+     * The size of the button and the menu's items.
+     * @default 'lg'
+     */
     size?: MenuSignature['Args']['size'];
     /** Disables the button. */
     disabled?: boolean;

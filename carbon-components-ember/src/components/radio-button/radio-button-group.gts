@@ -23,9 +23,15 @@ export interface RadioButtonGroupSignature {
     FieldValidationArgs & {
       /** Classes for the outer `<div>`, as Carbon React's `className`. `class` and the other attributes go on the `<fieldset>`. */
       className?: string;
-      /** @default 'horizontal' */
+      /**
+       * Whether the buttons are in a row or a column.
+       * @default 'horizontal'
+       */
       orientation?: 'horizontal' | 'vertical';
-      /** @default 'right' */
+      /**
+       * The side of its button each label is on.
+       * @default 'right'
+       */
       labelPosition?: 'left' | 'right';
       /** The legend's text. For markup, use the `<:heading>` block. */
       legendText?: string;

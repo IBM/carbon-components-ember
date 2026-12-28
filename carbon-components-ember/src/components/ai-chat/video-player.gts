@@ -41,7 +41,11 @@ export interface VideoPlayerSignature {
   Args: {
     /** Video source URL (required). */
     source: string;
-    /** @default 'Video player' */
+    /**
+     * The player's accessible name. `@loadingLabel`, `@readyLabel` or
+     * `@errorLabel` follows it, as in "Video player - Loading".
+     * @default 'Video player'
+     */
     ariaLabel?: string;
     /**
      * Whether the video should be playing. Only reacted to on later change - the initial value is applied via provider autoplay.
@@ -60,15 +64,30 @@ export interface VideoPlayerSignature {
      * @default 'Failed to load video'
      */
     errorMessage?: string;
-    /** @default 'Video player loading' */
+    /**
+     * What a screen reader hears when the video starts loading.
+     * @default 'Video player loading'
+     */
     loadingStatusMessage?: string;
-    /** @default 'Video player ready' */
+    /**
+     * What a screen reader hears once the video can play.
+     * @default 'Video player ready'
+     */
     readyStatusMessage?: string;
-    /** @default 'Loading' */
+    /**
+     * Follows `@ariaLabel` while the video loads.
+     * @default 'Loading'
+     */
     loadingLabel?: string;
-    /** @default 'Ready' */
+    /**
+     * Follows `@ariaLabel` once the video can play.
+     * @default 'Ready'
+     */
     readyLabel?: string;
-    /** @default 'Error' */
+    /**
+     * Follows `@ariaLabel` when the video fails to load.
+     * @default 'Error'
+     */
     errorLabel?: string;
     /** Called when the video has loaded and can play. */
     onReady?: () => void;

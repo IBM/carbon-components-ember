@@ -57,9 +57,15 @@ export interface FeedbackButtonsSignature {
      * @default false
      */
     isNegativeDisabled?: boolean;
-    /** @default 'Good response' */
+    /**
+     * The thumbs-up button's label.
+     * @default 'Good response'
+     */
     positiveLabel?: string;
-    /** @default 'Bad response' */
+    /**
+     * The thumbs-down button's label.
+     * @default 'Bad response'
+     */
     negativeLabel?: string;
     /**
      * Starts the ids of the details panels, for the `aria-controls` of the

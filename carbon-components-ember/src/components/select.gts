@@ -59,7 +59,10 @@ export interface SelectSignature {
        * @default false
        */
       inline?: boolean;
-      /** @default 'Select' */
+      /**
+       * The label above the field.
+       * @default 'Select'
+       */
       labelText?: string;
       /**
        * Reserved for use with Pagination component. Will not render a label for

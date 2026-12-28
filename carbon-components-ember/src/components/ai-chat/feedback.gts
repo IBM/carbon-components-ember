@@ -42,7 +42,10 @@ export interface FeedbackSignature {
     initialValues?: FeedbackDetails | null;
     /** The most characters the text area takes. */
     maxLength?: number;
-    /** @default 'Provide additional feedback' */
+    /**
+     * The panel's title, which also names the text area.
+     * @default 'Provide additional feedback'
+     */
     title?: string;
     /**
      * Shown only when `@showBody` is `true`.
@@ -59,11 +62,20 @@ export interface FeedbackSignature {
      * renders and submit is enabled from the start (matching upstream).
      */
     disclaimerCheckbox?: string;
-    /** @default 'Provide additional feedback...' */
+    /**
+     * The text shown while the text area is empty.
+     * @default 'Provide additional feedback...'
+     */
     placeholder?: string;
-    /** @default 'Submit' */
+    /**
+     * The submit button's text.
+     * @default 'Submit'
+     */
     primaryLabel?: string;
-    /** @default 'Feedback categories' */
+    /**
+     * The accessible name of the group of `@categories`.
+     * @default 'Feedback categories'
+     */
     categoriesLabel?: string;
     /**
      * `true` to show the text area for written feedback.

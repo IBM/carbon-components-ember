@@ -23,7 +23,10 @@ export interface DataTableSkeletonSignature {
      * `@headers`, or anything with a `header`.
      */
     headers?: (Pick<DataTableHeader, 'header'> | undefined | null)[];
-    /** @default 5 */
+    /**
+     * How many rows to draw.
+     * @default 5
+     */
     rowCount?: number;
     /**
      * Shows placeholders for the title and description.

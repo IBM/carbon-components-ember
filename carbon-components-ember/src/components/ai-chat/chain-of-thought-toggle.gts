@@ -19,9 +19,15 @@ export interface ChainOfThoughtToggleSignature {
      * @default false
      */
     open?: boolean;
-    /** @default 'Hide chain of thought' */
+    /**
+     * The toggle's text while the panel is open.
+     * @default 'Hide chain of thought'
+     */
     openLabelText?: string;
-    /** @default 'Show chain of thought' */
+    /**
+     * The toggle's text while the panel is closed.
+     * @default 'Show chain of thought'
+     */
     closedLabelText?: string;
     /** `aria-controls` target — typically a `ChainOfThought`'s `@panelId`. */
     panelId?: string;

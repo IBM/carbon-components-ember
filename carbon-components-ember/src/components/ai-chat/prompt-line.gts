@@ -94,7 +94,10 @@ export interface PromptLineSignature {
     disabled?: boolean;
     /** The text shown while the field is empty. */
     placeholder?: string;
-    /** @default 'Message' */
+    /**
+     * The field's accessible name.
+     * @default 'Message'
+     */
     ariaLabel?: string;
     /** Set as the editor's `data-testid`. */
     testId?: string;

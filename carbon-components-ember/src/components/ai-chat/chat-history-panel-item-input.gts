@@ -33,9 +33,15 @@ export interface ChatHistoryPanelItemInputSignature {
      * @default 'Chat name'
      */
     labelText?: string;
-    /** @default 'Cancel' */
+    /**
+     * The cancel button's label.
+     * @default 'Cancel'
+     */
     cancelLabel?: string;
-    /** @default 'Save' */
+    /**
+     * The save button's label.
+     * @default 'Save'
+     */
     saveLabel?: string;
     /**
      * How the cancel and save buttons' tooltips line up with them.
