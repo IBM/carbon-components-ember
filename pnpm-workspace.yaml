@@ -113,7 +113,7 @@ patchedDependencies:
   # Vite's dependency optimizer hashes every discovered dependency again each
   # time its scan finds another one, so the work grows with the square of the
   # count: minutes on CI for the ~11k @carbon/icons modules our stories import,
-  # before the first bundle starts. This hashes the scanned batch once. A fix
-  # is being proposed to Vite; drop this patch, and the exact `vite` pin and
-  # Dependabot ignore that go with it, once a release has it (#1057).
-  vite@8.3.7: patches/vite@8.3.7.patch
+  # before the first bundle starts. This hashes the scanned batch once. Drop
+  # this patch, and the exact `vite` pin and Dependabot ignore that go with it,
+  # once a Vite release has a fix (#1057).
+  vite@8.4.6: patches/vite@8.4.6.patch
