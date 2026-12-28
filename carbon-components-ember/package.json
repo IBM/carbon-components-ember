@@ -100,6 +100,7 @@
     "generate": "pnpm generate:icons && pnpm generate:barrels",
     "generate:barrels": "node ./scripts/barrels.mjs",
     "generate:icons": "node ./scripts/icons.mjs",
+    "generate:llms": "node ./scripts/llms.mjs",
     "generate:skill-references": "node ./scripts/skill-references.mjs",
     "generate:stackblitz": "node ./scripts/stackblitz/write.mjs",
     "format": "prettier . --cache --write",

@@ -25,6 +25,7 @@ export default {
     'emberjs',
     // The ICU message tools ember-intl builds on.
     'formatjs',
+    'llms',
     'pipefail',
     // GitHub's project item ids start with it.
     'PVTI',
