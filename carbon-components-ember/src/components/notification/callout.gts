@@ -20,8 +20,7 @@ export interface CalloutSignature {
      */
     actionButtonLabel?: string;
     /**
-     * Specify what state the notification represents: `'info'` (default) or
-     * `'warning'`.
+     * Specify what state the notification represents.
      * @default 'info'
      */
     kind?: 'info' | 'warning';

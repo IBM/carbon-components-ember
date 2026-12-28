@@ -41,7 +41,7 @@ export interface TruncatedTextSignature {
     /** The id of the text element, which the expand toggle controls. Defaults to a generated one. */
     id?: string;
     /**
-     * Maximum number of lines to show before truncating. Defaults to `0` (no clamping).
+     * Maximum number of lines to show before truncating. `0` is no limit.
      * @default 0
      */
     lines?: number;

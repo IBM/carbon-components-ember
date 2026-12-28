@@ -68,7 +68,7 @@ export interface ToggleSignature {
     /** Whether the toggle should be read-only */
     readOnly?: boolean;
     /**
-     * Specify the size of the Toggle. Currently only supports 'sm' or 'md' (default)
+     * Specify the size of the Toggle.
      * @default 'md'
      */
     size?: 'sm' | 'md';

@@ -128,8 +128,8 @@ export interface OverflowMenuSignature {
      */
     renderIcon?: IconComponent;
     /**
-     * The element to focus when the menu opens, in it. Defaults to
-     * `[data-floating-menu-primary-focus]`, then its first item.
+     * The element to focus when the menu opens, in it. Without one there, it's
+     * the first item.
      * @default '[data-floating-menu-primary-focus]'
      */
     selectorPrimaryFocus?: string;

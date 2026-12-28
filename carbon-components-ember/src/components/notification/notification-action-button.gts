@@ -20,7 +20,10 @@ export interface NotificationActionButtonSignature {
     inline?: boolean;
     /** The button's style. Defaults to `tertiary`, or `ghost` with `@inline`. */
     kind?: ButtonSignature['Args']['kind'];
-    /** @default 'sm' */
+    /**
+     * The button's size.
+     * @default 'sm'
+     */
     size?: ButtonSignature['Args']['size'];
   };
   Blocks: {

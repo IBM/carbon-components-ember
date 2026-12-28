@@ -21,8 +21,7 @@ export interface NotificationButtonSignature {
      */
     ariaLabel?: string;
     /**
-     * Specify the notification type: `'toast'` (default), `'inline'` or
-     * `'actionable'`.
+     * Specify the notification type.
      * @default 'toast'
      */
     notificationType?: 'toast' | 'inline' | 'actionable';

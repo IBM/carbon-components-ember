@@ -14,7 +14,7 @@ export interface HeaderNameSignature {
   Element: LinkSignature['Element'];
   Args: LinkSignature['Args'] & {
     /**
-     * Shown in bold before the name. Defaults to `IBM`; `""` leaves it out.
+     * Shown in bold before the name. `""` leaves it out.
      * @default 'IBM'
      */
     prefix?: string;

@@ -130,18 +130,90 @@ export function sourceFallbacks(sources, declarations, file) {
     : new Map();
 }
 
+/** The `<Name>Signature` a component's module exports. */
+export function signatureOf(checker, module, name) {
+  const signatures = checker
+    .getExportsOfModule(module)
+    .filter((symbol) => symbol.name.endsWith('Signature'));
+  return (
+    signatures.find((symbol) => symbol.name === `${name}Signature`) ??
+    signatures[0]
+  );
+}
+
+/**
+ * The arguments of every component of the barrels, those without an upstream
+ * counterpart included, and what each falls back to. `barrels` has the prefix
+ * of each one's names.
+ */
+export function readOwnTypes({ declarations, sources, barrels }) {
+  declarations = path.resolve(declarations);
+  const files = new Map(
+    Object.entries(barrels).flatMap(([barrel, prefix]) =>
+      [...emberComponents(declarations, barrel)].map(([name, file]) => [
+        `${prefix}${name}`,
+        { name, file },
+      ]),
+    ),
+  );
+  const entry = path.join(import.meta.dirname, '__own-types__.ts');
+  const program = createProgram(
+    entry,
+    [...files.values()]
+      .map(({ file }) => `import '${file.replace(/\.d\.ts$/, '.js')}';`)
+      .join('\n'),
+  );
+  const checker = program.getTypeChecker();
+  const fallbacksIn = memoize((file) =>
+    sourceFallbacks(sources, declarations, file),
+  );
+  return new Map(
+    [...files].map(([key, { name, file }]) => {
+      const signature = signatureOf(
+        checker,
+        checker.getSymbolAtLocation(program.getSourceFile(file)),
+        name,
+      );
+      // An argument several components share, as the charts do, may have its
+      // fallback in the file that declares it.
+      const shared = members(checker, signature, 'Args').flatMap((arg) =>
+        (arg.declarations ?? []).flatMap((declaration) => {
+          const values = fallbacksIn(declaration.getSourceFile().fileName);
+          return values.has(arg.name) ? [[arg.name, values.get(arg.name)]] : [];
+        }),
+      );
+      return [
+        key,
+        {
+          ...signatureTypes(checker, signature),
+          fallbacks: new Map([...shared, ...fallbacksIn(file)]),
+        },
+      ];
+    }),
+  );
+}
+
+function memoize(read) {
+  const results = new Map();
+  return (key) => {
+    if (!results.has(key)) results.set(key, read(key));
+    return results.get(key);
+  };
+}
+
+function members(checker, signature, key) {
+  const type = signature && checker.getDeclaredTypeOfSymbol(signature);
+  const member = type?.getProperty(key);
+  return member
+    ? checker.getPropertiesOfType(checker.getTypeOfSymbol(member))
+    : [];
+}
+
 /** The arguments and blocks a component's `<Name>Signature` declares. */
 export function signatureTypes(checker, signature) {
-  const members = (key) => {
-    const type = signature && checker.getDeclaredTypeOfSymbol(signature);
-    const member = type?.getProperty(key);
-    return member
-      ? checker.getPropertiesOfType(checker.getTypeOfSymbol(member))
-      : [];
-  };
   return {
     args: new Map(
-      members('Args').map((arg) => [
+      members(checker, signature, 'Args').map((arg) => [
         arg.name,
         {
           ...describe(checker.getTypeOfSymbol(arg)),
@@ -149,6 +221,8 @@ export function signatureTypes(checker, signature) {
         },
       ]),
     ),
-    blocks: new Set(members('Blocks').map((block) => block.name)),
+    blocks: new Set(
+      members(checker, signature, 'Blocks').map((block) => block.name),
+    ),
   };
 }

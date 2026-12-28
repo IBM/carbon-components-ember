@@ -26,6 +26,8 @@ import {
   createProgram,
   describe,
   emberComponents,
+  readOwnTypes,
+  signatureOf,
   signatureTypes,
   sourceFallbacks,
 } from './lib/ember-types.mjs';
@@ -354,21 +356,25 @@ export function readTypes({
       props.set('as', { own: true, deprecated: false, kind: 'other' });
     }
 
-    const module = checker.getExportsOfModule(
-      checker.getAliasedSymbol(exports.get(`Ember_${name}`)),
-    );
-    const signatures = module.filter((s) => s.name.endsWith('Signature'));
-    const signature =
-      signatures.find((s) => s.name === `${name}Signature`) ?? signatures[0];
+    const module = checker.getAliasedSymbol(exports.get(`Ember_${name}`));
 
     components.set(name, {
       props,
-      ...signatureTypes(checker, signature),
+      ...signatureTypes(checker, signatureOf(checker, module, name)),
       bound: bound.get(file) ?? new Set(),
       fallbacks: sourceFallbacks(sources, declarations, file),
     });
   }
   return components;
+}
+
+/** Whether a `@default` can be the argument's: `false` isn't a string's. */
+function fitsType(text, { kind, values }) {
+  if (kind === 'other') return true;
+  if (/^['"]/.test(text)) {
+    return kind === 'string' && (values?.includes(text.slice(1, -1)) ?? true);
+  }
+  return kind === (/^(true|false)$/.test(text) ? 'boolean' : 'number');
 }
 
 /** What an argument's `@default` should be, if it isn't. */
@@ -382,11 +388,14 @@ function compareDefaults(prop, arg, fallbacks = []) {
   if (upstream) {
     return documented === upstream ? undefined : { upstream, documented };
   }
-  // `?? 0` is as often for a sum as a default.
-  const code = fallbacks.find((fallback) => fallback !== '0');
-  return !code || fallbacks.includes(documented)
-    ? undefined
-    : { code, documented };
+  // `?? 0` is as often for a sum as a default, and `?? false` needs no tag.
+  const code = fallbacks.find(
+    (fallback) => fallback !== '0' && (documented || fallback !== 'false'),
+  );
+  if (code && !fallbacks.includes(documented)) return { code, documented };
+  return documented && !fitsType(documented, arg)
+    ? { type: arg.values ? quote(arg.values) : arg.kind, documented }
+    : undefined;
 }
 
 function compareValues(prop, arg) {
@@ -433,6 +442,17 @@ export function compareArgs({
     values: values.sort((a, b) => a.name.localeCompare(b.name)),
     defaults: defaults.sort((a, b) => a.name.localeCompare(b.name)),
   };
+}
+
+/** The defaults alone, for a component that has no upstream counterpart. */
+export function compareOwnDefaults({ args, fallbacks }) {
+  const { defaults } = compareArgs({
+    props: new Map(),
+    args,
+    blocks: new Set(),
+    fallbacks,
+  });
+  return { missing: [], extra: [], values: [], defaults, own: true };
 }
 
 const namesOf = (difference, category) =>
@@ -506,6 +526,7 @@ export function withoutAccepted(differences, accepted) {
     const ok = (category, name) =>
       !Object.hasOwn(accepted[component]?.[category] ?? {}, name);
     filtered.set(component, {
+      ...difference,
       missing: difference.missing.filter((name) => ok('missing', name)),
       extra: difference.extra.filter((name) => ok('extra', name)),
       values: difference.values.filter(({ name }) => ok('values', name)),
@@ -544,10 +565,14 @@ function formatValues({ name, missing, extra, react, ember }, upstream) {
 }
 
 function formatDefaults(
-  { name, upstream: theirs, code, documented },
+  { name, upstream: theirs, code, type, documented },
   upstream,
 ) {
-  const other = theirs ? `${upstream}'s is ${theirs}` : `the code's is ${code}`;
+  const other = theirs
+    ? `${upstream}'s is ${theirs}`
+    : code
+      ? `the code's is ${code}`
+      : `its type is ${type}`;
   return `@${name} (${documented ?? 'none documented'}; ${other})`;
 }
 
@@ -570,7 +595,13 @@ export function formatComponent(name, difference) {
       `  defaults: ${difference.defaults.map((d) => formatDefaults(d, upstream)).join(', ')}`,
     );
   }
-  if (lines.length === 1) lines.push(`  matches ${upstream}`);
+  if (lines.length === 1) {
+    lines.push(
+      difference.own
+        ? "  no upstream counterpart; its defaults match its code's"
+        : `  matches ${upstream}`,
+    );
+  }
   return lines.join('\n');
 }
 
@@ -597,24 +628,34 @@ export function main(argv = process.argv.slice(2)) {
   const declarations = values.declarations ?? emitDeclarations();
   const sources = path.join(ADDON, 'src');
   const accepted = JSON.parse(fs.readFileSync(ACCEPTED_FILE, 'utf-8'));
+  const all = new Map([
+    ...[
+      ...readOwnTypes({
+        declarations,
+        sources,
+        barrels: {
+          components: '',
+          'ibm-products': '',
+          charts: 'charts/',
+          'ai-chat': AI_CHAT_PREFIX,
+        },
+      }),
+    ].map(([name, types]) => [name, compareOwnDefaults(types)]),
+    ...[
+      ...readTypes({ declarations, sources }),
+      // Carbon for IBM Products' components, in their own barrel.
+      ...readTypes({
+        declarations,
+        sources,
+        react: path.join(import.meta.dirname, 'ibm-products-types'),
+        barrel: 'ibm-products',
+      }),
+      ...readElementTypes({ declarations, sources }),
+    ].map(([name, types]) => [name, compareArgs(types)]),
+  ]);
   let differences, unused;
   try {
-    ({ differences, unused } = withoutAccepted(
-      new Map(
-        [
-          ...readTypes({ declarations, sources }),
-          // Carbon for IBM Products' components, in their own barrel.
-          ...readTypes({
-            declarations,
-            sources,
-            react: path.join(import.meta.dirname, 'ibm-products-types'),
-            barrel: 'ibm-products',
-          }),
-          ...readElementTypes({ declarations, sources }),
-        ].map(([name, types]) => [name, compareArgs(types)]),
-      ),
-      accepted,
-    ));
+    ({ differences, unused } = withoutAccepted(all, accepted));
   } catch (error) {
     console.error(`${path.basename(ACCEPTED_FILE)}: ${error.message}`);
     return 1;
@@ -643,7 +684,7 @@ export function main(argv = process.argv.slice(2)) {
     : [...differences].sort(([a], [b]) => a.localeCompare(b));
   if (values.component && !shown[0][1]) {
     console.error(
-      `${values.component} isn't a component we share with Carbon React or Carbon for IBM Products, or, as ${AI_CHAT_PREFIX}<name>, with Carbon AI Chat.`,
+      `${values.component} isn't a component of ours, or one of AI Chat's (${AI_CHAT_PREFIX}<name>) or the charts (charts/<name>).`,
     );
     return 1;
   }
@@ -660,7 +701,7 @@ export function main(argv = process.argv.slice(2)) {
       console.log(`${formatComponent(name, difference)}\n`);
     }
     console.log(
-      `${differences.size} components compared with ${upstream}: ` +
+      `${differences.size} components checked against ${upstream}, or their own code: ` +
         `${differences.size - differing.length} match, ${differing.length} differ.`,
     );
   }

@@ -20,7 +20,7 @@ export interface CodeSnippetSignature {
   Element: HTMLDivElement | HTMLSpanElement | CopySignature['Element'];
   Args: {
     /**
-     * The variant: `single` (one line, the default), `multi` or `inline`.
+     * The variant: `single` (one line), `multi` or `inline`.
      * @default 'single'
      */
     type?: 'single' | 'multi' | 'inline';
@@ -34,7 +34,6 @@ export interface CodeSnippetSignature {
     autoAlign?: boolean;
     /**
      * Labels the code's textbox, or an inline snippet's copy button.
-     * Defaults to `'Copy to clipboard'`, as in Carbon React.
      * @default 'Copy to clipboard'
      */
     ariaLabel?: string;
@@ -78,8 +77,7 @@ export interface CodeSnippetSignature {
     maxCollapsedNumberOfRows?: number;
     /**
      * The most rows an expanded multi-line snippet shows; at or below
-     * `@maxCollapsedNumberOfRows`, there's no Show more. Defaults to `0`, no
-     * limit.
+     * `@maxCollapsedNumberOfRows`, there's no Show more. `0` is no limit.
      * @default 0
      */
     maxExpandedNumberOfRows?: number;

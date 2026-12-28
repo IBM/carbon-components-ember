@@ -62,6 +62,8 @@ export default class Example extends Component<ExampleSignature> {
     <div class="{{or @size 'md'}} {{unless (eq @caret false) 'caret'}}">
       {{~or @title (this.defaultText "label")~}}
       {{if @align @align "top"}}
+      {{if @inline @kind "ghost"}}
+      {{or @open false}}
     </div>
   </template>
 }`;
@@ -71,6 +73,7 @@ export default class Example extends Component<ExampleSignature> {
     label: ["'Close'"],
     title: ["'Close'"],
     align: ["'top'"],
+    open: ['false'],
     rows: ['1000'],
     longLabel: ['"Don\'t close"'],
     border: ['true'],

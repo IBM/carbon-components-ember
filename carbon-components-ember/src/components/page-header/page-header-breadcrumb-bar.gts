@@ -26,7 +26,7 @@ export interface PageHeaderBreadcrumbBarSignature {
      */
     actionsAriaLabel?: string;
     /**
-     * `true` by default to render BreadcrumbBar bottom border.
+     * Whether to render the BreadcrumbBar's bottom border.
      * @default true
      */
     border?: boolean;

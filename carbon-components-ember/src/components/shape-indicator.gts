@@ -40,6 +40,7 @@ export interface ShapeIndicatorSignature {
   Args: {
     /**
      * Specify how the tooltip should align with the shape in compact mode
+     * @default 'right'
      */
     align?: PopoverAlignment;
     /**

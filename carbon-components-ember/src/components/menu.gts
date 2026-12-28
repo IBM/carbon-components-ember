@@ -82,8 +82,8 @@ export interface MenuSignature {
      */
     target?: Element;
     /**
-     * Whether the Menu positions itself from `@x` and `@y`. Defaults to
-     * `true`; pass `false` when the caller positions it, as MenuButton does.
+     * Whether the Menu positions itself from `@x` and `@y`. Pass `false` when
+     * the caller positions it, as MenuButton does.
      * @default true
      */
     legacyAutoalign?: boolean;

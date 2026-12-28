@@ -40,7 +40,7 @@ export interface ModalSignature {
      */
     alert?: boolean;
     /**
-     * Specify label for the close button of the modal; defaults to close
+     * Specify label for the close button of the modal
      * @default 'Close'
      */
     closeButtonLabel?: string;

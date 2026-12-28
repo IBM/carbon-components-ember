@@ -14,7 +14,7 @@ export interface DataTableSkeletonSignature {
   Element: HTMLTableElement;
   Args: {
     /**
-     * Defaults to one column per header, or 5 without `@headers`.
+     * How many columns to show. Without it, `@headers` gives one each.
      * @default 5
      */
     columnCount?: number;

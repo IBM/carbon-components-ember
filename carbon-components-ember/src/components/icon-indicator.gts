@@ -59,6 +59,7 @@ export interface IconIndicatorSignature {
   Args: {
     /**
      * Specify how the tooltip should align with the icon in compact mode
+     * @default 'right'
      */
     align?: PopoverAlignment;
     /**

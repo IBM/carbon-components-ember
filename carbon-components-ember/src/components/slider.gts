@@ -81,7 +81,7 @@ export interface SliderSignature {
        */
       id?: string;
       /**
-       * The text inputs' `type`, `number` by default. `@hideTextInput` hides them whatever it is.
+       * The text inputs' `type`. `@hideTextInput` hides them whatever it is.
        * @default 'number'
        */
       inputType?: string;

@@ -99,10 +99,7 @@ export interface MultiSelectSignature<T> {
       itemToString?: (item: T) => string;
       /** The text in the field, whatever is selected. */
       label: string;
-      /**
-       * The field's label, above it.
-       * @default false
-       */
+      /** The field's label, above it. */
       titleText?: string;
       /**
        * The selected items, for full control of the selection: pair it with

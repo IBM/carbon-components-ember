@@ -31,8 +31,8 @@ export interface ModalBodySignature {
     /** Specify whether the modal contains scrolling content */
     hasScrollingContent?: boolean;
     /**
-     * Its layer level, `1` by default. Carbon React's Tearsheet passes `0`
-     * through to the `Layer` its ModalBody renders.
+     * Its layer level. Carbon React's Tearsheet passes `0` through to the
+     * `Layer` its ModalBody renders.
      * @default 1
      */
     level?: LayerLevel;

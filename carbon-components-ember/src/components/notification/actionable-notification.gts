@@ -57,10 +57,10 @@ export interface ActionableNotificationSignature {
        */
       onCloseButtonClick?: (event: MouseEvent | KeyboardEvent) => void;
       /**
-       * Provide an accessible role. Defaults to `'alertdialog'`, which moves
-       * focus to the action button and keeps it inside the notification. Any
-       * other role does neither, so make the notification reachable another
-       * way, or use a `Callout`.
+       * Provide an accessible role. `'alertdialog'` moves focus to the action
+       * button and keeps it inside the notification. Any other role does
+       * neither, so make the notification reachable another way, or use a
+       * `Callout`.
        * @default 'alertdialog'
        */
       role?: string;

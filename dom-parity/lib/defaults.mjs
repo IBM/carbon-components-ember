@@ -198,13 +198,14 @@ export function propDefaults(entry, name) {
 }
 
 // A plain value, or the English of a text (`this.defaultText('label')`).
-const VALUE = String.raw`('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\d[\d_.]*|true|\(?this\.\w*[tT]ext\(?\s*(?:'[\w-]+',?\s*\)|"[\w-]+"\)))`;
+const VALUE = String.raw`('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\d[\d_.]*|true|false|\(?this\.\w*[tT]ext\(?\s*(?:'[\w-]+',?\s*\)|"[\w-]+"\)))`;
 
 const FALLBACKS = [
   // `this.args.size ?? 'lg'`
   String.raw`\bthis\.args\.(\w+)\s*(?:\?\?|\|\|)\s*${VALUE}(?=\s*(?:[;,)}\]:]|$))`,
   // `(or @size "lg")` and `(if @size @size "lg")`
-  String.raw`\b(?:or|if @\w+)\s+@(\w+)\s+${VALUE}(?=\s*[~)}])`,
+  String.raw`\bor\s+@(\w+)\s+${VALUE}(?=\s*[~)}])`,
+  String.raw`\bif\s+@(\w+)\s+@\1\s+${VALUE}(?=\s*[~)}])`,
 ].map((pattern) => new RegExp(pattern, 'gm'));
 
 // `const { size = 'lg' } = this.args;`
@@ -235,7 +236,9 @@ export function argFallbacks(source) {
     const text = formatDefault(
       /^['"]/.test(literal)
         ? literal.slice(1, -1).replace(/\\(.)/g, '$1')
-        : literal === 'true' || Number(literal.replaceAll('_', '')),
+        : /^(true|false)$/.test(literal)
+          ? literal === 'true'
+          : Number(literal.replaceAll('_', '')),
     );
     if (text) fallbacks.set(arg, [...(fallbacks.get(arg) ?? []), text]);
   };

@@ -90,7 +90,10 @@ export interface SessionShellSignature {
     assistantName?: string;
     /** The URL of the assistant's picture, a square one. Defaults to an icon. */
     assistantAvatarUrl?: string;
-    /** Aria label for the closed launcher button. */
+    /**
+     * Aria label for the closed launcher button.
+     * @default 'Open chat'
+     */
     closedLabel?: string;
     /** Aria label for the messages region. */
     messagesAriaLabel?: string;

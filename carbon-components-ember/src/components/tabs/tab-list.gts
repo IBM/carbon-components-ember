@@ -37,7 +37,7 @@ export interface TabListSignature {
   Args: {
     tabs: TabsBase;
     /**
-     * `automatic` (default) selects a tab as soon as an arrow key moves focus
+     * `automatic` selects a tab as soon as an arrow key moves focus
      * to it. `manual` only moves focus; pressing the tab selects it.
      * @default 'automatic'
      */

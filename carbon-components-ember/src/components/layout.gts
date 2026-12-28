@@ -19,6 +19,7 @@ export interface LayoutSignature {
   Args: {
     /**
      * The element type to render Layout as.
+     * @default 'div'
      */
     as?: keyof HTMLElementTagNameMap;
     /**
@@ -89,6 +90,7 @@ export interface LayoutConstraintSignature {
   Args: {
     /**
      * The element type to render LayoutConstraint as.
+     * @default 'div'
      */
     as?: keyof HTMLElementTagNameMap;
     /**

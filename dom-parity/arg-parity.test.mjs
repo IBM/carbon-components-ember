@@ -6,6 +6,7 @@ import { test } from 'node:test';
 
 import {
   compareArgs,
+  compareOwnDefaults,
   diffKnown,
   fixDeclarations,
   formatComponent,
@@ -14,6 +15,7 @@ import {
   withoutAccepted,
 } from './arg-parity.mjs';
 import { readElementTypes } from './lib/ai-chat-types.mjs';
+import { readOwnTypes } from './lib/ember-types.mjs';
 
 const fixtures = path.join(import.meta.dirname, 'arg-parity-fixtures');
 const compare = () =>
@@ -64,6 +66,36 @@ test("reports React's props we lack, our extra arguments and values", () => {
     ],
   });
   assert.deepEqual(compare().get('ButtonSet'), none);
+});
+
+test("compares the defaults of our own components with their code's", () => {
+  const types = readOwnTypes({
+    declarations: path.join(fixtures, 'ember'),
+    sources: path.join(fixtures, 'src'),
+    barrels: { components: '', 'ai-chat': 'ai-chat/' },
+  });
+  assert.ok(types.has('Tag') && types.has('ai-chat/OnlyHere'));
+
+  const difference = compareOwnDefaults(types.get('OnlyEmber'));
+  // Not title, whose type could be anything's, or disabled, which is as good
+  // as false without a tag. What -shared.gts declares and falls back to is.
+  assert.deepEqual(difference, {
+    ...none,
+    defaults: [
+      { name: 'align', code: "'top'", documented: undefined },
+      { name: 'gap', code: "'md'", documented: "'sm'" },
+      { name: 'label', type: 'string', documented: 'false' },
+      { name: 'open', code: 'false', documented: 'true' },
+      { name: 'size', code: "'lg'", documented: "'md'" },
+      { name: 'width', type: '"lg", "sm"', documented: "'xl'" },
+    ],
+    own: true,
+  });
+  assert.equal(
+    formatComponent('OnlyEmber', difference),
+    `OnlyEmber
+  defaults: @align (none documented; the code's is 'top'), @gap ('sm'; the code's is 'md'), @label (false; its type is string), @open (true; the code's is false), @size ('md'; the code's is 'lg'), @width ('xl'; its type is "lg", "sm")`,
+  );
 });
 
 test("reads polymorphic and union props React's types obscure", () => {
