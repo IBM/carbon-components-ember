@@ -305,7 +305,9 @@ module('Integration | Component | ai-chat/Markdown', (hooks) => {
     await waitForEditor();
     await waitUntil(() => findButton('Expand'), { timeout: 5000 });
 
-    assert.dom('.cds-aichat-code-snippet').includesText(' rows');
+    assert
+      .dom('.cds-aichat-snippet__linecount')
+      .hasText('40 rows', "the fence's last newline isn't a line");
     assert.dom('.cm-content').hasAttribute('aria-label', 'Code');
     assert
       .dom('.cds-aichat-toolbar__actions-container .cds--tooltip-content')
