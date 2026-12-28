@@ -28,13 +28,22 @@ export interface Source {
   ranges: { start: number; end: number }[];
 }
 
+/** Something the assistant can do, once the user approves it. */
+export interface Plan {
+  title: string;
+  steps: { title: string }[];
+  /** What to tell the user once it's done. */
+  result: string;
+}
+
 export type ReplyPart =
   /** More of the answer, in Markdown. */
   | { type: 'text'; text: string }
   | { type: 'thought'; thought: Thought }
   /** A new call, or one that's done. */
   | { type: 'tool'; call: ToolCall }
-  | { type: 'sources'; sources: Source[] };
+  | { type: 'sources'; sources: Source[] }
+  | { type: 'plan'; plan: Plan };
 
 interface Reply {
   /** What the welcome screen suggests asking. */
@@ -46,6 +55,7 @@ interface Reply {
   answer: string;
   /** Each with the words of the answer it's the source of. */
   sources?: (Omit<Source, 'ranges'> & { quote: string })[];
+  plan?: Plan;
   /** Whether the connection drops after the answer's words. */
   fails?: boolean;
 }
@@ -117,7 +127,7 @@ To release it again safely, look up all the rates in one request.`,
   },
   {
     prompt: 'Write a script that restarts a service',
-    keywords: /script|restart|write/i,
+    keywords: /script|write/i,
     answer: `This restarts a service and waits until it's ready:
 
 ${code(
@@ -132,6 +142,20 @@ kubectl rollout status "deployment/$service" --timeout=5m`,
 )}
 
 Run it with \`./restart.sh checkout\`. It stops with an error if the service isn't ready within five minutes.`,
+  },
+  {
+    prompt: 'Restart the search service',
+    keywords: /restart/i,
+    answer: 'I can do that without any downtime. This is what I would do:',
+    plan: {
+      title: 'Restart search',
+      steps: [
+        { title: 'Add an instance to share the load' },
+        { title: 'Restart the others one by one' },
+        { title: 'Check the error rate' },
+      ],
+      result: 'Search has restarted, and its error rate is normal.',
+    },
   },
   {
     prompt: 'What does our on-call policy say?',
@@ -204,7 +228,14 @@ export async function* reply(
   prompt: string,
   { signal, delay = 40 }: { signal?: AbortSignal; delay?: number } = {},
 ): AsyncGenerator<ReplyPart> {
-  const { thoughts = [], calls = [], answer, sources, fails } = find(prompt);
+  const {
+    thoughts = [],
+    calls = [],
+    answer,
+    sources,
+    plan,
+    fails,
+  } = find(prompt);
 
   await wait(delay * 20, signal);
 
@@ -238,4 +269,12 @@ export async function* reply(
       }),
     };
   }
+
+  if (plan) {
+    yield { type: 'plan', plan };
+  }
 }
+
+/** Runs a step of a plan the user approved. */
+export const runStep = (_step: Plan['steps'][number], delay = 40) =>
+  wait(delay * 40);

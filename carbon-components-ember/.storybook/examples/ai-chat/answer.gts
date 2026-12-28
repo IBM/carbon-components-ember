@@ -13,16 +13,22 @@ import ReasoningSteps from '../../../src/components/ai-chat/reasoning-steps.gts'
 import ReasoningStepsToggle from '../../../src/components/ai-chat/reasoning-steps-toggle.gts';
 import ToolCallData from '../../../src/components/ai-chat/tool-call-data.gts';
 
+import AnswerFeedback from './answer-feedback.gts';
+import PlanCard, { PlanProgress } from './plan-card.gts';
+
 import type { ChainOfThoughtStepStatus } from '../../../src/components/ai-chat/chain-of-thought.gts';
 import type { SessionShellSignature } from '../../../src/components/ai-chat/session-shell.gts';
 import type { ChatMessage } from '../../../src/services/ai-chat-session.ts';
+import type { Rating } from './answer-feedback.gts';
 import type { ReplyPart, Source, Thought, ToolCall } from './backend.ts';
 
-/** What a reply has besides its text, which the chat session keeps. */
+/** What an answer has besides its text, which the chat session keeps. */
 export class AnswerDetails {
   @tracked thoughts: Thought[] = [];
   @tracked calls: ToolCall[] = [];
   @tracked sources: Source[] = [];
+  @tracked plan?: PlanProgress;
+  @tracked rating?: Rating;
   @tracked failed = false;
 
   add(part: Exclude<ReplyPart, { type: 'text' }>) {
@@ -30,6 +36,8 @@ export class AnswerDetails {
       this.thoughts = [...this.thoughts, part.thought];
     } else if (part.type === 'sources') {
       this.sources = part.sources;
+    } else if (part.type === 'plan') {
+      this.plan = new PlanProgress(part.plan);
     } else {
       this.calls = [
         ...this.calls.filter((call) => call.id !== part.call.id),
@@ -47,10 +55,14 @@ export interface AnswerSignature {
   Element: HTMLDivElement;
   Args: {
     message: ChatMessage;
-    /** Missing for an answer the session restored after a reload. */
+    /** Missing for a past chat's answer that's only text. */
     details?: AnswerDetails;
     /** What `SessionShell` draws the message with. */
     Message: SessionShellSignature['Blocks']['message'][1];
+    /** Called when the user approves the answer's plan. */
+    onApprove: (plan: PlanProgress) => void;
+    /** Called when the user says what they think of the answer. */
+    onRate: (message: ChatMessage, rating: Rating) => void;
   };
 }
 
@@ -76,6 +88,18 @@ export default class Answer extends Component<AnswerSignature> {
     );
   }
 
+  /** Whether to ask what the user thinks of it. */
+  get asksFeedback() {
+    const { message, details } = this.args;
+
+    return (
+      !message.streaming &&
+      !message.cancelled &&
+      !details?.failed &&
+      (details?.plan?.isSettled ?? true)
+    );
+  }
+
   get showsThoughts() {
     return this.openedThoughts ?? this.isWorking;
   }
@@ -93,6 +117,8 @@ export default class Answer extends Component<AnswerSignature> {
       this.showsSources ? details?.sources[this.source] : null,
     );
   }
+
+  rate = (rating: Rating) => this.args.onRate(this.args.message, rating);
 
   toggleThoughts = (open: boolean) => {
     this.openedThoughts = open;
@@ -201,6 +227,9 @@ export default class Answer extends Component<AnswerSignature> {
             @streaming={{@message.streaming}}
           />
         {{/if}}
+        {{#if @details.plan}}
+          <PlanCard @progress={{@details.plan}} @onApprove={{@onApprove}} />
+        {{/if}}
         {{#if @details.failed}}
           <InlineError class="ai-chat-example__failed">The assistant couldn't
             finish this answer. Try again.</InlineError>
@@ -209,6 +238,15 @@ export default class Answer extends Component<AnswerSignature> {
           <Processing @loop={{true}} @quickLoad={{true}} />
         {{/if}}
       </:default>
+      <:footer>
+        {{#if this.asksFeedback}}
+          <AnswerFeedback
+            @id={{@message.id}}
+            @rating={{@details.rating}}
+            @onRate={{this.rate}}
+          />
+        {{/if}}
+      </:footer>
     </@Message>
   </template>
 }

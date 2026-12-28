@@ -1,14 +1,13 @@
 import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
-import { trackedMap } from '@ember/reactive/collections';
 import { service } from '@ember/service';
 
 import ChatButton from '../../../src/components/ai-chat/chat-button.gts';
-import ChatHeader from '../../../src/components/ai-chat/chat-header.gts';
 import SessionShell from '../../../src/components/ai-chat/session-shell.gts';
-import Restart from '../../../src/components/icons/restart.ts';
+import AddComment from '../../../src/components/icons/add-comment.ts';
 import Answer, { AnswerDetails } from './answer.gts';
 import { PROMPTS, reply } from './backend.ts';
+import { Chat, Chats } from './chats.ts';
 
 import './ai-chat.css';
 
@@ -19,13 +18,15 @@ import type {
   ChatSession,
 } from '../../../src/services/ai-chat-session.ts';
 import type ChatSessionService from '../../../src/services/ai-chat-session.ts';
+import type { Rating } from './answer-feedback.gts';
+import type { PlanProgress } from './plan-card.gts';
 
 // A whole chat from the AI Chat components, with a pretend backend. Copy this
-// folder into your app, import the components from the package, and answer from
-// your own server in backend.ts:
+// folder into your app, import the components from the package, answer from your
+// own server in backend.ts and keep the chats there in chats.ts:
 //
-//   import { ChatHeader, SessionShell, … } from 'carbon-components-ember/ai-chat';
-//   import { Restart } from 'carbon-components-ember/icons';
+//   import { ChatButton, SessionShell, … } from 'carbon-components-ember/ai-chat';
+//   import { AddComment } from 'carbon-components-ember/icons';
 
 export interface AIChatSignature {
   Element: HTMLDivElement;
@@ -41,59 +42,98 @@ export interface AIChatSignature {
     delay?: number;
     /** Called with each prompt the user sends. */
     onSend?: (prompt: string) => void;
+    /**
+     * Called when the user rates an answer, and again if they change their
+     * mind: send it to your server.
+     */
+    onFeedback?: (answer: ChatMessage, rating: Rating) => void;
   };
 }
 
-// What the answers have besides their text. Kept as long as the session, so a
-// chat that's drawn again still has it.
-const DETAILS = new WeakMap<ChatSession, Map<string, AnswerDetails>>();
+// Each session's chats. Kept as long as the session, so an `AIChat` that's drawn
+// again still has them.
+const CHATS = new WeakMap<ChatSession, Chats>();
 
 export default class AIChat extends Component<AIChatSignature> {
   @service('carbon.ai-chat-session') declare sessions: ChatSessionService;
 
   session: ChatSession;
-  details: Map<string, AnswerDetails>;
+  chats: Chats;
 
   constructor(owner: Owner, args: AIChatSignature['Args']) {
     super(owner, args);
     this.session = this.sessions.for(args.instanceId);
 
-    let details = DETAILS.get(this.session);
+    let chats = CHATS.get(this.session);
 
-    if (!details) {
-      details = trackedMap();
-      DETAILS.set(this.session, details);
+    if (!chats) {
+      chats = new Chats();
+      CHATS.set(this.session, chats);
       // The example starts open. Without this, it starts as its launcher.
       this.session.open = true;
     }
 
-    this.details = details;
+    this.chats = chats;
     this.session.on('send', this.answer);
-    this.session.on('restart', this.forget);
     registerDestructor(this, () => {
       this.session.off('send', this.answer);
-      this.session.off('restart', this.forget);
       this.session.cancelStreaming();
     });
   }
 
   get actions() {
-    return [
-      {
-        text: 'Restart conversation',
-        icon: Restart,
-        onClick: this.session.restart,
-      },
-    ];
+    return [{ text: 'New chat', icon: AddComment, onClick: this.startChat }];
   }
 
-  detailsOf = (message: ChatMessage) => this.details.get(message.id);
+  detailsOf = (message: ChatMessage) =>
+    this.chats.current.details.get(message.id);
 
-  forget = () => this.details.clear();
+  // Before another chat shows.
+  keepMessages() {
+    this.session.cancelStreaming();
+    this.chats.current.messages = this.session.messages;
+  }
+
+  startChat = () => {
+    this.keepMessages();
+    this.chats.current = new Chat();
+    this.session.restart();
+  };
+
+  selectChat = (id: string) => {
+    const chat = this.chats.find(id);
+
+    if (chat && chat !== this.chats.current) {
+      this.keepMessages();
+      this.chats.current = chat;
+      this.session.load(chat.messages);
+    }
+  };
+
+  deleteChat = (id: string) => {
+    this.chats.delete(id);
+
+    if (id === this.chats.current.id) {
+      this.startChat();
+    }
+  };
+
+  approve = (plan: PlanProgress) => void plan.run(this.args.delay);
+
+  rate = (message: ChatMessage, rating: Rating) => {
+    const { details } = this.chats.current;
+    const answer = details.get(message.id) ?? new AnswerDetails();
+
+    // A past chat's answer has no details until it's rated.
+    details.set(message.id, answer);
+    answer.rating = rating;
+    this.args.onFeedback?.(message, rating);
+  };
 
   answer = ({ text: prompt }: ChatMessage) => {
     // One answer at a time: a new question stops the last one's.
     this.session.cancelStreaming();
+    this.chats.keepCurrent(prompt);
     this.args.onSend?.(prompt);
     void this.streamReply(prompt);
   };
@@ -103,7 +143,7 @@ export default class AIChat extends Component<AIChatSignature> {
     const signal = this.session.getAbortSignal(id);
     const details = new AnswerDetails();
 
-    this.details.set(id, details);
+    this.chats.current.details.set(id, details);
 
     try {
       for await (const part of reply(prompt, {
@@ -136,10 +176,17 @@ export default class AIChat extends Component<AIChatSignature> {
       @aiEnabled={{@aiEnabled}}
       @showFrame={{true}}
       @cornerAll="round"
+      @historyItems={{this.chats.past}}
+      @selectedHistoryItemId={{this.chats.current.id}}
+      @onHistoryItemSelect={{this.selectChat}}
+      @onHistoryItemRename={{this.chats.rename}}
+      @onHistoryItemDelete={{this.deleteChat}}
+      @onNewChat={{this.startChat}}
+      class="ai-chat-example"
       ...attributes
     >
-      <:header>
-        <ChatHeader
+      <:header as |Header|>
+        <Header
           @headerTitle="Operations"
           @headerName="Assistant"
           @actions={{this.actions}}
@@ -167,6 +214,8 @@ export default class AIChat extends Component<AIChatSignature> {
             @message={{message}}
             @details={{this.detailsOf message}}
             @Message={{Message}}
+            @onApprove={{this.approve}}
+            @onRate={{this.rate}}
           />
         {{else}}
           <Message />

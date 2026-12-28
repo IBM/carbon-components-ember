@@ -1,3 +1,9 @@
+.ai-chat-example:has(> .cds-aichat-launcher) {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
 .ai-chat-example__welcome {
   display: flex;
   flex-direction: column;
@@ -31,4 +37,30 @@
 
 .ai-chat-example__failed {
   margin-block-start: 0.5rem;
+}
+
+.ai-chat-example__plan {
+  margin-block-start: 0.75rem;
+  max-inline-size: 28rem;
+}
+
+.ai-chat-example__plan-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.28572;
+  padding-block-start: 1rem;
+  padding-inline: 1rem;
+}
+
+.ai-chat-example__plan-status {
+  color: var(--cds-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.28572;
+  padding-block: 0.25rem 1rem;
+  padding-inline: 1rem;
+}
+
+.ai-chat-example__feedback {
+  inline-size: 100%;
+  max-inline-size: 28rem;
 }
