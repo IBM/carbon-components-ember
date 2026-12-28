@@ -24,18 +24,22 @@ export interface SkeletonTextSignature {
   Args: {
     /**
      * Generates skeleton text at a larger size.
+     * @default false
      */
     heading?: boolean;
     /**
      * The number of lines shown if paragraph is true.
+     * @default 3
      */
     lineCount?: number;
     /**
      * Set this to true to generate multiple lines of text.
+     * @default false
      */
     paragraph?: boolean;
     /**
      * Width (in px or %) of single line of text or max-width of paragraph lines.
+     * @default '100%'
      */
     width?: string;
   };

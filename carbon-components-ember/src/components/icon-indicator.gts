@@ -59,6 +59,7 @@ export interface IconIndicatorSignature {
   Args: {
     /**
      * Specify how the tooltip should align with the icon in compact mode
+     * @default 'right'
      */
     align?: PopoverAlignment;
     /**
@@ -84,7 +85,8 @@ export interface IconIndicatorSignature {
      */
     label: string;
     /**
-     * Specify the size of the Icon Indicator. Defaults to 16.
+     * Specify the size of the Icon Indicator.
+     * @default 16
      */
     size?: 16 | 20;
     /** The tooltip trigger's tab order with `@compact`. */

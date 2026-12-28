@@ -52,6 +52,7 @@ export interface ComposedModalSignature {
     /**
      * Specify a CSS selector that matches the DOM element that should be
      * focused when the Modal opens
+     * @default '[data-modal-primary-focus]'
      */
     selectorPrimaryFocus?: string;
     /** Specify the size variant. */

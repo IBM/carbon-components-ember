@@ -65,7 +65,10 @@ export interface ResizerSignature {
      * sizes behavior is suppressed.
      */
     onDoubleClick?: (event: MouseEvent) => void;
-    /** Thickness of the handle in px. Defaults to 4. */
+    /**
+     * Thickness of the handle in px.
+     * @default 4
+     */
     thickness?: number;
   };
   Blocks: {

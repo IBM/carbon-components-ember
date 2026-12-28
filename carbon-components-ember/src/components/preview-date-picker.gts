@@ -47,7 +47,8 @@ export interface PreviewDatePickerSignature {
     /**
      * `simple` renders a text field with no calendar. `single` opens a
      * calendar for one date, and `range` takes two inputs, for the start and
-     * the end, and picks both from one calendar. Defaults to `single`.
+     * the end, and picks both from one calendar.
+     * @default 'single'
      */
     datePickerType?: DatePickerType;
     /**
@@ -55,6 +56,7 @@ export interface PreviewDatePickerSignature {
      * the year, `m` and `n` for the month, `d` and `j` for the day. Defaults
      * to `m/d/Y`. A date typed into the input is read only in a format of
      * `m`, `d` and `Y`.
+     * @default 'm/d/Y'
      */
     dateFormat?: string;
     /**
@@ -75,21 +77,30 @@ export interface PreviewDatePickerSignature {
     /**
      * Whether the date can't be changed: the inputs are read-only, and the
      * calendar doesn't open.
+     * @default false
      */
     readOnly?: boolean;
-    /** `true` to use the light version. */
+    /**
+     * `true` to use the light version.
+     * @default false
+     */
     light?: boolean;
-    /** Renders the compact version. */
+    /**
+     * Renders the compact version.
+     * @default false
+     */
     short?: boolean;
     /**
      * Whether a date can be typed into the input, committed once the input
      * loses focus or on Enter, as well as picked from the calendar. Defaults
      * to `true`.
+     * @default true
      */
     allowInput?: boolean;
     /**
      * Whether the calendar closes once a date is picked, or for a `range` its
-     * end. Defaults to `true`.
+     * end.
+     * @default true
      */
     closeOnSelect?: boolean;
     /**

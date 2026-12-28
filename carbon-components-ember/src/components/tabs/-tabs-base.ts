@@ -18,7 +18,8 @@ import type TabPanel from './tab-panel.gts';
 export interface TabsSelectionArgs {
   /**
    * Which tab is selected when first rendered, when `@selectedIndex` isn't
-   * given. Defaults to `0`.
+   * given.
+   * @default 0
    */
   defaultSelectedIndex?: number;
   /**

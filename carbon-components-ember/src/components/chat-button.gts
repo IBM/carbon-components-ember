@@ -29,11 +29,17 @@ export interface ChatButtonSignature {
     isQuickAction?: boolean;
     /** Shows a quick action as the one picked. */
     isSelected?: boolean;
-    /** The button's style. Defaults to `primary`. */
+    /**
+     * The button's style.
+     * @default 'primary'
+     */
     kind?: ChatButtonKind;
     /** An icon component, shown at 16px after the label. */
     renderIcon?: IconComponent;
-    /** The button's size. Defaults to `lg`. */
+    /**
+     * The button's size.
+     * @default 'lg'
+     */
     size?: ChatButtonSize;
   };
   Blocks: {

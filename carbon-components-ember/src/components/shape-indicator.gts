@@ -40,6 +40,7 @@ export interface ShapeIndicatorSignature {
   Args: {
     /**
      * Specify how the tooltip should align with the shape in compact mode
+     * @default 'right'
      */
     align?: PopoverAlignment;
     /**
@@ -53,7 +54,10 @@ export interface ShapeIndicatorSignature {
     compact?: boolean;
     /** Describes the shape for assistive technology. Defaults to `@label`. */
     shapeDescription?: string;
-    /** The label's font size in pixels, `12` or `14`. Defaults to `12`. */
+    /**
+     * The label's font size in pixels, `12` or `14`.
+     * @default 12
+     */
     textSize?: 12 | 14;
     /** The tooltip trigger's tab order with `@compact`. */
     tabIndex?: number;

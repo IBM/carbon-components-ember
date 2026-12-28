@@ -25,7 +25,10 @@ export interface IconTabSignature {
      * `@label`, such as "Notifications, new".
      */
     badgeIndicator?: boolean;
-    /** Opens the tooltip when first rendered. */
+    /**
+     * Opens the tooltip when first rendered.
+     * @default false
+     */
     defaultOpen?: boolean;
     /** Whether the tab can't be selected. */
     disabled?: boolean;
@@ -36,7 +39,10 @@ export interface IconTabSignature {
      * `aria-labelledby`, so screen readers don't read the icon's own label.
      */
     label: string;
-    /** Milliseconds to wait before the tooltip closes. Defaults to `0`. */
+    /**
+     * Milliseconds to wait before the tooltip closes.
+     * @default 0
+     */
     leaveDelayMs?: number;
   };
   Blocks: {

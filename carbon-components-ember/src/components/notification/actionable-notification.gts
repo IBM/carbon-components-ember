@@ -34,11 +34,12 @@ export interface ActionableNotificationSignature {
       actionButtonLabel?: string;
       /**
        * Specify if pressing the escape key should close the notification.
-       * Defaults to `true`.
+       * @default true
        */
       closeOnEscape?: boolean;
       /**
        * Style the notification like an `InlineNotification` instead of a toast.
+       * @default false
        */
       inline?: boolean;
       /**
@@ -56,10 +57,11 @@ export interface ActionableNotificationSignature {
        */
       onCloseButtonClick?: (event: MouseEvent | KeyboardEvent) => void;
       /**
-       * Provide an accessible role. Defaults to `'alertdialog'`, which moves
-       * focus to the action button and keeps it inside the notification. Any
-       * other role does neither, so make the notification reachable another
-       * way, or use a `Callout`.
+       * Provide an accessible role. `'alertdialog'` moves focus to the action
+       * button and keeps it inside the notification. Any other role does
+       * neither, so make the notification reachable another way, or use a
+       * `Callout`.
+       * @default 'alertdialog'
        */
       role?: string;
     };

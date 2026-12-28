@@ -23,6 +23,7 @@ export interface SelectItemSignature {
     text: string;
     /**
      * Specify whether the `<SelectItem>` should be disabled
+     * @default false
      */
     disabled?: boolean;
     /** Bound by the `Select` or `TimePickerSelect` that yields this item. */

@@ -18,7 +18,10 @@ type InlineLoadingStatus = 'inactive' | 'active' | 'finished' | 'error';
 export interface InlineLoadingSignature {
   Element: HTMLDivElement;
   Args: {
-    /** The loading status. Defaults to `"active"`. */
+    /**
+     * The loading status.
+     * @default 'active'
+     */
     status?: InlineLoadingStatus;
     /** Text shown next to the icon. */
     description?: string;
@@ -26,7 +29,10 @@ export interface InlineLoadingSignature {
     iconDescription?: string;
     /** Called `@successDelay` milliseconds after `@status` becomes `"finished"`. */
     onSuccess?: () => void;
-    /** How long to wait before calling `@onSuccess`, in milliseconds. Defaults to 1500. */
+    /**
+     * How long to wait before calling `@onSuccess`, in milliseconds.
+     * @default 1500
+     */
     successDelay?: number;
   };
 }

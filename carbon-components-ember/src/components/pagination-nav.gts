@@ -238,9 +238,15 @@ export interface PaginationNavSignature {
      * are having performance problems with large data sets.
      */
     disableOverflow?: boolean;
-    /** The number of items to be shown (minimum of 4 unless `@totalItems` < 4). */
+    /**
+     * The number of items to be shown (minimum of 4 unless `@totalItems` < 4).
+     * @default 10
+     */
     itemsShown?: number;
-    /** Whether the user can loop through the items when reaching the first or last. */
+    /**
+     * Whether the user can loop through the items when reaching the first or last.
+     * @default false
+     */
     loop?: boolean;
     /**
      * Called with the index of the page the user moves to, as Carbon React's
@@ -250,18 +256,24 @@ export interface PaginationNavSignature {
     /**
      * The index of the current page. The nav follows the user from there, and
      * goes to the new index whenever this changes.
+     * @default 0
      */
     page?: number;
-    /** The size of the PaginationNav. Defaults to `lg`. */
+    /**
+     * The size of the PaginationNav.
+     * @default 'lg'
+     */
     size?: 'sm' | 'md' | 'lg';
     /**
      * The alignment of the tooltip for the icon-only previous and next
-     * buttons. Defaults to `center`.
+     * buttons.
+     * @default 'center'
      */
     tooltipAlignment?: ButtonSignature['Args']['tooltipAlignment'];
     /**
      * The position of the tooltip for the icon-only previous and next
-     * buttons. Defaults to `bottom`.
+     * buttons.
+     * @default 'bottom'
      */
     tooltipPosition?: ButtonSignature['Args']['tooltipPosition'];
     /** The total number of items. */

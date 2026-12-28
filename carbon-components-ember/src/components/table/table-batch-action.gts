@@ -14,7 +14,13 @@ import type { ButtonSignature } from '../button.gts';
 
 export interface TableBatchActionSignature {
   Element: ButtonSignature['Element'];
-  Args: ButtonSignature['Args'];
+  Args: ButtonSignature['Args'] & {
+    /**
+     * Names the button, in its tooltip, when `@hasIconOnly` is set.
+     * @default 'Add'
+     */
+    iconDescription?: string;
+  };
   Blocks: {
     /** The action's label. */
     default: [];

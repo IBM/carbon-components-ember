@@ -14,15 +14,27 @@ import './reasoning-steps.scss';
 export interface ReasoningStepsToggleSignature {
   Element: HTMLButtonElement;
   Args: {
-    /** Whether the panel this toggle controls is open. */
+    /**
+     * Whether the panel this toggle controls is open.
+     * @default false
+     */
     open?: boolean;
-    /** Defaults to `'Hide reasoning steps'`. */
+    /**
+     * The toggle's text while the panel is open.
+     * @default 'Hide reasoning steps'
+     */
     openLabelText?: string;
-    /** Defaults to `'Show reasoning steps'`. */
+    /**
+     * The toggle's text while the panel is closed.
+     * @default 'Show reasoning steps'
+     */
     closedLabelText?: string;
     /** `aria-controls` target — typically a `ReasoningSteps`' own id. */
     panelId?: string;
-    /** `true` to disable the toggle: clicking it does nothing. */
+    /**
+     * `true` to disable the toggle: clicking it does nothing.
+     * @default false
+     */
     disabled?: boolean;
     /** Called with the new open state whenever the button is clicked. */
     onToggle?: (open: boolean) => void;

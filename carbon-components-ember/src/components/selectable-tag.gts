@@ -21,6 +21,7 @@ export interface SelectableTagSignature {
   Args: {
     /**
      * Whether the tag starts selected, when `@selected` isn't passed.
+     * @default false
      */
     defaultSelected?: boolean;
     /**

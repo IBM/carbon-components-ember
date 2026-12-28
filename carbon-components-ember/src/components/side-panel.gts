@@ -84,14 +84,18 @@ export interface SidePanelSignature {
      */
     actions?: SidePanelAction[];
     /**
-     * Whether the title animates as the content scrolls. Defaults to `true`.
+     * Whether the title animates as the content scrolls.
+     * @default true
      */
     animateTitle?: boolean;
-    /** Names the close button. Defaults to `Close`. */
+    /**
+     * Names the close button.
+     * @default 'Close'
+     */
     closeIconDescription?: string;
     /**
-     * Where the close button's tooltip opens, relative to it. Defaults to
-     * `left`.
+     * Where the close button's tooltip opens, relative to it.
+     * @default 'left'
      */
     closeIconTooltipAlignment?: PopoverAlignment;
     /**
@@ -100,7 +104,8 @@ export interface SidePanelSignature {
     condensedActions?: boolean;
     /**
      * The current step of a multi-step panel. From step 1 the header shows a
-     * back button, which calls `@onNavigationBack`. Defaults to 0.
+     * back button, which calls `@onNavigationBack`.
+     * @default 0
      */
     currentStep?: number;
     /** Hides the close button. */
@@ -113,7 +118,10 @@ export interface SidePanelSignature {
      * The element to return focus to once the panel closes.
      */
     launcherButtonRef?: HTMLElement | null;
-    /** Names the back button. Defaults to `Back`. */
+    /**
+     * Names the back button.
+     * @default 'Back'
+     */
     navigationBackIconDescription?: string;
     /** Called when the back button is pressed. */
     onNavigationBack?: (event: MouseEvent) => void;
@@ -129,7 +137,10 @@ export interface SidePanelSignature {
     onUnmount?: () => void;
     /** Whether the panel is shown. */
     open: boolean;
-    /** Which side of the page the panel is on. Defaults to `right`. */
+    /**
+     * Which side of the page the panel is on.
+     * @default 'right'
+     */
     placement?: 'left' | 'right';
     /** Keeps a click on the overlay from closing the panel. */
     preventCloseOnClickOutside?: boolean;
@@ -148,7 +159,10 @@ export interface SidePanelSignature {
      * Without one, the first element that takes focus gets it.
      */
     selectorPrimaryFocus?: string;
-    /** The panel's width. Defaults to `md`. */
+    /**
+     * The panel's width.
+     * @default 'md'
+     */
     size?: SidePanelSize;
     /**
      * Pushes the page's content aside (`@selectorPageContent`) instead of

@@ -4,13 +4,25 @@ import { textDefaults } from '../utils/translator.ts';
 
 export interface LoadingSignature {
   Args: {
-    /** Whether the spinner spins. Defaults to `true`. */
+    /**
+     * Whether the spinner spins.
+     * @default true
+     */
     active?: boolean;
-    /** `true` to use the small spinner. */
+    /**
+     * `true` to use the small spinner.
+     * @default false
+     */
     small?: boolean;
-    /** Whether it covers the page with an overlay. Defaults to `true`. */
+    /**
+     * Whether it covers the page with an overlay.
+     * @default true
+     */
     withOverlay?: boolean;
-    /** Its accessible name. Defaults to `'loading'`. */
+    /**
+     * Its accessible name.
+     * @default 'loading'
+     */
     description?: string;
   };
   Element: HTMLDivElement;

@@ -1,6 +1,11 @@
 export interface ButtonSignature {
   Args: {
+    /**
+     * The style.
+     * @default 'primary'
+     */
     kind?: 'primary' | 'secondary';
+    /** @default 'md' */
     size?: 'sm' | 'md' | 'xl';
     type?: 'primary' | 'danger';
     disabled?: boolean;

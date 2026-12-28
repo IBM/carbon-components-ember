@@ -181,6 +181,12 @@ For each component it reports:
   Ember's stand-in for React context.
 - **values:** arguments whose fixed values differ from React's, such as a
   `size` missing `"xs"`.
+- **defaults:** arguments whose `@default` tag, which our docs show, isn't
+  React's default, read from its built code. Where React has none, the tag has
+  to be what our component falls back to (`this.args.size ?? 'lg'`), in its
+  own file or the one that declares the argument, and to fit the argument's
+  type. This one checks every component, those without a counterpart in React
+  included, but can't read a fallback in a component it passes the argument to.
 
 `known-arg-differences.json` lists today's differences. `--check` fails on
 a difference that isn't listed and on a listed one that's been fixed, so

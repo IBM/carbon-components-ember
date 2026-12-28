@@ -38,9 +38,7 @@ export const EMPTY_STATE_ARG_TYPES = {
   action: {
     control: 'select',
     options: ['none', 'text', 'icon'],
-    table: { category: 'story controls' },
   },
-  link: { table: { category: 'story controls' } },
   onClick: { table: { category: 'story controls' } },
 } as const;
 

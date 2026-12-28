@@ -27,21 +27,42 @@ export interface ChainOfThoughtStepSignature {
   Args: {
     /** Numbered label, e.g. `"1: Searching the web"`. Ignored if `@labelText` is set. */
     title?: string;
-    /** 1-based position, used to number the title and alternate row shading. */
+    /**
+     * 1-based position, used to number the title and alternate row shading.
+     * @default 0
+     */
     stepNumber?: number;
     /** Overrides the numbered `@title` entirely when set. */
     labelText?: string;
-    /** Defaults to `'success'`. */
+    /**
+     * How the step went, which its icon shows.
+     * @default 'success'
+     */
     status?: ChainOfThoughtStepStatus;
-    /** Whether the step's body panel is expanded. Without `@controlled`, a click changes it too. */
+    /**
+     * Whether the step's body panel is expanded. Without `@controlled`, a click changes it too.
+     * @default false
+     */
     open?: boolean;
-    /** When `true`, `@open` is the sole source of truth; a click only calls `@onToggle`. */
+    /**
+     * When `true`, `@open` is the sole source of truth; a click only calls `@onToggle`.
+     * @default false
+     */
     controlled?: boolean;
-    /** Assistive text when the step has succeeded. Defaults to `'Succeeded'`. */
+    /**
+     * Assistive text when the step has succeeded.
+     * @default 'Succeeded'
+     */
     statusSucceededLabelText?: string;
-    /** Assistive text when the step failed. Defaults to `'Failed'`. */
+    /**
+     * Assistive text when the step failed.
+     * @default 'Failed'
+     */
     statusFailedLabelText?: string;
-    /** Assistive text while the step is processing. Defaults to `'Processing'`. */
+    /**
+     * Assistive text while the step is processing.
+     * @default 'Processing'
+     */
     statusProcessingLabelText?: string;
     /** Called with the step's new open state when a click or Escape toggles it. */
     onToggle?: (open: boolean) => void;
@@ -268,9 +289,15 @@ class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
 export interface ChainOfThoughtSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Whether the panel that wraps this chain of thought's steps is open. */
+    /**
+     * Whether the panel that wraps this chain of thought's steps is open.
+     * @default false
+     */
     open?: boolean;
-    /** When `true`, propagated to every yielded step as its own `@controlled`. */
+    /**
+     * When `true`, propagated to every yielded step as its own `@controlled`.
+     * @default false
+     */
     controlled?: boolean;
     /** ID applied to the content panel `<div>`. */
     panelId?: string;

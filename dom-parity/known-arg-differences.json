@@ -6,6 +6,9 @@
     ],
     "extra": [
       "expandable"
+    ],
+    "defaults": [
+      "isExpanded"
     ]
   },
   "TableToolbarSearch": {

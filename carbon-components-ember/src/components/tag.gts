@@ -22,6 +22,7 @@ export interface TagSignature {
      * `@as="a"` with `@href` is a link, as in Carbon React; `@route` doesn't apply.
      * An `<a>` or `<button>` can't hold another control, so it shows no tooltip
      * for a cut-off label and no decorator.
+     * @default 'div'
      */
     as?: keyof HTMLElementTagNameMap;
     /**
@@ -47,8 +48,8 @@ export interface TagSignature {
      */
     renderIcon?: IconComponent;
     /**
-     * Specify the size of the Tag. Currently supports either `sm`, `md`
-     * (default) or `lg` sizes.
+     * Specify the size of the Tag.
+     * @default 'md'
      */
     size?: 'sm' | 'md' | 'lg';
     /**

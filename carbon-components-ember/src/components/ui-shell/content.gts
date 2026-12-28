@@ -10,7 +10,10 @@ import type { TOC } from '@ember/component/template-only';
 export interface ContentSignature {
   Element: HTMLElement;
   Args: {
-    /** The element to render. Defaults to `main`. */
+    /**
+     * The element to render.
+     * @default 'main'
+     */
     tagName?: keyof HTMLElementTagNameMap;
   };
   Blocks: {

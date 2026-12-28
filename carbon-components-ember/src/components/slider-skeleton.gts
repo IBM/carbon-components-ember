@@ -6,9 +6,15 @@ import { textDefaults } from '../utils/translator.ts';
 
 export interface SliderSkeletonSignature {
   Args: {
-    /** Labels the lower handle's icon. Defaults to "slider handle". */
+    /**
+     * Labels the lower handle's icon.
+     * @default 'slider handle'
+     */
     ariaLabel?: string;
-    /** Labels the upper handle's icon with two handles. Defaults to "upper slider handle". */
+    /**
+     * Labels the upper handle's icon with two handles.
+     * @default 'upper slider handle'
+     */
     unstable_ariaLabelHandleUpper?: string;
     /** Leaves out the label placeholder. */
     hideLabel?: boolean;

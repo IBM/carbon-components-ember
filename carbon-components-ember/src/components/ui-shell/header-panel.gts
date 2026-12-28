@@ -18,7 +18,8 @@ export interface HeaderPanelSignature {
   Args: {
     /**
      * Closes it when focus leaves it or on Escape, calling
-     * `@onHeaderPanelFocus`. Defaults to `true`.
+     * `@onHeaderPanelFocus`.
+     * @default true
      */
     addFocusListeners?: boolean;
     /** Whether it's open. Without it, it closes itself. */

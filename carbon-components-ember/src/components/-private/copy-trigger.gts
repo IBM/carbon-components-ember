@@ -17,7 +17,10 @@ export interface CopyTriggerSignature {
     href?: IconButtonSignature['Args']['href'];
     isExpressive?: IconButtonSignature['Args']['isExpressive'];
     isSelected?: IconButtonSignature['Args']['isSelected'];
-    /** Defaults to `primary`, as Carbon React's Copy. */
+    /**
+     * The button's style.
+     * @default 'primary'
+     */
     kind?: ButtonBaseSignature['Args']['kind'];
     /** The tooltip, which names the button. */
     label: string;

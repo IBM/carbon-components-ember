@@ -62,9 +62,6 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   },
   argTypes: {
     ...PAGE_HEADER_ARG_TYPES,
-    onContentFullyCollapsed: { table: { category: 'story controls' } },
-    onTitleClipped: { table: { category: 'story controls' } },
-    onContentActionsClipped: { table: { category: 'story controls' } },
   },
   render: (args: StoryArgs) => <template>
     <StoryTabs as |TabStrip|>

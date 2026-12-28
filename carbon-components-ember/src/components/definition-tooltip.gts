@@ -19,8 +19,8 @@ export interface DefinitionTooltipSignature {
   Element: HTMLButtonElement;
   Args: {
     /**
-     * How the tooltip is aligned relative to its trigger. Defaults to
-     * `bottom`.
+     * How the tooltip is aligned relative to its trigger.
+     * @default 'bottom'
      */
     align?: PopoverAlignment;
     /**
@@ -34,6 +34,7 @@ export interface DefinitionTooltipSignature {
     className?: string;
     /**
      * Whether the tooltip starts open.
+     * @default false
      */
     defaultOpen?: boolean;
     /**

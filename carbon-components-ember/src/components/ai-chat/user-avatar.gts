@@ -33,9 +33,15 @@ export interface UserAvatarSignature {
     image?: string;
     /** Accessible label for the avatar. Without one it is hidden from assistive technology. */
     label?: string;
-    /** Width as a CSS length, such as `48px`. Defaults to 2rem. */
+    /**
+     * Width as a CSS length, such as `48px`.
+     * @default '2rem'
+     */
     width?: string;
-    /** Height as a CSS length, such as `48px`. Defaults to 2rem. */
+    /**
+     * Height as a CSS length, such as `48px`.
+     * @default '2rem'
+     */
     height?: string;
   };
 }

@@ -134,11 +134,13 @@ export interface ComboBoxSignature<T> {
       /**
        * Keep text that matches no item as the value, rather than clearing it
        * when the field loses focus.
+       * @default false
        */
       allowCustomValue?: boolean;
       /**
        * **Experimental:** list only the items that start with the text typed,
        * and complete it with the first one; Tab accepts it.
+       * @default false
        */
       typeahead?: boolean;
       /**
@@ -146,7 +148,10 @@ export interface ComboBoxSignature<T> {
        * Layout's size.
        */
       size?: ListBoxSize;
-      /** Specify if the control should be disabled, or not. */
+      /**
+       * Specify if the control should be disabled, or not.
+       * @default false
+       */
       disabled?: boolean;
       /**
        * Returns the text for each message, or `undefined` for the app's

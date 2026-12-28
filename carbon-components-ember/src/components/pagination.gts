@@ -77,26 +77,36 @@ export interface PaginationSignature {
   Args: {
     /**
      * The description for the backward icon, also used as its tooltip.
-     * Defaults to `'Previous page'`.
+     * @default 'Previous page'
      */
     backwardText?: string;
-    /** The tooltip position for the backward button. Defaults to `'top'`. */
+    /**
+     * The tooltip position for the backward button.
+     * @default 'top'
+     */
     backwardTextTooltipPosition?: TooltipPosition;
     /**
      * `true` if the backward/forward buttons, as well as the page select
      * elements, should be disabled.
+     * @default false
      */
     disabled?: boolean;
     /**
      * The description for the forward icon, also used as its tooltip.
-     * Defaults to `'Next page'`.
+     * @default 'Next page'
      */
     forwardText?: string;
-    /** The tooltip position for the forward button. Defaults to `'top'`. */
+    /**
+     * The tooltip position for the forward button.
+     * @default 'top'
+     */
     forwardTextTooltipPosition?: TooltipPosition;
     /** The unique ID of this component instance. */
     id?: string | number;
-    /** `true` if the current page should be the last page. */
+    /**
+     * `true` if the current page should be the last page.
+     * @default false
+     */
     isLastPage?: boolean;
     /**
      * Shows where the current page is, in a manner of the range of items.
@@ -108,7 +118,10 @@ export interface PaginationSignature {
      * unknown. Defaults to "1–10 items".
      */
     itemText?: (min: number, max: number) => string;
-    /** The text indicating the number of items per page. */
+    /**
+     * The text indicating the number of items per page.
+     * @default 'Items per page:'
+     */
     itemsPerPageText?: string;
     /**
      * Called with the new `{ page, pageSize }` when the user changes either.
@@ -116,7 +129,8 @@ export interface PaginationSignature {
     onChange?: (data: PaginationChange) => void;
     /**
      * The current page. Follows this argument whenever it changes, and the
-     * user's changes in between. Defaults to `1`.
+     * user's changes in between.
+     * @default 1
      */
     page?: number;
     /** `true` if the select box to change the page should be disabled. */
@@ -151,9 +165,13 @@ export interface PaginationSignature {
     /**
      * `true` when the total number of pages is unknown. Hides the page
      * select.
+     * @default false
      */
     pagesUnknown?: boolean;
-    /** Defaults to `'md'`. */
+    /**
+     * The height of the bar and its selects.
+     * @default 'md'
+     */
     size?: 'xs' | 'sm' | 'md' | 'lg';
     /** The total number of items. */
     totalItems?: number;

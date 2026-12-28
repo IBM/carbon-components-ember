@@ -24,13 +24,22 @@ export interface MenuButtonSignature {
   Args: {
     /** The button's text, and the menu's accessible name. */
     label: string;
-    /** Defaults to `primary`. */
+    /**
+     * The button's style.
+     * @default 'primary'
+     */
     kind?: 'primary' | 'tertiary' | 'ghost';
-    /** Defaults to `lg`. */
+    /**
+     * The size of the button and the menu's items.
+     * @default 'lg'
+     */
     size?: MenuSignature['Args']['size'];
     /** Disables the button. */
     disabled?: boolean;
-    /** Where the menu opens against the button. Defaults to `bottom`. */
+    /**
+     * Where the menu opens against the button.
+     * @default 'bottom'
+     */
     menuAlignment?:
       | 'top'
       | 'top-start'
@@ -38,16 +47,25 @@ export interface MenuButtonSignature {
       | 'bottom'
       | 'bottom-start'
       | 'bottom-end';
-    /** The menu's background token. Defaults to `layer`. */
+    /**
+     * The menu's background token.
+     * @default 'layer'
+     */
     menuBackgroundToken?: MenuSignature['Args']['backgroundToken'];
-    /** Draws a border around the menu. */
+    /**
+     * Draws a border around the menu.
+     * @default false
+     */
     menuBorder?: boolean;
     /**
      * The element the menu renders in, as Menu's `@target`. By default that's
      * the topmost open `Modal`, so the menu can be used over it, else the page.
      */
     menuTarget?: MenuSignature['Args']['target'];
-    /** The button's `tabindex`. Defaults to 0. */
+    /**
+     * The button's `tabindex`.
+     * @default 0
+     */
     tabIndex?: number;
   };
   Blocks: {

@@ -17,8 +17,8 @@ export interface BreadcrumbSignature {
      */
     noTrailingSlash?: boolean;
     /**
-     * Specify the size of the Breadcrumb. Currently supports the following:
-     * `sm` & `md` (default: 'md')
+     * Specify the size of the Breadcrumb.
+     * @default 'md'
      */
     size?: 'sm' | 'md';
   };

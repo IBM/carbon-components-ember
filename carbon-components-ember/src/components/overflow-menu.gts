@@ -46,7 +46,10 @@ export type OverflowMenuOffsetFunction = (
 export interface OverflowMenuSignature {
   Element: IconButtonSignature['Element'];
   Args: {
-    /** How the trigger's tooltip is aligned. Defaults to `top`. */
+    /**
+     * How the trigger's tooltip is aligned.
+     * @default 'top'
+     */
     align?: IconButtonSignature['Args']['align'];
     /**
      * Names the menu for assistive technology, as Carbon React's
@@ -57,7 +60,10 @@ export interface OverflowMenuSignature {
     autoAlign?: boolean;
     /** IconButton's `@badgeCount`, for the trigger. */
     badgeCount?: IconButtonSignature['Args']['badgeCount'];
-    /** Hides the trigger's tooltip when the trigger is pressed. Defaults to `true`. */
+    /**
+     * Hides the trigger's tooltip when the trigger is pressed.
+     * @default true
+     */
     closeOnActivation?: boolean;
     /** IconButton's `@dangerDescription`, for the trigger. */
     dangerDescription?: IconButtonSignature['Args']['dangerDescription'];
@@ -65,26 +71,39 @@ export interface OverflowMenuSignature {
     defaultOpen?: boolean;
     /**
      * The side of the trigger the menu opens on, when there's room for it
-     * there; otherwise it opens on the other side. Defaults to `bottom`.
+     * there; otherwise it opens on the other side.
+     * @default 'bottom'
      */
     direction?: OverflowMenuDirection;
     /** Disables the trigger. */
     disabled?: boolean;
     /** Gives the trigger's tooltip a drop shadow. */
     dropShadow?: boolean;
-    /** Milliseconds before the trigger's tooltip shows. Defaults to 100. */
+    /**
+     * Milliseconds before the trigger's tooltip shows.
+     * @default 100
+     */
     enterDelayMs?: number;
     /** Lines the menu's end edge up with the trigger's, instead of its start edge. */
     flipped?: boolean;
-    /** Gives the trigger's tooltip high contrast. Defaults to `true`. */
+    /**
+     * Gives the trigger's tooltip high contrast.
+     * @default true
+     */
     highContrast?: boolean;
     /** Classes for the trigger's icon. */
     iconClass?: string;
-    /** Names the trigger, and is its tooltip. Defaults to "Options". */
+    /**
+     * Names the trigger, and is its tooltip.
+     * @default 'Options'
+     */
     iconDescription?: string;
     /** Marks the trigger as selected, with `aria-pressed`. */
     isSelected?: IconButtonSignature['Args']['isSelected'];
-    /** Milliseconds before the trigger's tooltip hides. Defaults to 100. */
+    /**
+     * Milliseconds before the trigger's tooltip hides.
+     * @default 100
+     */
     leaveDelayMs?: number;
     /**
      * Moves the menu from where it would sit centered on the trigger: `top`
@@ -109,8 +128,9 @@ export interface OverflowMenuSignature {
      */
     renderIcon?: IconComponent;
     /**
-     * The element to focus when the menu opens, in it. Defaults to
-     * `[data-floating-menu-primary-focus]`, then its first item.
+     * The element to focus when the menu opens, in it. Without one there, it's
+     * the first item.
+     * @default '[data-floating-menu-primary-focus]'
      */
     selectorPrimaryFocus?: string;
     /** The trigger's size. */

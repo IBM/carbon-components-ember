@@ -10,7 +10,10 @@ import type { PopoverAlignment } from './popover.gts';
 export interface CopySignature {
   Element: ButtonSignature['Element'];
   Args: {
-    /** How the tooltip aligns with the button. Defaults to `'bottom'`. */
+    /**
+     * How the tooltip aligns with the button.
+     * @default 'bottom'
+     */
     align?: PopoverAlignment;
     /** **Experimental**: keeps the tooltip in view. */
     autoAlign?: boolean;
@@ -21,9 +24,15 @@ export interface CopySignature {
     ariaLabel?: string;
     /** Disables the button. */
     disabled?: boolean;
-    /** Shown in the tooltip once the button is clicked. Defaults to `'Copied!'`. */
+    /**
+     * Shown in the tooltip once the button is clicked.
+     * @default 'Copied!'
+     */
     feedback?: string;
-    /** How long the feedback shows, in milliseconds. Defaults to `2000`. */
+    /**
+     * How long the feedback shows, in milliseconds.
+     * @default 2000
+     */
     feedbackTimeout?: number;
   };
   Blocks: {

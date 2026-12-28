@@ -19,7 +19,10 @@ export interface TableExpandHeaderSignature {
     enableToggle?: boolean;
     /** The expand button's title, and the chevron's label. */
     expandIconDescription?: string;
-    /** The `id` of the `<th>`, which each `TableExpandRow`'s `@expandHeader` names. Defaults to `expand`. */
+    /**
+     * The `id` of the `<th>`, which each `TableExpandRow`'s `@expandHeader` names.
+     * @default 'expand'
+     */
     id?: string;
     /** Whether the rows are expanded. Set it with `@enableToggle`. */
     isExpanded?: boolean;

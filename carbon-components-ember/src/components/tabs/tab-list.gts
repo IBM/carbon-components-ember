@@ -37,17 +37,22 @@ export interface TabListSignature {
   Args: {
     tabs: TabsBase;
     /**
-     * `automatic` (default) selects a tab as soon as an arrow key moves focus
+     * `automatic` selects a tab as soon as an arrow key moves focus
      * to it. `manual` only moves focus; pressing the tab selects it.
+     * @default 'automatic'
      */
     activation?: 'automatic' | 'manual';
     /** Classes for the outer `.cds--tabs` element, as Carbon React's `className`. */
     className?: string;
-    /** Renders contained tabs. */
+    /**
+     * Renders contained tabs.
+     * @default false
+     */
     contained?: boolean;
     /**
      * Makes contained tabs fill the width in equal shares, from the `lg`
      * breakpoint and with fewer than 9 tabs.
+     * @default false
      */
     fullWidth?: boolean;
     /** With `IconTab`s, the size of their icons: `default` (16) or `lg` (20). */
@@ -64,7 +69,8 @@ export interface TabListSignature {
     rightOverflowButtonProps?: ElementAttributes;
     /**
      * Milliseconds to wait after scrolling stops before reading the scroll
-     * position the scroll buttons step from. Defaults to `200`.
+     * position the scroll buttons step from.
+     * @default 200
      */
     scrollDebounceWait?: number;
     /** Scrolls the selected tab into view when first rendered. */

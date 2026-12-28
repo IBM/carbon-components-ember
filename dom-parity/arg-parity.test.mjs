@@ -6,6 +6,7 @@ import { test } from 'node:test';
 
 import {
   compareArgs,
+  compareOwnDefaults,
   diffKnown,
   fixDeclarations,
   formatComponent,
@@ -14,6 +15,7 @@ import {
   withoutAccepted,
 } from './arg-parity.mjs';
 import { readElementTypes } from './lib/ai-chat-types.mjs';
+import { readOwnTypes } from './lib/ember-types.mjs';
 
 const fixtures = path.join(import.meta.dirname, 'arg-parity-fixtures');
 const compare = () =>
@@ -25,7 +27,7 @@ const compare = () =>
       }),
     ].map(([name, types]) => [name, compareArgs(types)]),
   );
-const none = { missing: [], extra: [], values: [] };
+const none = { missing: [], extra: [], values: [], defaults: [] };
 
 test('compares the components both libraries have', () => {
   // Tag's barrel line also exports a helper; OnlyEmber has no React match.
@@ -55,8 +57,45 @@ test("reports React's props we lack, our extra arguments and values", () => {
         extra: ['danger', 'primary'],
       },
     ],
+    // Not kind, whose tag is React's, or labelText and onChange, whose
+    // defaults are an empty string and a function.
+    defaults: [
+      { name: 'disabled', upstream: 'false', documented: undefined },
+      { name: 'size', upstream: "'lg'", documented: "'md'" },
+      { name: 'type', upstream: "'button'", documented: undefined },
+    ],
   });
   assert.deepEqual(compare().get('ButtonSet'), none);
+});
+
+test("compares the defaults of our own components with their code's", () => {
+  const types = readOwnTypes({
+    declarations: path.join(fixtures, 'ember'),
+    sources: path.join(fixtures, 'src'),
+    barrels: { components: '', 'ai-chat': 'ai-chat/' },
+  });
+  assert.ok(types.has('Tag') && types.has('ai-chat/OnlyHere'));
+
+  const difference = compareOwnDefaults(types.get('OnlyEmber'));
+  // Not title, whose type could be anything's, or disabled, which is as good
+  // as false without a tag. What -shared.gts declares and falls back to is.
+  assert.deepEqual(difference, {
+    ...none,
+    defaults: [
+      { name: 'align', code: "'top'", documented: undefined },
+      { name: 'gap', code: "'md'", documented: "'sm'" },
+      { name: 'label', type: 'string', documented: 'false' },
+      { name: 'open', code: 'false', documented: 'true' },
+      { name: 'size', code: "'lg'", documented: "'md'" },
+      { name: 'width', type: '"lg", "sm"', documented: "'xl'" },
+    ],
+    own: true,
+  });
+  assert.equal(
+    formatComponent('OnlyEmber', difference),
+    `OnlyEmber
+  defaults: @align (none documented; the code's is 'top'), @gap ('sm'; the code's is 'md'), @label (false; its type is string), @open (true; the code's is false), @size ('md'; the code's is 'lg'), @width ('xl'; its type is "lg", "sm")`,
+  );
 });
 
 test("reads polymorphic and union props React's types obscure", () => {
@@ -70,6 +109,7 @@ test("reads polymorphic and union props React's types obscure", () => {
     missing: ['size'],
     extra: [],
     values: [],
+    defaults: [],
   });
 });
 
@@ -80,6 +120,7 @@ test('lists new differences and fixed known ones', () => {
       missing: ['hasIconOnly', 'onChange', 'onExpand'],
       extra: ['loading'],
       values: ['isExpressive', 'kind', 'size', 'type'],
+      defaults: ['disabled', 'size', 'type'],
     },
     Tag: { missing: ['size'] },
   });
@@ -90,6 +131,7 @@ test('lists new differences and fixed known ones', () => {
         missing: ['hasIconOnly', 'isSelected', 'onChange'],
         extra: ['loading'],
         values: ['isExpressive', 'kind', 'size', 'type'],
+        defaults: ['disabled', 'size', 'type'],
       },
       Tag: { missing: ['size'] },
     }),
@@ -112,7 +154,7 @@ test('leaves out accepted differences, and lists unused ones', () => {
 
   assert.throws(
     () => withoutAccepted(compare(), { Tag: { missng: { size: 'x' } } }),
-    /Tag\.missng: use missing, extra, values/,
+    /Tag\.missng: use missing, extra, values, defaults/,
   );
   assert.throws(
     () => withoutAccepted(compare(), { Tag: { missing: ['size'] } }),
@@ -153,6 +195,8 @@ test("compares AI Chat's components with the elements they port", () => {
     // panel-toggled. onToggle doesn't stand in for panel-body-toggled too.
     extra: ['padded'],
     values: [{ name: 'size', missing: ['md'], extra: [] }],
+    // Not open, whose tag is the manifest's.
+    defaults: [{ name: 'size', upstream: "'sm'", documented: undefined }],
   });
   assert.deepEqual(differences.get('ai-chat/Chip'), {
     missing: [],
@@ -160,6 +204,7 @@ test("compares AI Chat's components with the elements they port", () => {
     // element has a title, so that isn't from Carbon.
     extra: ['title'],
     values: [{ name: 'label', react: 'number', ember: 'string' }],
+    defaults: [],
   });
   assert.match(
     formatComponent('ai-chat/Chip', differences.get('ai-chat/Chip')),

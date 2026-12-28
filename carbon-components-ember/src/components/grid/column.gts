@@ -27,13 +27,15 @@ export type {
 export interface ColumnSignature {
   Element: HTMLElement;
   Args: {
-    /** The element to render. Defaults to `'div'`. */
+    /**
+     * The element to render.
+     * @default 'div'
+     */
     as?: keyof HTMLElementTagNameMap;
     /**
      * Which grid the column is in. The `Column` a `Grid`, `FlexGrid` or
      * `GridSettings` yields has it set.
-     *
-     * @defaultValue 'flexbox'
+     * @default 'flexbox'
      */
     mode?: GridMode;
     /**

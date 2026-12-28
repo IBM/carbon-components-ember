@@ -17,7 +17,7 @@ export interface ToggletipSignature {
   Args: {
     /**
      * Specify how the toggletip should align with its trigger button.
-     * Defaults to `bottom`.
+     * @default 'bottom'
      */
     align?: PopoverAlignment;
     /**
@@ -32,7 +32,8 @@ export interface ToggletipSignature {
      */
     autoAlign?: boolean;
     /**
-     * The element type to render the outermost node as. Defaults to `span`.
+     * The element type to render the outermost node as.
+     * @default 'span'
      */
     as?: PopoverSignature['Args']['as'];
     /**
@@ -42,18 +43,25 @@ export interface ToggletipSignature {
     autoAlignBoundary?: PopoverSignature['Args']['autoAlignBoundary'];
     /**
      * Specify if the toggletip should be open by default.
+     * @default false
      */
     defaultOpen?: boolean;
-    /** Specify the background token to use. Defaults to `layer`. */
+    /**
+     * Specify the background token to use.
+     * @default 'layer'
+     */
     backgroundToken?: PopoverSignature['Args']['backgroundToken'];
     /** Specify whether a border should be rendered on the toggletip. */
     border?: PopoverSignature['Args']['border'];
     /**
      * Specify whether a drop shadow should be rendered on the toggletip.
-     * Defaults to `false`.
+     * @default false
      */
     dropShadow?: PopoverSignature['Args']['dropShadow'];
-    /** Render the toggletip using the high-contrast variant. Defaults to `true`. */
+    /**
+     * Render the toggletip using the high-contrast variant.
+     * @default true
+     */
     highContrast?: PopoverSignature['Args']['highContrast'];
     /** Render the toggletip using the tab tip variant. */
     isTabTip?: PopoverSignature['Args']['isTabTip'];

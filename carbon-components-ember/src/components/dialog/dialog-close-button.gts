@@ -17,7 +17,7 @@ export interface DialogCloseButtonSignature {
   Args: {
     /**
      * Names the button, in its tooltip and to assistive technology.
-     * Defaults to `Close`.
+     * @default 'Close'
      */
     label?: string;
   };

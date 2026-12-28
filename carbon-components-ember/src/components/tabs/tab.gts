@@ -37,6 +37,7 @@ export interface TabSignature {
     /**
      * The element to render in place of the `<button>` (or, with `@href`,
      * the `<a>`). It overrides `@route`.
+     * @default 'button'
      */
     as?: keyof HTMLElementTagNameMap;
     /**

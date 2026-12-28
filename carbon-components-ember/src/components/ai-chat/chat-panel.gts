@@ -52,32 +52,60 @@ export interface ChatPanelBodyScroll {
 export interface ChatPanelSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Opens the panel. */
+    /**
+     * Opens the panel.
+     * @default false
+     */
     open?: boolean;
     /**
      * Among open panels of a `ChatShell`, only the one with the highest
-     * priority shows; between equals, the last in the page. Defaults to 0.
+     * priority shows; between equals, the last in the page.
+     * @default 0
      */
     priority?: number;
-    /** Spans the whole width of its container. */
+    /**
+     * Spans the whole width of its container.
+     * @default false
+     */
     fullWidth?: boolean;
-    /** Leaves scrolling in the body to its content. */
+    /**
+     * Leaves scrolling in the body to its content.
+     * @default false
+     */
     noScroll?: boolean;
-    /** Leaves the chat shell's header showing above the panel. */
+    /**
+     * Leaves the chat shell's header showing above the panel.
+     * @default false
+     */
     showChatHeader?: boolean;
-    /** Draws a frame around the content. */
+    /**
+     * Draws a frame around the content.
+     * @default false
+     */
     showFrame?: boolean;
-    /** Shows the AI gradient background. */
+    /**
+     * Shows the AI gradient background.
+     * @default false
+     */
     aiEnabled?: boolean;
-    /** Removes the body's padding. */
+    /**
+     * Removes the body's padding.
+     * @default false
+     */
     bodyNoPadding?: boolean;
     /** The animation that opens it. */
     animationOnOpen?: ChatPanelAnimationOnOpen;
     /** The animation that closes it. */
     animationOnClose?: ChatPanelAnimationOnClose;
-    /** Closes the panel while set, keeping `@open`, and makes it inert. */
+    /**
+     * Closes the panel while set, keeping `@open`, and makes it inert.
+     * @default false
+     */
     inert?: boolean;
-    /** The dialog's accessible name. Defaults to "Panel". */
+    /**
+     * The dialog's accessible name.
+     * @default 'Panel'
+     */
     panelAriaLabel?: string;
     /** The id of the element that names the dialog, over `@panelAriaLabel`. */
     panelAriaLabelledby?: string;

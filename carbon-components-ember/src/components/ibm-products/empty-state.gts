@@ -24,7 +24,10 @@ export interface EmptyStateAction
       'disabled' | 'href' | 'iconDescription' | 'isExpressive' | 'renderIcon'
     > {
   text: string;
-  /** Defaults to `tertiary`. */
+  /**
+   * The button's style.
+   * @default 'tertiary'
+   */
   kind?: 'primary' | 'secondary' | 'tertiary';
   onClick?: (event: MouseEvent) => void;
   /**
@@ -69,13 +72,22 @@ export interface EmptyStateSignature {
     illustration?: string;
     /** The image's alt text. */
     illustrationDescription?: string;
-    /** Where the image sits next to the text. Defaults to `top`. */
+    /**
+     * Where the image sits next to the text.
+     * @default 'top'
+     */
     illustrationPosition?: 'top' | 'right' | 'bottom' | 'left';
     /** A link, shown when it has `text` and `href`, `route` or `externalRoute`. */
     link?: EmptyStateLink;
-    /** The heading's element. Defaults to `h2`; use `h1` on a page of its own. */
+    /**
+     * The heading's element. Use `h1` on a page of its own.
+     * @default 'h2'
+     */
     headingAs?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
-    /** Defaults to `lg`. */
+    /**
+     * The size of the illustration and the text.
+     * @default 'lg'
+     */
     size?: 'lg' | 'sm';
     /** The text under the title. Use the `<:subtitle>` block for a link or a tooltip. */
     subtitle?: string;

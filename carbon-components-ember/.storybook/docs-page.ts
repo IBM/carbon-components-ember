@@ -2,11 +2,13 @@
 // under the title, a table of contents beside the page, the page's guide after
 // its first story, the API after the stories, and where to report a problem.
 import {
+  ArgTypes,
   Description as StorybookDescription,
   Heading as StorybookHeading,
   Markdown,
   Primary as StorybookPrimary,
   Stories as StorybookStories,
+  Subheading as StorybookSubheading,
   useOf,
 } from '@storybook/addon-docs/blocks';
 import { parameters } from 'ember-storybook/client/docs/config';
@@ -91,6 +93,32 @@ function Stories(props: ComponentProps<typeof StorybookStories>) {
   return props.title ? h(StorybookStories, props) : null;
 }
 
+// The names of the component's own arguments. Its stories have others too, such
+// as an attribute's value, but only its signature says whether one is required.
+function useOwnArguments() {
+  const { preparedMeta } = useOf('meta', ['meta']);
+
+  return Object.values(preparedMeta.argTypes)
+    .filter(({ type }) => type?.required !== undefined)
+    .map(({ name }) => name);
+}
+
+function Subheading(props: ComponentProps<typeof StorybookSubheading>) {
+  const hasArguments = useOwnArguments().length > 0;
+
+  return props.children === 'Args' && !hasArguments
+    ? null
+    : h(StorybookSubheading, props);
+}
+
+// As on React's pages, without controls: the first story, which they'd change,
+// is at the top of the page, and there'd only be a row for what it reads.
+function ComponentArguments() {
+  const include = useOwnArguments();
+
+  return include.length > 0 ? h(ArgTypes, { include }) : null;
+}
+
 function DocsPage() {
   const { preparedMeta } = useOf('meta', ['meta']);
   const file = String(preparedMeta.parameters.fileName).replace(/^\.\//, '');
@@ -111,7 +139,14 @@ function DocsPage() {
 /** For the `docs` parameter. */
 export default {
   // Blocks the page renders in place of Storybook's.
-  components: { Description, Heading, Primary, Stories },
+  components: {
+    Controls: ComponentArguments,
+    Description,
+    Heading,
+    Primary,
+    Stories,
+    Subheading,
+  },
   page: DocsPage,
   toc: {
     headingSelector: 'h2, h3',

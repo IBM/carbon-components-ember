@@ -14,7 +14,10 @@ export interface PageHeaderContentTextSignature {
   Args: {
     /** A subtitle above the text. */
     subtitle?: string;
-    /** The subtitle's element. Defaults to `h2`. */
+    /**
+     * The subtitle's element.
+     * @default 'h2'
+     */
     subtitleAs?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
   };
   Blocks: {

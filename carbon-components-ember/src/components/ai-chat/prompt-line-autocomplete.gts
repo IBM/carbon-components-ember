@@ -112,7 +112,10 @@ export interface PromptLineAutocompleteSignature {
     autocomplete?: AutocompleteConfig;
     /** Starter prompts shown while the editor is empty and focused. */
     starters?: StartersConfig;
-    /** When `true`, the "send directly" click path (see `BaseSuggestionConfig.disableDirectSend`) becomes a no-op instead of firing `@onItemSend`. */
+    /**
+     * When `true`, the "send directly" click path (see `BaseSuggestionConfig.disableDirectSend`) becomes a no-op instead of firing `@onItemSend`.
+     * @default false
+     */
     isSendDisabled?: boolean;
     /** Overrides the suggestions' announcements and labels. Each entry left out keeps its default: the app's translation (`carbon.i18n`), else English. */
     i18n?: Partial<AutocompleteI18n>;
@@ -121,6 +124,7 @@ export interface PromptLineAutocompleteSignature {
     /**
      * Whether the list is attached to another element, such as the editor
      * below it. When `true`, the default, its bottom corners aren't rounded.
+     * @default true
      */
     attached?: boolean;
     /**

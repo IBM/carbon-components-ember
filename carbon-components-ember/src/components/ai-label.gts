@@ -31,20 +31,29 @@ export interface AILabelSignature {
      * `@revertActive`.
      */
     className?: string;
-    /** The text in the label's button. Defaults to `AI`. */
+    /**
+     * The text in the label's button.
+     * @default 'AI'
+     */
     aiText?: string;
     /**
      * With `@kind="inline"`, text shown after `@aiText`, which then also names
      * the button.
      */
     textLabel?: string;
-    /** `default` is a small tag-like button; `inline` sits in running text. */
+    /**
+     * `default` is a small tag-like button; `inline` sits in running text.
+     * @default 'default'
+     */
     kind?: 'default' | 'inline';
-    /** Defaults to `xs`. Components that host an AI label pass their own. */
+    /**
+     * Components that host an AI label pass their own.
+     * @default 'xs'
+     */
     size?: AILabelSize;
     /**
-     * Where the label's content opens relative to its button. Defaults to
-     * `bottom`.
+     * Where the label's content opens relative to its button.
+     * @default 'bottom'
      */
     align?: PopoverAlignment;
     /**
@@ -54,25 +63,31 @@ export interface AILabelSignature {
     alignmentAxisOffset?: ToggletipSignature['Args']['alignmentAxisOffset'];
     /**
      * Keeps the content within the viewport, flipping it to another side when
-     * it doesn't fit. Defaults to `true`.
+     * it doesn't fit.
+     * @default true
      */
     autoAlign?: boolean;
     /** The element `@autoAlign` keeps the content within. */
     autoAlignBoundary?: ToggletipSignature['Args']['autoAlignBoundary'];
     /** Opens the content, or the revert button's tooltip, on first render. */
     defaultOpen?: boolean;
-    /** Specify the background token to use. Defaults to `layer`. */
+    /**
+     * Specify the background token to use.
+     * @default 'layer'
+     */
     backgroundToken?: ToggletipSignature['Args']['backgroundToken'];
     /** Specify whether a border should be rendered on the content. */
     border?: ToggletipSignature['Args']['border'];
     /**
      * Specify whether a drop shadow should be rendered, on the content or on
-     * the revert button's tooltip. Defaults to `false`.
+     * the revert button's tooltip.
+     * @default false
      */
     dropShadow?: ToggletipSignature['Args']['dropShadow'];
     /**
      * Render the content, or the revert button's tooltip, using the
-     * high-contrast variant. Defaults to `true`.
+     * high-contrast variant.
+     * @default true
      */
     highContrast?: ToggletipSignature['Args']['highContrast'];
     /** Render the content using the tab tip variant. */
@@ -80,8 +95,8 @@ export interface AILabelSignature {
     /** Called when focus leaves the content, as `Toggletip`'s is. */
     onRequestClose?: ToggletipSignature['Args']['onRequestClose'];
     /**
-     * Read after `@aiText` to name the button. Defaults to
-     * `Show information`.
+     * Read after `@aiText` to name the button.
+     * @default 'Show information'
      */
     ariaLabel?: string;
     /**
@@ -89,7 +104,10 @@ export interface AILabelSignature {
      * for when the user has edited it.
      */
     revertActive?: boolean;
-    /** Names the revert button. Defaults to `Revert to AI input`. */
+    /**
+     * Names the revert button.
+     * @default 'Revert to AI input'
+     */
     revertLabel?: string;
     /** Called with the click when the revert button is clicked. */
     onRevertClick?: (event: MouseEvent) => void;

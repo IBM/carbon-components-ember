@@ -45,9 +45,10 @@ export interface IconSignature {
      */
     iconSvg?: TrustedHTML;
     /**
-     * Size of the icon, 16 by default, as in `@carbon/icons-react`. A size
-     * the icon has no artwork for scales its 32px drawing; `"glyph"` draws
-     * its glyph, where it has one.
+     * Size of the icon, as in `@carbon/icons-react`. A size the icon has no
+     * artwork for scales its 32px drawing; `"glyph"` draws its glyph, where it
+     * has one.
+     * @default 16
      */
     // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
     size?: 16 | 20 | 24 | 32 | number | string;
@@ -55,7 +56,10 @@ export interface IconSignature {
      * Classes for the `<svg>`, as `@carbon/icons-react`'s `className`.
      */
     svgClass?: string;
-    /** The `<svg>`'s `fill`. Defaults to `'currentColor'`. */
+    /**
+     * The `<svg>`'s `fill`.
+     * @default 'currentColor'
+     */
     fill?: string;
     /**
      * Text for an SVG `<title>` element inside the icon, making it accessible

@@ -12,7 +12,10 @@ export interface ButtonSkeletonSignature {
   Args: {
     /** Renders the placeholder as a link to this URL, as Carbon React's does. */
     href?: string;
-    /** Defaults to `lg`. */
+    /**
+     * The size of the button it stands in for.
+     * @default 'lg'
+     */
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   };
 }

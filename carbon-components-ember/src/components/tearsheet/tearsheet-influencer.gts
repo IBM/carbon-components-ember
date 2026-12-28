@@ -24,6 +24,7 @@ export interface TearsheetInfluencerSignature {
     /**
      * Whether the influencer panel is open. On a small screen the influencer
      * is hidden, and opens as a panel.
+     * @default false
      */
     influencerPanelOpen?: boolean;
     /** Called when the influencer panel's close button is activated. */
@@ -33,7 +34,10 @@ export interface TearsheetInfluencerSignature {
      * closes.
      */
     influencerPanelTriggerRef?: HTMLElement | null;
-    /** Names the influencer panel. Defaults to `Influencer panel`. */
+    /**
+     * Names the influencer panel.
+     * @default 'Influencer panel'
+     */
     influencerPanelAriaLabel?: string;
   };
   Blocks: {

@@ -11,7 +11,8 @@ export interface ToggletipButtonSignature {
     /** The Toggletip's Popover's trigger modifier, bound by the Toggletip. */
     trigger: PopoverSignature['Blocks']['default'][1];
     /**
-     * Provide an accessible label for this button. Defaults to `'Show information'`.
+     * Provide an accessible label for this button.
+     * @default 'Show information'
      */
     label?: string;
   };

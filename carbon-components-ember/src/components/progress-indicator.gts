@@ -255,6 +255,7 @@ export interface ProgressIndicatorSignature {
   Args: {
     /**
      * Optionally specify the current step array index
+     * @default 0
      */
     currentIndex?: number;
     /**

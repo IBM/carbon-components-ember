@@ -21,9 +21,15 @@ export interface ErrorMessageSignature {
     title?: string;
     /** A longer description, on the line below the title. */
     description?: string;
-    /** Starts with the description hidden, and adds a button that shows and hides it. */
+    /**
+     * Starts with the description hidden, and adds a button that shows and hides it.
+     * @default false
+     */
     collapsible?: boolean;
-    /** Puts the icon after the text, as in a fullscreen chat. */
+    /**
+     * Puts the icon after the text, as in a fullscreen chat.
+     * @default false
+     */
     fullscreen?: boolean;
   };
 }

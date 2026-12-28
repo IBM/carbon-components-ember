@@ -15,9 +15,15 @@ import './chat-history.scss';
 export interface ChatHistoryDeletePanelSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Defaults to `'Cancel'`. */
+    /**
+     * The cancel button's text.
+     * @default 'Cancel'
+     */
     cancelText?: string;
-    /** Defaults to `'Delete'`. */
+    /**
+     * The delete button's text.
+     * @default 'Delete'
+     */
     deleteText?: string;
     /** Id of the chat item being deleted, threaded through to `@onConfirm`. */
     itemId?: string;

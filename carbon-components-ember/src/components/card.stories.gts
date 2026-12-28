@@ -111,7 +111,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   ],
   argTypes: {
     density: { control: 'select', options: ['productive', 'expressive'] },
-    renderFooterIcon: { table: { disable: true } },
+    renderFooterIcon: { control: false },
     label: { control: 'text', description: 'The label above the title.' },
     title: { control: 'text', description: 'The title text.' },
     description: {

@@ -25,10 +25,14 @@ export interface TearsheetHeaderSignature {
     /** The modal's header, which Tearsheet binds to its modal. */
     modalHeader: WithBoundArgs<typeof ModalHeader, 'modal' | 'closeModal'>;
     /**
-     * Names the close button, for assistive technology. Defaults to `Close`.
+     * Names the close button, for assistive technology.
+     * @default 'Close'
      */
     closeIconDescription?: string;
-    /** Hides the close button, which shows by default. */
+    /**
+     * Hides the close button, which shows by default.
+     * @default false
+     */
     hideCloseButton?: boolean;
     /**
      * Turns off the header collapsing as the main content scrolls, and

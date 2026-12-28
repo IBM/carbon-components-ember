@@ -54,19 +54,35 @@ export interface TableSignature {
     headers?: AiChatTableCell[];
     /** The table's rows, each with its cells. */
     rows?: AiChatTableRow[];
-    /** `true` to show a loading skeleton instead of the table. */
+    /**
+     * `true` to show a loading skeleton instead of the table.
+     * @default false
+     */
     loading?: boolean;
-    /** The filter field's label and placeholder. Defaults to `'Filter table...'`. */
+    /**
+     * The filter field's label and placeholder.
+     * @default 'Filter table...'
+     */
     filterPlaceholderText?: string;
-    /** Names the pagination's previous page button. */
+    /**
+     * Names the pagination's previous page button.
+     * @default 'Previous page'
+     */
     previousPageText?: string;
-    /** Names the pagination's next page button. */
+    /**
+     * Names the pagination's next page button.
+     * @default 'Next page'
+     */
     nextPageText?: string;
     /**
      * Text for the pagination's "items per page" label.
+     * @default 'Items per page:'
      */
     itemsPerPageText?: string;
-    /** Names the download button. Defaults to `'Download table data'`. */
+    /**
+     * Names the download button.
+     * @default 'Download table data'
+     */
     downloadLabelText?: string;
     /** BCP 47 locale used for sorting column values via `Intl.Collator`. Defaults to the app's (`carbon.i18n`), else `en`. */
     locale?: string;

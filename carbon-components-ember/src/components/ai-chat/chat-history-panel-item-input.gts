@@ -28,15 +28,30 @@ export interface ChatHistoryPanelItemInputSignature {
     value?: string;
     /** The field's placeholder text. */
     placeholder?: string;
-    /** Text read by a screen reader when visiting the input. Defaults to `'Chat name'`. */
+    /**
+     * Text read by a screen reader when visiting the input.
+     * @default 'Chat name'
+     */
     labelText?: string;
-    /** Defaults to `'Cancel'`. */
+    /**
+     * The cancel button's label.
+     * @default 'Cancel'
+     */
     cancelLabel?: string;
-    /** Defaults to `'Save'`. */
+    /**
+     * The save button's label.
+     * @default 'Save'
+     */
     saveLabel?: string;
-    /** How the cancel and save buttons' tooltips line up with them. Defaults to `top`. */
+    /**
+     * How the cancel and save buttons' tooltips line up with them.
+     * @default 'top'
+     */
     tooltipAlignment?: IconButtonSignature['Args']['align'];
-    /** `true` to mark the field invalid, showing `@invalidMessage`. */
+    /**
+     * `true` to mark the field invalid, showing `@invalidMessage`.
+     * @default false
+     */
     invalid?: boolean;
     /** The text shown under the field while `@invalid` is `true`. */
     invalidMessage?: string;

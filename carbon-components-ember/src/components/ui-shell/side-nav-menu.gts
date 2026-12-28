@@ -18,11 +18,15 @@ import type { SideNavState } from './side-nav-items.gts';
 export interface SideNavMenuSignature {
   Element: HTMLLIElement;
   Args: {
-    /** Whether it starts open. */
+    /**
+     * Whether it starts open.
+     * @default false
+     */
     defaultExpanded?: boolean;
     /**
      * Marks it as current. It's also current, while closed, when one of its
      * items is.
+     * @default false
      */
     isActive?: boolean;
     /**
@@ -30,7 +34,10 @@ export interface SideNavMenuSignature {
      * closed, the menu's button leaves the tab order.
      */
     isSideNavExpanded?: boolean;
-    /** Makes it taller, for a title that wraps. */
+    /**
+     * Makes it taller, for a title that wraps.
+     * @default false
+     */
     large?: boolean;
     /** An icon before the title. */
     renderIcon?: IconComponent;

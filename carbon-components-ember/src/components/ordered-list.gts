@@ -4,11 +4,20 @@ import ListItem from './list-item.gts';
 export interface OrderedListSignature {
   Element: HTMLOListElement;
   Args: {
-    /** `true` for a list inside another list's item. */
+    /**
+     * `true` for a list inside another list's item.
+     * @default false
+     */
     nested?: boolean;
-    /** `true` to number the items with the browser's own list numbering. */
+    /**
+     * `true` to number the items with the browser's own list numbering.
+     * @default false
+     */
     native?: boolean;
-    /** `true` to use the expressive type. */
+    /**
+     * `true` to use the expressive type.
+     * @default false
+     */
     isExpressive?: boolean;
   };
   Blocks: {

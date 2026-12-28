@@ -13,24 +13,45 @@ import type { DataTableHeader } from './data-table/-state.ts';
 export interface DataTableSkeletonSignature {
   Element: HTMLTableElement;
   Args: {
-    /** Defaults to one column per header, or 5 without `@headers`. */
+    /**
+     * How many columns to show. Without it, `@headers` gives one each.
+     * @default 5
+     */
     columnCount?: number;
     /**
      * Column headings to show in place of placeholders: `DataTable`'s
      * `@headers`, or anything with a `header`.
      */
     headers?: (Pick<DataTableHeader, 'header'> | undefined | null)[];
-    /** Defaults to 5. */
+    /**
+     * How many rows to draw.
+     * @default 5
+     */
     rowCount?: number;
-    /** Shows placeholders for the title and description. Defaults to `true`. */
+    /**
+     * Shows placeholders for the title and description.
+     * @default true
+     */
     showHeader?: boolean;
-    /** Shows a placeholder toolbar. Defaults to `true`. */
+    /**
+     * Shows a placeholder toolbar.
+     * @default true
+     */
     showToolbar?: boolean;
-    /** The toolbar's accessible name. Defaults to `'data table toolbar'`. */
+    /**
+     * The toolbar's accessible name.
+     * @default 'data table toolbar'
+     */
     toolbarLabel?: string;
-    /** Row height. Defaults to `lg`. */
+    /**
+     * Row height.
+     * @default 'lg'
+     */
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-    /** `true` to stripe the rows. */
+    /**
+     * `true` to stripe the rows.
+     * @default false
+     */
     zebra?: boolean;
   };
 }

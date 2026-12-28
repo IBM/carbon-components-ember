@@ -14,11 +14,20 @@ import './chat-history.scss';
 export interface ChatHistoryHeaderSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Defaults to `'Chats'`. */
+    /**
+     * The title.
+     * @default 'Chats'
+     */
     headerTitle?: string;
-    /** Defaults to `'Close chat history'`. */
+    /**
+     * The close button's label.
+     * @default 'Close chat history'
+     */
     closeButtonLabel?: string;
-    /** Renders the close button. Defaults to `false`. */
+    /**
+     * Renders the close button.
+     * @default false
+     */
     showCloseAction?: boolean;
     /** Called when the close button is clicked. */
     onClose?: () => void;

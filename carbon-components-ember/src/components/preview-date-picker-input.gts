@@ -45,9 +45,15 @@ export interface PreviewDatePickerInputSignature {
        * omitted.
        */
       id?: string;
-      /** The size of the field. Defaults to `md`. */
+      /**
+       * The size of the field.
+       * @default 'md'
+       */
       size?: DatePickerInputSignature['Args']['size'];
-      /** Whether the input is disabled. */
+      /**
+       * Whether the input is disabled.
+       * @default false
+       */
       disabled?: boolean;
       /** Classes for the wrapper around the input and its icon. */
       className?: string;
@@ -56,16 +62,25 @@ export interface PreviewDatePickerInputSignature {
        * the user picks another date.
        */
       value?: string;
-      /** Names the calendar button. Defaults to "Open calendar". */
+      /**
+       * Names the calendar button.
+       * @default 'Open calendar'
+       */
       iconDescription?: string;
       /**
        * Called when the calendar button is clicked, before the calendar opens
        * or closes.
        */
       onIconClick?: () => void;
-      /** Leaves out the calendar button. A `simple` picker has none. */
+      /**
+       * Leaves out the calendar button. A `simple` picker has none.
+       * @default false
+       */
       hideIcon?: boolean;
-      /** Marks the field as required, and its label with an asterisk. */
+      /**
+       * Marks the field as required, and its label with an asterisk.
+       * @default false
+       */
       required?: boolean;
     };
   Blocks: {

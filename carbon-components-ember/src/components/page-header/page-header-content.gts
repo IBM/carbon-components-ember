@@ -27,7 +27,10 @@ export interface PageHeaderContentSignature {
     title?: string;
     /** An icon to render in front of the title. */
     renderIcon?: IconComponent;
-    /** The element the title is. Defaults to `h1`. */
+    /**
+     * The element the title is.
+     * @default 'h1'
+     */
     titleAs?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
     /**
      * The most lines the title can span before truncating. Defaults to 1

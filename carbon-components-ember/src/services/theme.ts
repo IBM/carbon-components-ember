@@ -23,11 +23,20 @@ import type { CarbonTheme, ThemePreference } from '../utils/theme.ts';
 export type { CarbonTheme, ThemePreference } from '../utils/theme.ts';
 
 export interface ThemeOptions {
-  /** The theme in light mode. Defaults to `white`. */
+  /**
+   * The theme in light mode.
+   * @default 'white'
+   */
   light?: CarbonTheme;
-  /** The theme in dark mode. Defaults to `g100`. */
+  /**
+   * The theme in dark mode.
+   * @default 'g100'
+   */
   dark?: CarbonTheme;
-  /** The preference until the user picks one. Defaults to `system`. */
+  /**
+   * The preference until the user picks one.
+   * @default 'system'
+   */
   preference?: ThemePreference;
 }
 

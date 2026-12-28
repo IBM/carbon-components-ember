@@ -17,9 +17,17 @@ import type { TableToolbarSignature } from './table-toolbar.gts';
 
 export interface TableToolbarMenuSignature {
   Element: OverflowMenuSignature['Element'];
-  Args: Omit<OverflowMenuSignature['Args'], 'flipped'> & {
-    /** Lines the menu's end edge up with the trigger's. Defaults to `true`. */
+  Args: Omit<OverflowMenuSignature['Args'], 'flipped' | 'iconDescription'> & {
+    /**
+     * Lines the menu's end edge up with the trigger's.
+     * @default true
+     */
     flipped?: boolean;
+    /**
+     * Names the trigger, in its tooltip.
+     * @default 'Settings'
+     */
+    iconDescription?: string;
     /**
      * The size of the `TableToolbar` it is in, used without `@size`. Set by
      * the `TableToolbarContent` that yields it.

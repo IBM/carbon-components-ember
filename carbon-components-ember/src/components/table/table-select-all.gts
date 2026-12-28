@@ -13,8 +13,8 @@ export interface TableSelectAllSignature {
   Element: HTMLTableCellElement;
   Args: {
     /**
-     * Names the checkbox: Carbon React's `aria-label`. Defaults to `Select
-     * all rows in the table`.
+     * Names the checkbox: Carbon React's `aria-label`.
+     * @default 'Select all rows in the table'
      */
     ariaLabel?: string;
     /** Whether every row is selected. The checkbox goes back to this unless you update it. */

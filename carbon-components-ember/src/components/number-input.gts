@@ -89,6 +89,7 @@ export interface NumberInputSignature {
        * and `@formatOptions`, and `@onChange` is called on blur and on steps,
        * not on each keystroke. Guide input with `inputmode` and your own
        * `pattern`: it has none by default, as formatted text wouldn't match.
+       * @default 'number'
        */
       type?: 'number' | 'text';
       /**
@@ -120,21 +121,34 @@ export interface NumberInputSignature {
        * value is invalid.
        */
       max?: number;
-      /** How much a stepper changes the value. Defaults to `1`. */
+      /**
+       * How much a stepper changes the value.
+       * @default 1
+       */
       step?: number;
-      /** The value a step starts from when the input is empty. */
+      /**
+       * The value a step starts from when the input is empty.
+       * @default 0
+       */
       stepStartValue?: number;
       /**
        * `true` to let the field be empty, rather than invalid. `@onChange`
        * then gets `''` when the user clears it, and `0` without this. With
        * `type="text"`, it gets `NaN` either way.
+       * @default false
        */
       allowEmpty?: boolean;
-      /** `true` to disable the input and its steppers. */
+      /**
+       * `true` to disable the input and its steppers.
+       * @default false
+       */
       disabled?: boolean;
       /** `true` to hide the steppers. */
       hideSteppers?: boolean;
-      /** The input's height. Defaults to `'md'`. */
+      /**
+       * The input's height.
+       * @default 'md'
+       */
       size?: 'xs' | 'sm' | 'md' | 'lg';
       /**
        * `true` to use the light version.
@@ -167,7 +181,10 @@ export interface NumberInputSignature {
       onBlur?: (event: FocusEvent, value?: number | string) => void;
       /** Called when a stepper button loses focus. */
       onStepperBlur?: (event: FocusEvent) => void;
-      /** Stops the mouse wheel changing the value while the input has focus. */
+      /**
+       * Stops the mouse wheel changing the value while the input has focus.
+       * @default false
+       */
       disableWheel?: boolean;
       /**
        * Set by FluidNumberInput, as Carbon React's `FormContext`: the fluid

@@ -133,12 +133,14 @@ export interface FilterableMultiSelectSignature<T> {
       /**
        * Whether the menu is open. It seeds the menu's state, and opens or
        * closes the menu whenever it changes.
+       * @default false
        */
       open?: boolean;
       /**
        * Where chosen items go in the list: `top` moves them to the top at
        * once, `top-after-reopen` (the default) the next time the menu opens,
        * and `fixed` leaves them in place.
+       * @default 'top-after-reopen'
        */
       selectionFeedback?: 'fixed' | 'top' | 'top-after-reopen';
       /**
@@ -158,13 +160,13 @@ export interface FilterableMultiSelectSignature<T> {
        */
       locale?: string;
       /**
-       * Read to assistive technology with the number selected. Defaults to
-       * "Total items selected: ".
+       * Read to assistive technology with the number selected.
+       * @default 'Total items selected: '
        */
       clearSelectionDescription?: string;
       /**
-       * Read to assistive technology after the number selected. Defaults to
-       * "To clear selection, press Delete or Backspace".
+       * Read to assistive technology after the number selected.
+       * @default 'To clear selection, press Delete or Backspace'
        */
       clearSelectionText?: string;
       /** Show each item's text as its checkbox's tooltip. */
@@ -174,7 +176,10 @@ export interface FilterableMultiSelectSignature<T> {
        * Layout's size.
        */
       size?: ListBoxSize;
-      /** Specify if the control should be disabled, or not. */
+      /**
+       * Specify if the control should be disabled, or not.
+       * @default false
+       */
       disabled?: boolean;
       /**
        * Returns the text for each message, or `undefined` for the app's

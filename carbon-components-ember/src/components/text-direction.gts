@@ -22,7 +22,8 @@ export interface TextDirectionSignature {
     /**
      * The direction of what's around the `Text`s inside: `'ltr'`, `'rtl'` or
      * `'auto'`. One with the same `@dir` needs no `dir` of its own, and has
-     * none. Defaults to `'auto'`.
+     * none.
+     * @default 'auto'
      */
     dir?: TextDir;
     /**

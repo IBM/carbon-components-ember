@@ -19,19 +19,40 @@ import './input-send-control.scss';
 export interface InputSendControlSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Whether the input has something to send. Without it, the send button is disabled. */
+    /**
+     * Whether the input has something to send. Without it, the send button is disabled.
+     * @default false
+     */
     hasValidInput?: boolean;
-    /** Whether the whole input is disabled, and the send button with it. */
+    /**
+     * Whether the whole input is disabled, and the send button with it.
+     * @default false
+     */
     disabled?: boolean;
-    /** Disables only the send button. */
+    /**
+     * Disables only the send button.
+     * @default false
+     */
     disableSend?: boolean;
-    /** Shows the stop button in place of the send button, while a response streams. */
+    /**
+     * Shows the stop button in place of the send button, while a response streams.
+     * @default false
+     */
     isStopStreamingButtonVisible?: boolean;
-    /** Disables the stop button. */
+    /**
+     * Disables the stop button.
+     * @default false
+     */
     isStopStreamingButtonDisabled?: boolean;
-    /** Names the send button, in its tooltip. Defaults to "Send". */
+    /**
+     * Names the send button, in its tooltip.
+     * @default 'Send'
+     */
     buttonLabel?: string;
-    /** Names the stop button, in its tooltip. Defaults to "Stop response". */
+    /**
+     * Names the stop button, in its tooltip.
+     * @default 'Stop response'
+     */
     stopResponseLabel?: string;
     /** The send button's `data-testid`. */
     testId?: string;

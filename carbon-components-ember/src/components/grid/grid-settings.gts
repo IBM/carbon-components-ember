@@ -18,12 +18,12 @@ export interface GridSettingsSignature {
   Args: {
     /**
      * Which grid the yielded `Column` is for.
-     *
-     * @defaultValue 'flexbox'
+     * @default 'flexbox'
      */
     mode?: GridMode;
     /**
      * Specify whether the yielded `Grid` should render as a subgrid.
+     * @default false
      */
     subgrid?: boolean;
   };

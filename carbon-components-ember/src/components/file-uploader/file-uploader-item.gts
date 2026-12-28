@@ -19,7 +19,10 @@ import type { TooltipSignature } from '../tooltip.gts';
 export interface FileUploaderItemSignature {
   Element: HTMLSpanElement;
   Args: {
-    /** How the tooltip shown for a truncated file name aligns with it. Defaults to `"bottom"`. */
+    /**
+     * How the tooltip shown for a truncated file name aligns with it.
+     * @default 'bottom'
+     */
     align?: TooltipSignature['Args']['align'];
     /** **Experimental:** moves the tooltip shown for a truncated file name to keep it in view. */
     autoAlign?: TooltipSignature['Args']['autoAlign'];
@@ -39,7 +42,10 @@ export interface FileUploaderItemSignature {
     onDelete?: (event: Event, data: { uuid: string }) => void;
     /** Specify the size of the item, from a list of available sizes */
     size?: 'xs' | 'sm' | 'md' | 'lg';
-    /** Status of the file upload */
+    /**
+     * Status of the file upload
+     * @default 'uploading'
+     */
     status?: 'uploading' | 'edit' | 'complete';
     /** Unique identifier for the file, generated when omitted */
     uuid?: string;

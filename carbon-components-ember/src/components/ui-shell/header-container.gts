@@ -13,7 +13,10 @@ import type Owner from '@ember/owner';
 
 export interface HeaderContainerSignature {
   Args: {
-    /** Whether the side nav starts open. */
+    /**
+     * Whether the side nav starts open.
+     * @default false
+     */
     isSideNavExpanded?: boolean;
   };
   Blocks: {

@@ -56,13 +56,18 @@ export interface MarkdownSignature {
       /**
        * Not used: the rendered HTML is always sanitized. Upstream sanitizes it
        * only when `sanitize-html` is set.
+       * @default false
        */
       sanitizeHTML?: boolean;
-      /** Strip all raw HTML from the parsed markdown. Defaults to `false`. */
+      /**
+       * Strip all raw HTML from the parsed markdown.
+       * @default false
+       */
       removeHTML?: boolean;
       /**
        * Renders at most once every 100ms, for text that arrives a piece at a
        * time.
+       * @default false
        */
       streaming?: boolean;
       /**

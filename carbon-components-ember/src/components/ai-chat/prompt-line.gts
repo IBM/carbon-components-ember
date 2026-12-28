@@ -87,15 +87,24 @@ export interface PromptLineSignature {
      * `@onReady` handle empties the field.
      */
     content?: string | JSONContent;
-    /** `true` to disable the field. */
+    /**
+     * `true` to disable the field.
+     * @default false
+     */
     disabled?: boolean;
     /** The text shown while the field is empty. */
     placeholder?: string;
-    /** Defaults to `'Message'`. */
+    /**
+     * The field's accessible name.
+     * @default 'Message'
+     */
     ariaLabel?: string;
     /** Set as the editor's `data-testid`. */
     testId?: string;
-    /** `true` to focus the field when it mounts. */
+    /**
+     * `true` to focus the field when it mounts.
+     * @default false
+     */
     autofocus?: boolean;
     /**
      * Fires on every input, in either mode, with the new text and the document
@@ -120,6 +129,7 @@ export interface PromptLineSignature {
      * and focus all carry over, so the swap is a same-frame handoff, not a
      * visible reset. The upgrade is **sticky**: once rich, later setting this
      * back to `false` does not downgrade.
+     * @default false
      */
     rich?: boolean;
     /**

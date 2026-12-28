@@ -12,7 +12,10 @@ import './chat-history.scss';
 export interface ChatHistoryContentSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Label prefixed to the results count, e.g. `"Results: 12"`. Defaults to `'Results'`. */
+    /**
+     * Label prefixed to the results count, e.g. `"Results: 12"`.
+     * @default 'Results'
+     */
     resultsLabel?: string;
     /** The results count to display. Omit (or pass `undefined`/`''`) to hide the count line entirely. */
     resultsCount?: string | number;

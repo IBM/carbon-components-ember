@@ -19,7 +19,10 @@ export interface TableExpandRowSignature {
     ariaControls?: string;
     /** Labels the expand button for assistive technology. */
     ariaLabel?: string;
-    /** The `id` of the `TableExpandHeader` above the expand button. Defaults to `expand`. */
+    /**
+     * The `id` of the `TableExpandHeader` above the expand button.
+     * @default 'expand'
+     */
     expandHeader?: string;
     /** The expand button's title, and the chevron's label. */
     expandIconDescription?: string;

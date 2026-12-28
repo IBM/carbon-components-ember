@@ -16,13 +16,19 @@ import type { ElementAttributes } from '../../modifiers/set-attributes.ts';
 export interface ActionSetAction {
   /** The button's text. */
   label: string;
-  /** The button's style. Defaults to `primary`. */
+  /**
+   * The button's style.
+   * @default 'primary'
+   */
   kind?: ButtonSignature['Args']['kind'];
   /** Disables the button. */
   disabled?: boolean;
   /** Shows a loading indicator in the button, and disables it. */
   loading?: boolean;
-  /** Uses Carbon's expressive button style. Defaults to `true`. */
+  /**
+   * Uses Carbon's expressive button style.
+   * @default true
+   */
   isExpressive?: boolean;
   /** The button's size, unless the set has a `@buttonSize`. */
   size?: ButtonSignature['Args']['size'];
@@ -56,7 +62,7 @@ export interface ActionSetSignature {
     disableStacking?: boolean;
     /**
      * The size of the set. Different button arrangements fit different sizes.
-     * Defaults to `md`.
+     * @default 'md'
      */
     size?: ActionSetSize;
   };

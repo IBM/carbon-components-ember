@@ -31,17 +31,24 @@ export interface CitationCardHost {
 export interface CitationCardSignature {
   Element: HTMLDivElement;
   Args: {
-    /** The card's position in the host's list of citations. Callbacks report it. Defaults to 0. */
+    /**
+     * The card's position in the host's list of citations. Callbacks report it.
+     * @default 0
+     */
     index?: number;
     /** The source URL. With it, the card opens the URL in a new tab. Pass only URLs you've validated. */
     url?: string;
-    /** Makes the card a button even when its text fits. Set it when the host has more of the source to show. */
+    /**
+     * Makes the card a button even when its text fits. Set it when the host has more of the source to show.
+     * @default false
+     */
     expandable?: boolean;
     /** Footer text. A link card defaults to the URL's hostname. An expandable card shows no text without it. */
     sourceLabel?: string;
     /**
      * Whether this is the selected citation. Set by the shell's `selectedCitationIndex`
      * unless you pass it.
+     * @default false
      */
     selected?: boolean;
     /** Called when the link or button gets focus or is clicked. */

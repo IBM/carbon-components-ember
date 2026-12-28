@@ -44,7 +44,10 @@ export interface DialogSignature {
      * should take care of closing Dialog, e.g. changing `@open`.
      */
     onRequestClose?: (event: Event) => void;
-    /** Specify whether the Dialog is currently open */
+    /**
+     * Specify whether the Dialog is currently open
+     * @default false
+     */
     open?: boolean;
   };
   Blocks: {

@@ -32,15 +32,30 @@ export interface FileUploadsSignature {
   Args: {
     /** The files to list, in order. */
     uploads?: FileUpload[];
-    /** Names each remove button, unless `@getRemoveFileLabel` names it. */
+    /**
+     * Names each remove button, unless `@getRemoveFileLabel` names it.
+     * @default 'Remove file'
+     */
     removeFileLabel?: string;
-    /** Names a file's progress while it uploads. Defaults to `'Uploading file'`. */
+    /**
+     * Names a file's progress while it uploads.
+     * @default 'Uploading file'
+     */
     uploadingFileLabel?: string;
-    /** Announced when a file is removed. */
+    /**
+     * Announced when a file is removed.
+     * @default 'File removed.'
+     */
     fileRemovedLabel?: string;
-    /** Announced when a file finishes uploading successfully. */
+    /**
+     * Announced when a file finishes uploading successfully.
+     * @default 'The file was uploaded successfully.'
+     */
     uploadSuccessLabel?: string;
-    /** Announced when a file fails to upload, ahead of the host's own reasons. */
+    /**
+     * Announced when a file fails to upload, ahead of the host's own reasons.
+     * @default 'There was an error uploading the file.'
+     */
     uploadFailureLabel?: string;
     /** Names one file's remove button, so each has its own name. A file with no name falls back to `@removeFileLabel`. */
     getRemoveFileLabel?: (args: { name?: string }) => string;

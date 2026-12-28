@@ -50,12 +50,14 @@ export interface MenuSignature {
      */
     open?: boolean;
     /**
-     * Specify the background token to use. Default is 'layer'.
+     * Specify the background token to use.
+     * @default 'layer'
      */
     backgroundToken?: 'layer' | 'background';
     /**
      * Specify whether a border should be rendered on the menu. With the
      * `enable-v12-release` feature flag, it always is.
+     * @default false
      */
     border?: boolean;
     /**
@@ -66,6 +68,7 @@ export interface MenuSignature {
     /**
      * Specify the size of the Menu. Only respected on the top-level Menu;
      * submenus always inherit the size of their root Menu.
+     * @default 'sm'
      */
     size?: 'xs' | 'sm' | 'md' | 'lg';
     /**
@@ -79,20 +82,23 @@ export interface MenuSignature {
      */
     target?: Element;
     /**
-     * Whether the Menu positions itself from `@x` and `@y`. Defaults to
-     * `true`; pass `false` when the caller positions it, as MenuButton does.
+     * Whether the Menu positions itself from `@x` and `@y`. Pass `false` when
+     * the caller positions it, as MenuButton does.
+     * @default true
      */
     legacyAutoalign?: boolean;
     /**
      * Specify the x position of the Menu. Either pass a single number or an
      * array with two numbers describing your activator's boundaries
      * ([x1, x2]).
+     * @default 0
      */
     x?: number | [number, number];
     /**
      * Specify the y position of the Menu. Either pass a single number or an
      * array with two numbers describing your activator's boundaries
      * ([y1, y2]).
+     * @default 0
      */
     y?: number | [number, number];
     /**
@@ -109,6 +115,7 @@ export interface MenuSignature {
      * Whether the menu is the root, rather than a submenu. Set by `MenuItem`
      * when it renders a submenu.
      * @internal
+     * @default true
      */
     isRoot?: boolean;
     /**

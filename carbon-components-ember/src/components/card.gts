@@ -41,8 +41,9 @@ export interface CardSignature {
      */
     disabled?: boolean;
     /**
-     * The title's type style: `productive` (the default) for
-     * `heading-compact-02`, `expressive` for `heading-03`.
+     * The title's type style: `productive` for `heading-compact-02`,
+     * `expressive` for `heading-03`.
+     * @default 'productive'
      */
     density?: 'productive' | 'expressive';
     /**

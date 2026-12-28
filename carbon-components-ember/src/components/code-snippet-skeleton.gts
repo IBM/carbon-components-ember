@@ -10,7 +10,10 @@ import type { TOC } from '@ember/component/template-only';
 export interface CodeSnippetSkeletonSignature {
   Element: HTMLDivElement;
   Args: {
-    /** `single` (the default) shows one line; `multi` shows three. */
+    /**
+     * `single` shows one line; `multi` shows three.
+     * @default 'single'
+     */
     type?: 'single' | 'multi';
   };
 }

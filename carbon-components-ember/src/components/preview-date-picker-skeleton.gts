@@ -12,7 +12,10 @@ export interface PreviewDatePickerSkeletonSignature {
   Args: {
     /** Classes for the date picker inside the form item, as Carbon React's `className`. */
     className?: string;
-    /** Shows two inputs, for a date range. */
+    /**
+     * Shows two inputs, for a date range.
+     * @default false
+     */
     range?: boolean;
   };
 }

@@ -14,17 +14,27 @@ import './prompt-line.scss';
 export interface PromptLineShellSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Reflects to a class so consumer CSS can target the rounded variant. */
+    /**
+     * Reflects to a class so consumer CSS can target the rounded variant.
+     * @default false
+     */
     rounded?: boolean;
     /**
      * Expanded layout: the editor fills its own full-width row, with the
      * message actions and send control on a second row beneath it, and after it
      * in the Tab order.
+     * @default false
      */
     expanded?: boolean;
-    /** `true` to style the shell as having an error. */
+    /**
+     * `true` to style the shell as having an error.
+     * @default false
+     */
     hasError?: boolean;
-    /** `true` to style the shell as disabled. It doesn't disable what's inside it. */
+    /**
+     * `true` to style the shell as disabled. It doesn't disable what's inside it.
+     * @default false
+     */
     disabled?: boolean;
     /** Whether the `fileUploads` block has uploads to show. */
     hasFileUploads?: boolean;

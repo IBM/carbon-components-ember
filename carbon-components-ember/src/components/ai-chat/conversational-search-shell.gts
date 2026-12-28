@@ -42,13 +42,25 @@ export interface CitationsSelectEventDetail {
 export interface ConversationalSearchShellSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Host-controlled visibility of the citations region. */
+    /**
+     * Host-controlled visibility of the citations region.
+     * @default false
+     */
     citationsOpen?: boolean;
-    /** Show the citation toggle when citations are available. */
+    /**
+     * Show the citation toggle when citations are available.
+     * @default false
+     */
     showCitationsToggle?: boolean;
-    /** Visible text on the citation toggle. Defaults to `'Citations'`. */
+    /**
+     * Visible text on the citation toggle.
+     * @default 'Citations'
+     */
     citationsLabel?: string;
-    /** Accessible name of the citation toggle. Defaults to `'Toggle citations'`. */
+    /**
+     * Accessible name of the citation toggle.
+     * @default 'Toggle citations'
+     */
     toggleLabel?: string;
     /**
      * Host-controlled index of the selected citation. The `CitationCard` with

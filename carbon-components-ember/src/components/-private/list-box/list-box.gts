@@ -28,7 +28,10 @@ export interface ListBoxMenuArgs {
    * decides.
    */
   autoAlign?: boolean;
-  /** The side of the field the menu opens on. Defaults to `bottom`. */
+  /**
+   * The side of the field the menu opens on.
+   * @default 'bottom'
+   */
   direction?: 'top' | 'bottom';
 }
 

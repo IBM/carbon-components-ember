@@ -4,8 +4,13 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 
 export default defineConfig([
-  // The AI Chat fixtures are written as Lit's compiler writes elements.
-  globalIgnores(['fixtures/', 'arg-parity-fixtures/ai-chat/src/*.js']),
+  // The AI Chat fixtures are written as Lit's compiler writes elements, and
+  // React's don't use the props whose defaults they're there for.
+  globalIgnores([
+    'fixtures/',
+    'arg-parity-fixtures/ai-chat/src/*.js',
+    'arg-parity-fixtures/react/*.js',
+  ]),
   js.configs.recommended,
   prettier,
   {

@@ -40,9 +40,15 @@ export interface SelectableTileSignature {
       selected?: boolean,
       id?: string,
     ) => void;
-    /** Whether the tile is selected. */
+    /**
+     * Whether the tile is selected.
+     * @default false
+     */
     selected?: boolean;
-    /** The tab index of the tile. */
+    /**
+     * The tab index of the tile.
+     * @default 0
+     */
     tabIndex?: number;
     /** The `title` of the tile. */
     title?: string;

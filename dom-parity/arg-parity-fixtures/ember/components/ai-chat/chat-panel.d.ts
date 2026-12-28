@@ -2,6 +2,7 @@ export interface ChatPanelSignature {
   Args: {
     panelId?: string;
     size?: 'sm' | 'lg';
+    /** @default false */
     open?: boolean;
     label?: string;
     icon?: object;

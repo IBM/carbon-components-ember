@@ -16,11 +16,13 @@ export interface CardSignature {
     /**
      * When `true`, follows Carbon's layered-tile styling instead of the chat
      * shell's default background.
+     * @default false
      */
     isLayered?: boolean;
     /**
      * When `true`, removes the default padding, useful when the card is used
      * as a container for content that needs to be flush against its edges.
+     * @default false
      */
     isFlush?: boolean;
   };

@@ -46,14 +46,17 @@ export interface TimePickerSignature {
       defaultValue?: string;
       /**
        * Specify the size of the Time Picker
+       * @default 'md'
        */
       size?: 'sm' | 'md' | 'lg';
       /**
        * Specify whether the `<input>` should be disabled
+       * @default false
        */
       disabled?: boolean;
       /**
        * Specify a warning message
+       * @default false
        */
       warning?: boolean;
       /**
@@ -66,6 +69,7 @@ export interface TimePickerSignature {
        * removed in v12. Use the `Layer` component instead.
        *
        * @deprecated
+       * @default false
        */
       light?: boolean;
       /**

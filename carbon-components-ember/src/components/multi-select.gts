@@ -118,12 +118,14 @@ export interface MultiSelectSignature<T> {
       /**
        * Whether the menu is open. It seeds the menu's state, and opens or
        * closes the menu whenever it changes.
+       * @default false
        */
       open?: boolean;
       /**
        * Where chosen items go in the list: `top` moves them to the top at
        * once, `top-after-reopen` (the default) the next time the menu opens,
        * and `fixed` leaves them in place.
+       * @default 'top-after-reopen'
        */
       selectionFeedback?: 'fixed' | 'top' | 'top-after-reopen';
       /**
@@ -143,18 +145,18 @@ export interface MultiSelectSignature<T> {
        */
       locale?: string;
       /**
-       * Read to assistive technology before the number selected. Defaults to
-       * "Total items selected: ".
+       * Read to assistive technology before the number selected.
+       * @default 'Total items selected: '
        */
       clearSelectionDescription?: string;
       /**
-       * Read to assistive technology after the items selected. Defaults to
-       * "To clear selection, press Delete or Backspace".
+       * Read to assistive technology after the items selected.
+       * @default 'To clear selection, press Delete or Backspace'
        */
       clearSelectionText?: string;
       /**
-       * Announced when Delete clears the selection. Defaults to "all items
-       * have been cleared".
+       * Announced when Delete clears the selection.
+       * @default 'all items have been cleared'
        */
       clearAnnouncement?: string;
       /** Show each item's text as its checkbox's tooltip. */
@@ -164,14 +166,20 @@ export interface MultiSelectSignature<T> {
        * Layout's size.
        */
       size?: ListBoxSize;
-      /** Specify if the control should be disabled, or not. */
+      /**
+       * Specify if the control should be disabled, or not.
+       * @default false
+       */
       disabled?: boolean;
       /**
        * Returns the text for each message, or `undefined` for the app's
        * translation (`carbon.i18n`), else Carbon's English.
        */
       translateWithId?: (id: MultiSelectTranslationId) => string | undefined;
-      /** `inline` lays the field out next to its label. */
+      /**
+       * `inline` lays the field out next to its label.
+       * @default 'default'
+       */
       type?: ListBoxType;
       /**
        * Set by FluidMultiSelect, as Carbon React's `FormContext`: the fluid

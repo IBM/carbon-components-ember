@@ -14,7 +14,10 @@ import type { AspectRatioSignature } from '../aspect-ratio.gts';
 export interface PageHeaderHeroImageSignature {
   Element: AspectRatioSignature['Element'];
   Args: {
-    /** How the image fills the space. Defaults to `cover`. */
+    /**
+     * How the image fills the space.
+     * @default 'cover'
+     */
     objectFit?: 'cover' | 'contain' | 'fill' | 'none';
   };
   Blocks: {

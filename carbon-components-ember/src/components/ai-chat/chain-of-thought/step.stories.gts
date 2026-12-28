@@ -83,7 +83,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       description:
         "Called with the step's new open state when a click or Escape toggles it.",
     },
-    panelId: { table: { disable: true } },
+    panelId: { control: false },
   },
   args: {
     title: 'Check recent incidents',

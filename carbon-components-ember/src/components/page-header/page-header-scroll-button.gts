@@ -29,13 +29,25 @@ export interface PageHeaderScrollButtonSignature {
   > & {
     /** The page header it's in: `PageHeader` yields this part bound to itself. */
     pageHeader: PageHeader;
-    /** Defaults to `ghost`. */
+    /**
+     * The button's style.
+     * @default 'ghost'
+     */
     kind?: IconButtonSignature['Args']['kind'];
-    /** Defaults to `md`. */
+    /**
+     * The button's size.
+     * @default 'md'
+     */
     size?: IconButtonSignature['Args']['size'];
-    /** The button's label while the content is showing. Defaults to `Collapse`. */
+    /**
+     * The button's label while the content is showing.
+     * @default 'Collapse'
+     */
     collapseText?: string;
-    /** The button's label once the content has collapsed. Defaults to `Expand`. */
+    /**
+     * The button's label once the content has collapsed.
+     * @default 'Expand'
+     */
     expandText?: string;
   };
 }

@@ -44,12 +44,19 @@ export interface PasswordInputSignature {
       defaultValue?: string;
       /**
        * `'text'` shows the password, and `'password'` hides it, until the
-       * toggle button switches it. Defaults to `'password'`.
+       * toggle button switches it.
+       * @default 'password'
        */
       type?: 'password' | 'text';
-      /** The input's height. Defaults to `'md'`. */
+      /**
+       * The input's height.
+       * @default 'md'
+       */
       size?: 'xs' | 'sm' | 'md' | 'lg';
-      /** `true` to disable the input and its toggle. */
+      /**
+       * `true` to disable the input and its toggle.
+       * @default false
+       */
       disabled?: boolean;
       /** `true` to use the inline version. */
       inline?: boolean;
@@ -59,18 +66,24 @@ export interface PasswordInputSignature {
        */
       light?: boolean;
       /**
-       * The toggle button's tooltip while the password shows. Defaults to
-       * "Hide password".
+       * The toggle button's tooltip while the password shows.
+       * @default 'Hide password'
        */
       hidePasswordLabel?: string;
       /**
-       * The toggle button's tooltip while the password is hidden. Defaults to
-       * "Show password".
+       * The toggle button's tooltip while the password is hidden.
+       * @default 'Show password'
        */
       showPasswordLabel?: string;
-      /** Where the toggle button's tooltip opens. Defaults to `'bottom'`. */
+      /**
+       * Where the toggle button's tooltip opens.
+       * @default 'bottom'
+       */
       tooltipPosition?: 'top' | 'right' | 'bottom' | 'left';
-      /** How the toggle button's tooltip aligns to it. Defaults to `'end'`. */
+      /**
+       * How the toggle button's tooltip aligns to it.
+       * @default 'end'
+       */
       tooltipAlignment?: 'start' | 'center' | 'end';
       /**
        * Called with the click event when the toggle button shows or hides the

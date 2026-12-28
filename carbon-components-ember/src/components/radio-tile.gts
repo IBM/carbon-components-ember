@@ -26,7 +26,10 @@ export interface RadioTileSignature {
     /** For a tile of its own; in a group, the group's selection says. */
     checked?: boolean;
     disabled?: boolean;
-    /** The tab index of the radio `<input>`. */
+    /**
+     * The tab index of the radio `<input>`.
+     * @default 0
+     */
     tabIndex?: number;
     /**
      * **Experimental:** rounds the tile's corners. Only applies with a

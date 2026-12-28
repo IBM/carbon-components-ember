@@ -31,7 +31,10 @@ export type ChatHistoryItemAction = {
 export interface ChatHistoryPanelItemSignature {
   Element: HTMLLIElement;
   Args: {
-    /** `true` if this item is the currently-selected chat. */
+    /**
+     * `true` if this item is the currently-selected chat.
+     * @default false
+     */
     selected?: boolean;
     /** Id of this chat history item, threaded through to every callback. */
     id?: string;
@@ -41,15 +44,25 @@ export interface ChatHistoryPanelItemSignature {
      * `true` shows a text field to rename the item. Saving or cancelling closes
      * it at once, without waiting for this to change: set it back to `false` in
      * `@onRenameSave` and `@onRenameCancel`.
+     * @default false
      */
     rename?: boolean;
     /** The options in the item's overflow menu. Choosing one calls `@onMenuAction` with its `text`. */
     actions?: ChatHistoryItemAction[];
-    /** Defaults to `'Options'`. */
+    /**
+     * The label of the button that opens the item's overflow menu.
+     * @default 'Options'
+     */
     overflowMenuLabel?: string;
-    /** `true` to always show the overflow-actions menu (usually bound from `ChatHistoryPanel`/`ChatHistoryPanelItems`). */
+    /**
+     * `true` to always show the overflow-actions menu (usually bound from `ChatHistoryPanel`/`ChatHistoryPanelItems`).
+     * @default false
+     */
     showActions?: boolean;
-    /** `true` to mark the rename field invalid, showing `@renameInvalidMessage`. */
+    /**
+     * `true` to mark the rename field invalid, showing `@renameInvalidMessage`.
+     * @default false
+     */
     renameInvalid?: boolean;
     /** The text shown under the rename field while `@renameInvalid` is `true`. */
     renameInvalidMessage?: string;
@@ -57,7 +70,7 @@ export interface ChatHistoryPanelItemSignature {
      * `true` if this item's parent `ChatHistoryPanelMenu` group is expanded
      * (or if it has no parent group). Controls whether the overflow menu is
      * even reachable while collapsed - bound down from `ChatHistoryPanelMenu`.
-     * Defaults to `true`.
+     * @default true
      */
     parentMenuExpanded?: boolean;
     /** Called with `{ itemId, itemName }` when the item is clicked. */

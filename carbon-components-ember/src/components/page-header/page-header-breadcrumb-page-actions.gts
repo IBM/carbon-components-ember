@@ -31,11 +31,20 @@ export interface PageHeaderBreadcrumbPageActionsSignature {
   Args: {
     /** The actions. The ones that don't fit move into an overflow menu. */
     actions: PageHeaderBreadcrumbPageActionItem[];
-    /** Kind of the action buttons. Defaults to `ghost`. */
+    /**
+     * Kind of the action buttons.
+     * @default 'ghost'
+     */
     buttonKind?: Exclude<ButtonSignature['Args']['kind'], 'danger--primary'>;
-    /** Size of the action buttons. Defaults to `md`. */
+    /**
+     * Size of the action buttons.
+     * @default 'md'
+     */
     buttonSize?: 'sm' | 'md' | 'lg';
-    /** Aria label for the overflow menu. Defaults to `More page actions`. */
+    /**
+     * Aria label for the overflow menu.
+     * @default 'More page actions'
+     */
     overflowMenuLabel?: string;
   };
 }

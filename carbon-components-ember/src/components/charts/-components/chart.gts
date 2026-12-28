@@ -61,16 +61,19 @@ export interface ChartArgs {
    * The chart's title, which Carbon Charts renders as its heading.
    */
   title?: string;
-  /** Whether the chart resizes with its container. Defaults to `true`. */
+  /**
+   * Whether the chart resizes with its container.
+   * @default true
+   */
   resizable?: boolean;
   /**
-   * Whether clicking a legend item shows or hides its data. Defaults to
-   * `true`.
+   * Whether clicking a legend item shows or hides its data.
+   * @default true
    */
   legendClickable?: boolean;
   /**
    * Whether Carbon Charts animates the chart as its data and options change.
-   * Defaults to `true`.
+   * @default true
    */
   animations?: boolean;
 }

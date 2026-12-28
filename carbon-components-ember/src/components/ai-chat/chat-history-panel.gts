@@ -14,12 +14,16 @@ import type { WithBoundArgs } from '@glint/template';
 export interface ChatHistoryPanelSignature {
   Element: HTMLElement;
   Args: {
-    /** Whether the panel is expanded. Defaults to `true`. */
+    /**
+     * Whether the panel is expanded.
+     * @default true
+     */
     expanded?: boolean;
     /**
      * `true` to always show every descendant `ChatHistoryPanelItem`'s
      * overflow-actions menu, instead of only on hover/focus/selection.
      * Propagated down to every yielded item.
+     * @default false
      */
     showActions?: boolean;
   };

@@ -14,9 +14,15 @@ import type { AspectRatioSignature } from '../aspect-ratio.gts';
 export interface CardMediaSignature {
   Element: AspectRatioSignature['Element'];
   Args: {
-    /** The element to render. Defaults to `div`. */
+    /**
+     * The element to render.
+     * @default 'div'
+     */
     as?: AspectRatioSignature['Args']['as'];
-    /** The media's width to height ratio. Defaults to `1x1`. */
+    /**
+     * The media's width to height ratio.
+     * @default '1x1'
+     */
     ratio?: AspectRatioSignature['Args']['ratio'];
     /**
      * The media's width in a horizontal card. Defaults to Carbon's `33.33%`,

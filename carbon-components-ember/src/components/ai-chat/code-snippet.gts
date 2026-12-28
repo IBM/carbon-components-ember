@@ -49,55 +49,124 @@ export interface CodeSnippetSignature {
     code?: string;
     /** Language used for syntax highlighting (an exact `@codemirror/language-data` name, or a common alias/extension - see `-code-snippet/language-utils.ts`). */
     language?: string;
-    /** Whether the snippet is an editable surface rather than a read-only display. */
+    /**
+     * Whether the snippet is an editable surface rather than a read-only display.
+     * @default false
+     */
     editable?: boolean;
-    /** Enables syntax highlighting (language detection/label-locking still runs either way). */
+    /**
+     * Enables syntax highlighting (language detection/label-locking still runs either way).
+     * @default false
+     */
     highlight?: boolean;
-    /** Fallback language used for empty editable content when nothing else resolves one. Defaults to `'javascript'`. */
+    /**
+     * Fallback language used for empty editable content when nothing else resolves one.
+     * @default 'javascript'
+     */
     defaultLanguage?: string;
-    /** Show the detected language label in the header. When `false` (the default), only an explicit `@language` renders a label. */
+    /**
+     * Show the detected language label in the header. When `false` (the default), only an explicit `@language` renders a label.
+     * @default false
+     */
     detectLanguage?: boolean;
-    /** `true` to disable the editor, so its content can't be edited, and its show more button. */
+    /**
+     * `true` to disable the editor, so its content can't be edited, and its show more button.
+     * @default false
+     */
     disabled?: boolean;
-    /** `true` to hide the copy button. */
+    /**
+     * `true` to hide the copy button.
+     * @default false
+     */
     hideCopyButton?: boolean;
-    /** `true` to hide the header with the language label and toolbar. */
+    /**
+     * `true` to hide the header with the language label and toolbar.
+     * @default false
+     */
     hideHeader?: boolean;
-    /** `true` to hide the line numbers. */
+    /**
+     * `true` to hide the line numbers.
+     * @default false
+     */
     hideLineNumbers?: boolean;
-    /** Hides the fold gutter, removing the ability to collapse/expand code blocks (drops the fold keymap too). */
+    /**
+     * Hides the fold gutter, removing the ability to collapse/expand code blocks (drops the fold keymap too).
+     * @default false
+     */
     hideFold?: boolean;
-    /** Max rows shown when collapsed. `0` (with `@maxExpandedNumberOfRows` also `0`) enables fill-container mode; `Infinity` grows with content instead of scrolling. Defaults to `15`. */
+    /**
+     * Max rows shown when collapsed. `0` (with `@maxExpandedNumberOfRows` also `0`) enables fill-container mode; `Infinity` grows with content instead of scrolling.
+     * @default 15
+     */
     maxCollapsedNumberOfRows?: number;
-    /** Max rows shown when expanded (`0` = unlimited). Defaults to `0`. */
+    /**
+     * Max rows shown when expanded (`0` = unlimited).
+     * @default 0
+     */
     maxExpandedNumberOfRows?: number;
-    /** Min rows shown when collapsed. Defaults to `3`. */
+    /**
+     * Min rows shown when collapsed.
+     * @default 3
+     */
     minCollapsedNumberOfRows?: number;
-    /** Min rows shown when expanded. Defaults to `16`. */
+    /**
+     * Min rows shown when expanded.
+     * @default 16
+     */
     minExpandedNumberOfRows?: number;
-    /** Text of the button that collapses the snippet. Defaults to `'Show less'`. */
+    /**
+     * Text of the button that collapses the snippet.
+     * @default 'Show less'
+     */
     showLessText?: string;
-    /** Text of the button that expands the snippet. Defaults to `'Show more'`. */
+    /**
+     * Text of the button that expands the snippet.
+     * @default 'Show more'
+     */
     showMoreText?: string;
-    /** The copy button's tooltip. Defaults to `'Copy to clipboard'`. */
+    /**
+     * The copy button's tooltip.
+     * @default 'Copy to clipboard'
+     */
     copyButtonTooltipContent?: string;
-    /** Feedback text shown after copying. Defaults to `'Copied!'`. */
+    /**
+     * Feedback text shown after copying.
+     * @default 'Copied!'
+     */
     feedback?: string;
-    /** How long the feedback stays, in milliseconds. Defaults to `2000`. */
+    /**
+     * How long the feedback stays, in milliseconds.
+     * @default 2000
+     */
     feedbackTimeout?: number;
-    /** Label of a fold gutter marker that collapses a block. Defaults to `'Collapse code block'`. */
+    /**
+     * Label of a fold gutter marker that collapses a block.
+     * @default 'Collapse code block'
+     */
     foldCollapseLabel?: string;
-    /** Label of a fold gutter marker that expands a block. Defaults to `'Expand code block'`. */
+    /**
+     * Label of a fold gutter marker that expands a block.
+     * @default 'Expand code block'
+     */
     foldExpandLabel?: string;
-    /** Aria-label for the editable surface. `{language}` is replaced with the detected/declared language once locked in. Defaults to `'Code editor'`. */
+    /**
+     * Aria-label for the editable surface. `{language}` is replaced with the detected/declared language once locked in.
+     * @default 'Code editor'
+     */
     ariaLabelEditable?: string;
-    /** Aria-label for the read-only surface. `{language}` is replaced with the detected/declared language once locked in. Defaults to `'Code snippet'`. */
+    /**
+     * Aria-label for the read-only surface. `{language}` is replaced with the detected/declared language once locked in.
+     * @default 'Code snippet'
+     */
     ariaLabelReadOnly?: string;
     /** Formats the line-count label. Defaults to `${count} lines`. */
     getLineCountText?: LineCountFormatter;
     /** Extra toolbar actions, rendered after the copy button (unless `@hideCopyButton`). */
     actions?: ToolbarAction[];
-    /** Enables responsive overflow on the toolbar - see `Toolbar`'s own `@overflow`. */
+    /**
+     * Enables responsive overflow on the toolbar - see `Toolbar`'s own `@overflow`.
+     * @default false
+     */
     overflow?: boolean;
     /** Fires with the new content on every edit. Only meaningful with `@editable={{true}}` - a read-only snippet never changes its own doc. */
     onChange?: (content: string) => void;

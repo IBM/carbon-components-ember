@@ -28,15 +28,30 @@ type TableArgs = TableSignature['Args'];
 
 /** `Markdown`'s arguments for the `Table`s it renders tables in. */
 export interface MarkdownTableLabelArgs {
-  /** The label and placeholder of a table's filter field. Defaults to `'Filter table...'`. */
+  /**
+   * The label and placeholder of a table's filter field.
+   * @default 'Filter table...'
+   */
   tableFilterPlaceholderText?: TableArgs['filterPlaceholderText'];
-  /** Names a table's previous page button. Defaults to `'Previous page'`. */
+  /**
+   * Names a table's previous page button.
+   * @default 'Previous page'
+   */
   tablePreviousPageText?: TableArgs['previousPageText'];
-  /** Names a table's next page button. Defaults to `'Next page'`. */
+  /**
+   * Names a table's next page button.
+   * @default 'Next page'
+   */
   tableNextPageText?: TableArgs['nextPageText'];
-  /** Labels a table's page size select. Defaults to `'Items per page:'`. */
+  /**
+   * Labels a table's page size select.
+   * @default 'Items per page:'
+   */
   tableItemsPerPageText?: TableArgs['itemsPerPageText'];
-  /** Names a table's download button. Defaults to `'Download table data'`. */
+  /**
+   * Names a table's download button.
+   * @default 'Download table data'
+   */
   tableDownloadLabelText?: TableArgs['downloadLabelText'];
   /** BCP 47 locale a table's columns sort in. Defaults to the app's (`carbon.i18n`), else `en`. */
   tableLocale?: TableArgs['locale'];

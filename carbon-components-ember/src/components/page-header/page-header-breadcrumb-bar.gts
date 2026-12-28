@@ -20,9 +20,15 @@ export interface PageHeaderBreadcrumbBarSignature {
   Args: {
     /** The page header it's in: `PageHeader` yields this part bound to itself. */
     pageHeader: PageHeader;
-    /** Aria label for the page header actions toolbar. Defaults to `Page header actions`. */
+    /**
+     * Aria label for the page header actions toolbar.
+     * @default 'Page header actions'
+     */
     actionsAriaLabel?: string;
-    /** `true` by default to render BreadcrumbBar bottom border. */
+    /**
+     * Whether to render the BreadcrumbBar's bottom border.
+     * @default true
+     */
     border?: boolean;
     /** `true` to set content actions flush against page actions. */
     contentActionsFlush?: boolean;

@@ -41,25 +41,54 @@ export interface VideoPlayerSignature {
   Args: {
     /** Video source URL (required). */
     source: string;
-    /** Defaults to `'Video player'`. */
+    /**
+     * The accessible name of the player's region. The video inside it is named
+     * with `@loadingLabel`, `@readyLabel` or `@errorLabel` too, as in
+     * "Video player - Loading".
+     * @default 'Video player'
+     */
     ariaLabel?: string;
-    /** Whether the video should be playing. Only reacted to on later change - the initial value is applied via provider autoplay. */
+    /**
+     * Whether the video should be playing. Only reacted to on later change - the initial value is applied via provider autoplay.
+     * @default false
+     */
     playing?: boolean;
-    /** Aspect ratio as a padding-top percentage. Defaults to `56.25` (16:9). */
+    /**
+     * Aspect ratio as a padding-top percentage: `56.25` is 16:9.
+     * @default 56.25
+     */
     aspectRatioPercentage?: number;
     /** WebVTT caption/subtitle tracks - only honored by the native `<video>` provider, ignored by embed providers (matches upstream). */
     subtitleTracks?: SubtitleTrack[];
-    /** Generic error message shown/reported regardless of the actual failure. Defaults to `'Failed to load video'`. */
+    /**
+     * Generic error message shown/reported regardless of the actual failure.
+     * @default 'Failed to load video'
+     */
     errorMessage?: string;
-    /** Defaults to `'Video player loading'`. */
+    /**
+     * What a screen reader hears when the video starts loading.
+     * @default 'Video player loading'
+     */
     loadingStatusMessage?: string;
-    /** Defaults to `'Video player ready'`. */
+    /**
+     * What a screen reader hears once the video can play.
+     * @default 'Video player ready'
+     */
     readyStatusMessage?: string;
-    /** Defaults to `'Loading'`. */
+    /**
+     * Follows `@ariaLabel` in the video's name while it loads.
+     * @default 'Loading'
+     */
     loadingLabel?: string;
-    /** Defaults to `'Ready'`. */
+    /**
+     * Follows `@ariaLabel` in the video's name once it can play.
+     * @default 'Ready'
+     */
     readyLabel?: string;
-    /** Defaults to `'Error'`. */
+    /**
+     * Follows `@ariaLabel` in the video's name when it fails to load.
+     * @default 'Error'
+     */
     errorLabel?: string;
     /** Called when the video has loaded and can play. */
     onReady?: () => void;

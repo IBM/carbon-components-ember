@@ -41,6 +41,7 @@ export interface ButtonSignature {
     /**
      * Shows only the icon, in a tooltip that names the button with
      * `@iconDescription`.
+     * @default false
      */
     hasIconOnly?: boolean;
     /** Names an icon-only button, in its tooltip. */
@@ -49,7 +50,10 @@ export interface ButtonSignature {
     isExpressive?: boolean;
     /** Marks an icon-only ghost button as selected, with `aria-pressed`. */
     isSelected?: boolean;
-    /** The button's style. Defaults to `primary`. */
+    /**
+     * The button's style.
+     * @default 'primary'
+     */
     kind?:
       | 'primary'
       | 'secondary'
@@ -65,21 +69,31 @@ export interface ButtonSignature {
      * icons draw at their default 16px.
      */
     renderIcon?: IconComponent;
-    /** The button's size. Without one, Carbon's default, `lg`, applies. */
+    /**
+     * The button's size.
+     * @default 'lg'
+     */
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
     /**
      * How an icon-only button's tooltip lines up with it, along
-     * `@tooltipPosition`. Defaults to `center`.
+     * `@tooltipPosition`.
+     * @default 'center'
      */
     tooltipAlignment?: 'start' | 'center' | 'end';
-    /** Gives an icon-only button's tooltip a drop shadow. */
+    /**
+     * Gives an icon-only button's tooltip a drop shadow.
+     * @default false
+     */
     tooltipDropShadow?: boolean;
     /**
      * Renders an icon-only button's tooltip in the high-contrast theme.
-     * Defaults to `true`.
+     * @default true
      */
     tooltipHighContrast?: boolean;
-    /** Which side of an icon-only button its tooltip is on. Defaults to `top`. */
+    /**
+     * Which side of an icon-only button its tooltip is on.
+     * @default 'top'
+     */
     tooltipPosition?: 'top' | 'right' | 'bottom' | 'left';
   };
   Blocks: {

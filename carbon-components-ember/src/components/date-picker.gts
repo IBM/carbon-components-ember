@@ -64,11 +64,13 @@ export interface DatePickerSignature {
      * `simple` renders a plain text field with no calendar. `single` and
      * `range` render a calendar dropdown (backed by flatpickr), for one
      * date or two (start/end) respectively.
+     * @default 'simple'
      */
     datePickerType?: DatePickerType;
     /**
      * A flatpickr format string controlling how dates are displayed and
      * parsed.
+     * @default 'm/d/Y'
      */
     dateFormat?: string;
     /**
@@ -99,10 +101,12 @@ export interface DatePickerSignature {
      * Flatpickr prop passthrough: whether the field(s) can be edited by
      * typing directly, in addition to picking from the calendar. As in
      * Carbon React, `false` doesn't make them read-only: `@readOnly` does.
+     * @default true
      */
     allowInput?: boolean;
     /**
      * Whether the calendar dropdown closes as soon as a date is picked.
+     * @default true
      */
     closeOnSelect?: boolean;
     /**
@@ -114,6 +118,7 @@ export interface DatePickerSignature {
     /**
      * Whether the field(s) are read-only. A read-only picker has no
      * calendar and cannot be typed into.
+     * @default false
      */
     readOnly?: boolean;
     /**
@@ -127,6 +132,7 @@ export interface DatePickerSignature {
     warn?: boolean;
     /**
      * Renders the compact/short variant.
+     * @default false
      */
     short?: boolean;
     /**
@@ -134,11 +140,18 @@ export interface DatePickerSignature {
      *
      * @deprecated Use `Layer` to place the picker on a different background
      * instead.
+     * @default false
      */
     light?: boolean;
-    /** The calendar's next month button's label. Defaults to "Next month". */
+    /**
+     * The calendar's next month button's label.
+     * @default 'Next month'
+     */
     nextMonthAriaLabel?: string;
-    /** The calendar's previous month button's label. Defaults to "Previous month". */
+    /**
+     * The calendar's previous month button's label.
+     * @default 'Previous month'
+     */
     prevMonthAriaLabel?: string;
     /**
      * Called whenever the selection changes.

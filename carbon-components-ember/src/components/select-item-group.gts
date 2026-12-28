@@ -16,6 +16,7 @@ export interface SelectItemGroupSignature {
     label: string;
     /**
      * Specify whether the SelectItemGroup should be disabled
+     * @default false
      */
     disabled?: boolean;
   };

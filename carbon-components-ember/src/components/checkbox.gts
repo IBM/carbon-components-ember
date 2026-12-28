@@ -50,7 +50,10 @@ export interface CheckboxSignature {
       group?: CheckboxGroup;
       /** Provide an `id` to uniquely identify the Checkbox input */
       id?: string;
-      /** Specify whether the Checkbox is in an indeterminate state */
+      /**
+       * Specify whether the Checkbox is in an indeterminate state
+       * @default false
+       */
       indeterminate?: boolean;
       /**
        * Called with the `change` event, as Carbon React's `onChange`, and

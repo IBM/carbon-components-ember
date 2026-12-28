@@ -16,6 +16,7 @@ export interface TileSignature {
     /**
      * **Experimental:** rounds the tile's corners. Only applies with a
      * `decorator`.
+     * @default false
      */
     hasRoundedCorners?: boolean;
   };

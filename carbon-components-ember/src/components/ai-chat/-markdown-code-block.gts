@@ -18,23 +18,47 @@ type SnippetArgs = CodeSnippetSignature['Args'];
 
 /** `Markdown`'s arguments for the `CodeSnippet`s it renders code blocks in. */
 export interface MarkdownCodeSnippetArgs {
-  /** Highlights the syntax of code blocks. Defaults to `true`. */
+  /**
+   * Highlights the syntax of code blocks.
+   * @default true
+   */
   codeSnippetHighlight?: SnippetArgs['highlight'];
-  /** Text of the button that collapses a long code block. Defaults to `'Show less'`. */
+  /**
+   * Text of the button that collapses a long code block.
+   * @default 'Show less'
+   */
   codeSnippetShowLessText?: SnippetArgs['showLessText'];
-  /** Text of the button that expands a long code block. Defaults to `'Show more'`. */
+  /**
+   * Text of the button that expands a long code block.
+   * @default 'Show more'
+   */
   codeSnippetShowMoreText?: SnippetArgs['showMoreText'];
-  /** The tooltip of a code block's copy button. Defaults to `'Copy code'`. */
+  /**
+   * The tooltip of a code block's copy button.
+   * @default 'Copy code'
+   */
   codeSnippetCopyButtonTooltipContent?: SnippetArgs['copyButtonTooltipContent'];
-  /** Feedback text shown after copying a code block. Defaults to `'Copied!'`. */
+  /**
+   * Feedback text shown after copying a code block.
+   * @default 'Copied!'
+   */
   codeSnippetFeedback?: SnippetArgs['feedback'];
-  /** How long that feedback stays, in milliseconds. Defaults to `2000`. */
+  /**
+   * How long that feedback stays, in milliseconds.
+   * @default 2000
+   */
   codeSnippetFeedbackTimeout?: SnippetArgs['feedbackTimeout'];
   /** Formats a code block's line count. Defaults to `${count} lines`. */
   codeSnippetGetLineCountText?: SnippetArgs['getLineCountText'];
-  /** Names a code block's content. Defaults to `'Code snippet'`. */
+  /**
+   * Names a code block's content.
+   * @default 'Code snippet'
+   */
   codeSnippetAriaLabelReadOnly?: SnippetArgs['ariaLabelReadOnly'];
-  /** Accepted for parity: a code block in markdown can't be edited. */
+  /**
+   * Accepted for parity: a code block in markdown can't be edited.
+   * @default 'Code editor'
+   */
   codeSnippetAriaLabelEditable?: SnippetArgs['ariaLabelEditable'];
 }
 

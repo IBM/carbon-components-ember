@@ -28,17 +28,29 @@ export interface FileUploadItemSignature {
   Element: HTMLDivElement;
   Args: {
     upload: FileUpload | FileAttachment | null;
-    /** Renders the chip without status or a remove button, for a file on an already-sent message. */
+    /**
+     * Renders the chip without status or a remove button, for a file on an already-sent message.
+     * @default false
+     */
     readOnly?: boolean;
-    /** Names the remove button when no `@removeFileNamedLabel` is given. */
+    /**
+     * Names the remove button when no `@removeFileNamedLabel` is given.
+     * @default 'Remove file'
+     */
     removeFileLabel?: string;
     /** The remove button's exact accessible name, which states the file's name. */
     removeFileNamedLabel?: string;
-    /** Names the progress while the file uploads. Defaults to `'Uploading file'`. */
+    /**
+     * Names the progress while the file uploads.
+     * @default 'Uploading file'
+     */
     uploadingFileLabel?: string;
     /** States the failure in the chip's accessible name, ahead of the upload's own error message. */
     errorDescription?: string;
-    /** Text shown when the file's name is not known. */
+    /**
+     * Text shown when the file's name is not known.
+     * @default 'Attachment'
+     */
     fallbackLabel?: string;
     /** Called with `{ fileId }` when the remove button is clicked. */
     onRemove?: (detail: FileRemoveEventDetail) => void;

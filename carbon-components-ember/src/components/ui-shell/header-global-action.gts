@@ -24,6 +24,10 @@ export interface HeaderGlobalActionSignature {
     isActive?: boolean;
     tooltipAlignment?: ButtonSignature['Args']['tooltipAlignment'];
     tooltipDropShadow?: ButtonSignature['Args']['tooltipDropShadow'];
+    /**
+     * Renders the button's tooltip in the high-contrast theme.
+     * @default true
+     */
     tooltipHighContrast?: ButtonSignature['Args']['tooltipHighContrast'];
   };
   Blocks: {

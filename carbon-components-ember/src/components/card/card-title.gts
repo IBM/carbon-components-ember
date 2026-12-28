@@ -12,9 +12,10 @@ export interface CardTitleSignature {
   Element: HTMLDivElement;
   Args: {
     /**
-     * The heading element the title renders, so assistive technology users
-     * can move between cards by heading. Pick the level that fits the page's
-     * headings. Defaults to `h2`.
+     * The heading element the title renders, so assistive technology users can
+     * move between cards by heading. Pick the level that fits the page's
+     * headings.
+     * @default 'h2'
      */
     as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
     /**
@@ -22,7 +23,10 @@ export interface CardTitleSignature {
      * number of lines.
      */
     titleTruncate?: boolean | number;
-    /** The widest a truncated title gets. Defaults to `100%`. */
+    /**
+     * The widest a truncated title gets.
+     * @default '100%'
+     */
     maxWidth?: string;
     /** A label above the title. */
     label?: string;

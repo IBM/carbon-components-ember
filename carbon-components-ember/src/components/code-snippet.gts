@@ -19,32 +19,43 @@ import type { PopoverAlignment } from './popover.gts';
 export interface CodeSnippetSignature {
   Element: HTMLDivElement | HTMLSpanElement | CopySignature['Element'];
   Args: {
-    /** The variant: `single` (one line, the default), `multi` or `inline`. */
+    /**
+     * The variant: `single` (one line), `multi` or `inline`.
+     * @default 'single'
+     */
     type?: 'single' | 'multi' | 'inline';
     /**
-     * How the copy button's tooltip aligns with it. Defaults to `'bottom'`. At
+     * How the copy button's tooltip aligns with it. At
      * the edge of a Modal, which would cut it off, use `'bottom-end'`.
+     * @default 'bottom'
      */
     align?: PopoverAlignment;
     /** **Experimental**: keeps the copy button's tooltip in view. */
     autoAlign?: boolean;
     /**
      * Labels the code's textbox, or an inline snippet's copy button.
-     * Defaults to `'Copy to clipboard'`, as in Carbon React.
+     * @default 'Copy to clipboard'
      */
     ariaLabel?: string;
     /**
      * The copy button's label and tooltip, except on an inline snippet, which
-     * `@ariaLabel` labels. Defaults to `'Copy to clipboard'`.
+     * `@ariaLabel` labels.
+     * @default 'Copy to clipboard'
      */
     copyButtonDescription?: string;
     /** The text to copy, instead of the code's. */
     copyText?: string;
     /** Disables the copy and Show more buttons, and takes the code out of the tab order. */
     disabled?: boolean;
-    /** Shown once the code is copied. Defaults to `'Copied!'`. */
+    /**
+     * Shown once the code is copied.
+     * @default 'Copied!'
+     */
     feedback?: string;
-    /** How long the feedback shows, in milliseconds. Defaults to `2000`. */
+    /**
+     * How long the feedback shows, in milliseconds.
+     * @default 2000
+     */
     feedbackTimeout?: number;
     /** Leaves out the copy button. */
     hideCopyButton?: boolean;
@@ -53,26 +64,42 @@ export interface CodeSnippetSignature {
      * default skips the feedback.
      */
     onClick?: (event: MouseEvent) => void;
-    /** Wraps long lines instead of scrolling them. */
+    /**
+     * Wraps long lines instead of scrolling them.
+     * @default false
+     */
     wrapText?: boolean;
     /**
      * The most rows a collapsed multi-line snippet shows; longer code gets
-     * a Show more button. `0` removes the limit. Defaults to `15`.
+     * a Show more button. `0` removes the limit.
+     * @default 15
      */
     maxCollapsedNumberOfRows?: number;
     /**
      * The most rows an expanded multi-line snippet shows; at or below
-     * `@maxCollapsedNumberOfRows`, there's no Show more. Defaults to `0`, no
-     * limit.
+     * `@maxCollapsedNumberOfRows`, there's no Show more. `0` is no limit.
+     * @default 0
      */
     maxExpandedNumberOfRows?: number;
-    /** The fewest rows a collapsed multi-line snippet takes. Defaults to `3`. */
+    /**
+     * The fewest rows a collapsed multi-line snippet takes.
+     * @default 3
+     */
     minCollapsedNumberOfRows?: number;
-    /** The fewest rows an expanded multi-line snippet takes. Defaults to `16`. */
+    /**
+     * The fewest rows an expanded multi-line snippet takes.
+     * @default 16
+     */
     minExpandedNumberOfRows?: number;
-    /** The Show more button's text while collapsed. Defaults to `'Show more'`. */
+    /**
+     * The Show more button's text while collapsed.
+     * @default 'Show more'
+     */
     showMoreText?: string;
-    /** The Show more button's text while expanded. Defaults to `'Show less'`. */
+    /**
+     * The Show more button's text while expanded.
+     * @default 'Show less'
+     */
     showLessText?: string;
   };
   Blocks: {

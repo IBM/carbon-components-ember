@@ -19,7 +19,10 @@ export interface FileUploaderButtonSignature {
   Args: {
     /** Specify the types of files that this input should be able to receive */
     accept?: string[];
-    /** Specify the type of underlying button */
+    /**
+     * Specify the type of underlying button
+     * @default 'primary'
+     */
     buttonKind?:
       | 'primary'
       | 'secondary'
@@ -29,15 +32,27 @@ export interface FileUploaderButtonSignature {
       | 'danger--ghost'
       | 'danger--tertiary'
       | 'tertiary';
-    /** Specify whether file input is disabled */
+    /**
+     * Specify whether file input is disabled
+     * @default false
+     */
     disabled?: boolean;
-    /** Specify whether you want to disable any updates to the button's label */
+    /**
+     * Specify whether you want to disable any updates to the button's label
+     * @default false
+     */
     disableLabelChanges?: boolean;
     /** Provide a unique id for the underlying `<input>` node */
     id?: string;
-    /** Provide the label text to be read by screen readers when interacting with this control */
+    /**
+     * Provide the label text to be read by screen readers when interacting with this control
+     * @default 'Add file'
+     */
     labelText?: string;
-    /** Specify if the component should accept multiple files to upload */
+    /**
+     * Specify if the component should accept multiple files to upload
+     * @default false
+     */
     multiple?: boolean;
     /** Provide a name for the underlying `<input>` node */
     name?: string;
