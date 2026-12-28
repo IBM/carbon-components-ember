@@ -56,6 +56,12 @@ module('Integration | Component | ai-chat/Launcher', (hooks) => {
     assert.dom('.cds-aichat-launcher__icon-holder svg').doesNotExist();
   });
 
+  test("its tooltip stays in view in the page's corner", async function (assert) {
+    await render(<template><Launcher @closedLabel="Open chat" /></template>);
+
+    assert.dom('.cds--tooltip').hasClass('cds--autoalign');
+  });
+
   test('it calls @onToggle when clicked', async function (assert) {
     let calls = 0;
     const onToggle = () => calls++;

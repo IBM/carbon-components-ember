@@ -15,6 +15,7 @@ import ChevronLeft from '../icons/chevron-left.ts';
 import ChevronRight from '../icons/chevron-right.ts';
 import watchChildren from '../../modifiers/watch-children.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './carousel.scss';
 
 import type {
@@ -25,9 +26,9 @@ import type {
 export interface CarouselSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Tooltip/assistive text for the "next" button. */
+    /** Names the next button. Defaults to "Go to next slide." */
     nextBtnText?: string;
-    /** Tooltip/assistive text for the "previous" button. */
+    /** Names the previous button. Defaults to "Go to previous slide." */
     previousBtnText?: string;
     /**
      * The view to show, moved to without reporting it through `@onChange`. It
@@ -97,6 +98,12 @@ export default class Carousel extends Component<CarouselSignature> {
 
   carousel?: InitCarousel;
 
+  // What upstream's chat names them.
+  defaultText = textDefaults(this, 'ai-chat.carousel', {
+    'next-btn-text': 'Go to next slide.',
+    'previous-btn-text': 'Go to previous slide.',
+  });
+
   // Plain fields, read only when the user or a `@currentIndex` change moves
   // the carousel. While a programmatic move steps through slides, their ends
   // fire no `@onChange`; `pendingIndex` holds the end still due for the move.
@@ -121,6 +128,14 @@ export default class Carousel extends Component<CarouselSignature> {
 
   get displayLastIndex() {
     return this.lastIndex + 1;
+  }
+
+  get nextBtnText() {
+    return this.args.nextBtnText ?? this.defaultText('next-btn-text');
+  }
+
+  get previousBtnText() {
+    return this.args.previousBtnText ?? this.defaultText('previous-btn-text');
   }
 
   handleViewChangeEnd = (data: CarouselResponse) => {
@@ -464,7 +479,8 @@ export default class Carousel extends Component<CarouselSignature> {
         <Button
           @kind="ghost"
           @hasIconOnly={{true}}
-          @iconDescription={{@previousBtnText}}
+          @iconDescription={{this.previousBtnText}}
+          @autoAlign={{true}}
           @size="sm"
           @tooltipPosition="bottom"
           @tooltipAlignment="start"
@@ -481,7 +497,8 @@ export default class Carousel extends Component<CarouselSignature> {
         <Button
           @kind="ghost"
           @hasIconOnly={{true}}
-          @iconDescription={{@nextBtnText}}
+          @iconDescription={{this.nextBtnText}}
+          @autoAlign={{true}}
           @size="sm"
           @tooltipPosition="bottom"
           @tooltipAlignment="start"

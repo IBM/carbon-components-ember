@@ -37,7 +37,10 @@ export interface FeedbackButtonsSignature {
     positiveLabel?: string;
     /** Defaults to `'Bad response'`. */
     negativeLabel?: string;
-    /** ID prefix used to build `aria-controls` for each button's own details panel. */
+    /**
+     * Starts the ids of the details panels, for the `aria-controls` of the
+     * button that has one: `<panelId>-feedback-positive` and `-negative`.
+     */
     panelId?: string;
     /** Called with `true` for the thumbs-up button, `false` for thumbs-down. */
     onClick?: (isPositive: boolean) => void;
@@ -59,13 +62,13 @@ export default class FeedbackButtons extends Component<FeedbackButtonsSignature>
   });
 
   get positiveControls() {
-    return this.args.panelId
+    return this.args.panelId && this.args.hasPositiveDetails
       ? `${this.args.panelId}-feedback-positive`
       : undefined;
   }
 
   get negativeControls() {
-    return this.args.panelId
+    return this.args.panelId && this.args.hasNegativeDetails
       ? `${this.args.panelId}-feedback-negative`
       : undefined;
   }

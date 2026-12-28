@@ -48,6 +48,31 @@ const PERSISTENCE_KEY = 'storybook:ai-chat/session-shell/with-persistence';
 let renderCount = 0;
 const uniqueId = (prefix: string) => `${prefix}-${++renderCount}`;
 
+interface PastChat extends SessionShellHistoryItem {
+  messages: ChatMessage[];
+}
+
+const pastChat = (id: string, name: string, texts: string[]): PastChat => ({
+  id,
+  name,
+  messages: texts.map((text, index) => ({
+    id: `${id}-${index}`,
+    role: index % 2 ? 'assistant' : 'user',
+    text,
+  })),
+});
+
+const PAST_CHATS = [
+  pastChat('trip', 'Trip planning', [
+    'What should I see in Porto?',
+    'The Ribeira district, the Livraria Lello and the Dom Luís I Bridge.',
+  ]),
+  pastChat('recipe', 'Recipe ideas', [
+    'What can I cook with leeks?',
+    'A leek and potato soup, or a quiche.',
+  ]),
+];
+
 interface HostArgs {
   instanceId: string;
   persistenceKey?: string;
@@ -63,17 +88,14 @@ interface HostArgs {
  * Plays the host application's part: listens for the session's `'send'`
  * event and streams a simulated reply back through `receive()`/
  * `appendChunk()`/`finalizeStreaming()`, checking `getAbortSignal()` between
- * chunks so the stop button (`cancelStreaming()`) breaks the loop. Also
- * owns the history panel's item list, which is host data.
+ * chunks so the stop button (`cancelStreaming()`) breaks the loop. Also keeps
+ * the past chats, which is the host's part too.
  */
 class SessionShellHost extends Component<{ Args: HostArgs }> {
   @service('carbon.ai-chat-session') declare sessions: ChatSessionService;
 
-  @tracked historyItems: SessionShellHistoryItem[] = [
-    { id: 'trip', name: 'Trip planning' },
-    { id: 'recipe', name: 'Recipe ideas' },
-  ];
-  @tracked selectedHistoryItemId?: string;
+  @tracked chats = PAST_CHATS;
+  @tracked chatId?: string;
 
   session: ChatSession;
 
@@ -131,18 +153,54 @@ class SessionShellHost extends Component<{ Args: HostArgs }> {
     this.session.finalizeStreaming(response.id);
   }
 
-  selectHistoryItem = (id: string) => {
-    this.selectedHistoryItemId = id;
+  // Before another chat takes its place.
+  keepChat() {
+    this.session.cancelStreaming();
+
+    const { messages } = this.session;
+    const question = messages.find(({ role }) => role === 'user');
+    // By its first message, as a session restored after a reload has no id.
+    const kept = this.chats.find(
+      (chat) => chat.messages[0]?.id === messages[0]?.id,
+    );
+
+    if (kept) {
+      this.chats = this.chats.map((chat) =>
+        chat === kept ? { ...chat, messages } : chat,
+      );
+    } else if (question) {
+      this.chats = [
+        { id: question.id, name: question.text, messages },
+        ...this.chats,
+      ];
+    }
+  }
+
+  selectChat = (id: string) => {
+    this.keepChat();
+    this.chatId = id;
+    this.session.load(this.chats.find((chat) => chat.id === id)!.messages);
   };
 
-  renameHistoryItem = (id: string, name: string) => {
-    this.historyItems = this.historyItems.map((item) =>
-      item.id === id ? { ...item, name } : item,
+  startChat = () => {
+    this.keepChat();
+    this.chatId = undefined;
+    this.session.restart();
+  };
+
+  renameChat = (id: string, name: string) => {
+    this.chats = this.chats.map((chat) =>
+      chat.id === id ? { ...chat, name } : chat,
     );
   };
 
-  deleteHistoryItem = (id: string) => {
-    this.historyItems = this.historyItems.filter((item) => item.id !== id);
+  deleteChat = (id: string) => {
+    this.chats = this.chats.filter((chat) => chat.id !== id);
+
+    if (id === this.chatId) {
+      this.chatId = undefined;
+      this.session.restart();
+    }
   };
 
   <template>
@@ -152,11 +210,12 @@ class SessionShellHost extends Component<{ Args: HostArgs }> {
         @aiEnabled={{@aiEnabled}}
         @closedLabel={{@closedLabel}}
         @messagesAriaLabel={{@messagesAriaLabel}}
-        @historyItems={{this.historyItems}}
-        @selectedHistoryItemId={{this.selectedHistoryItemId}}
-        @onHistoryItemSelect={{this.selectHistoryItem}}
-        @onHistoryItemRename={{this.renameHistoryItem}}
-        @onHistoryItemDelete={{this.deleteHistoryItem}}
+        @historyItems={{this.chats}}
+        @selectedHistoryItemId={{this.chatId}}
+        @onHistoryItemSelect={{this.selectChat}}
+        @onHistoryItemRename={{this.renameChat}}
+        @onHistoryItemDelete={{this.deleteChat}}
+        @onNewChat={{this.startChat}}
       />
     {{else}}
       <SessionShell
@@ -195,6 +254,9 @@ class CustomContentHost extends SessionShellHost {
       @closedLabel={{@closedLabel}}
       @messagesAriaLabel={{@messagesAriaLabel}}
     >
+      <:header as |Header|>
+        <Header @headerTitle="Travel" @headerName="desk" />
+      </:header>
       <:homeScreen as |send|>
         <div class="ai-chat-session-shell-story__home-screen">
           <h2>Where to next?</h2>
@@ -236,7 +298,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`SessionShell` is a whole chat: this addon's `Launcher`, `ChatShell`, `MessagesShell` and `PromptLine`, wired to the `carbon.ai-chat-session` service, which holds the messages and whether the chat is open. Give each chat an `@instanceId` when a page has more than one.\n\nYour app writes the replies, as with upstream's `customSendMessage`: listen for the session's `send` event, then call `receive()`, `appendChunk()` as text arrives, and `finalizeStreaming()`. Check `getAbortSignal()` between chunks, so the stop button also stops your reply. These stories simulate one.\n\nAn answer is Markdown. To show more in one, such as a card, reasoning steps or feedback buttons, draw the messages in the `message` block, and greet the user in the `homeScreen` block. Screen readers hear each answer once it's done, and the arrow keys move between the messages.\n\n`@historyItems` fills the chat history panel, and the `history` block replaces it. The `workspace` block is yours to fill, and the session's `toggleWorkspace()` shows it. Call the session's `enablePersistence()` to restore the conversation when the page reloads. It covers the core of `@carbon/ai-chat`'s React app shell: there are no custom panels and no handing over to a human agent.",
+          "`SessionShell` is a whole chat: this addon's `Launcher`, `ChatShell`, `MessagesShell` and `PromptLine`, wired to the `carbon.ai-chat-session` service, which holds the messages and whether the chat is open. Give each chat an `@instanceId` when a page has more than one.\n\nYour app writes the replies, as with upstream's `customSendMessage`: listen for the session's `send` event, then call `receive()`, `appendChunk()` as text arrives, and `finalizeStreaming()`. Check `getAbortSignal()` between chunks, so the stop button also stops your reply. These stories simulate one.\n\nAn answer is Markdown. To show more in one, such as a card, reasoning steps or feedback buttons, draw the messages in the `message` block. Greet the user in the `homeScreen` block, and give the chat a title in the `header` block, whose `<Header />` is a `ChatHeader` with the shell's own buttons. Screen readers hear each answer once it's done, and the arrow keys move between the messages.\n\nYour app keeps the past chats, and `@historyItems` lists them in the history, which a chat has only with it or a `history` block of your own. Show the chat a user selects with the session's `load()`, and take `@onNewChat` to keep the current one before you `restart()`. The `workspace` block is yours to fill, and the session's `toggleWorkspace()` shows it. Call the session's `enablePersistence()` to restore the conversation when the page reloads. It covers the core of `@carbon/ai-chat`'s React app shell: there are no custom panels and no handing over to a human agent.",
       },
     },
   },
@@ -291,6 +353,39 @@ Default.test(
     await waitFor(() => expect(canvas.getByText(REPLY)).toBeInTheDocument(), {
       timeout: 5000,
     });
+  },
+);
+
+Default.test(
+  'keeps the chat, and shows it again from the history',
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open chat' }));
+    await userEvent.type(
+      await canvas.findByPlaceholderText('Type a message…'),
+      'Plan a trip to Lisbon{Enter}',
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Chat history' }));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Recipe ideas' }),
+    );
+    await expect(
+      await canvas.findByText('A leek and potato soup, or a quiche.'),
+    ).toBeVisible();
+    await expect(canvas.queryByText('Hello! How can I help?')).toBeNull();
+
+    // On a narrow page, selecting a chat closed the history.
+    if (!canvas.queryByRole('button', { name: 'Plan a trip to Lisbon' })) {
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Chat history' }),
+      );
+    }
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Plan a trip to Lisbon' }),
+    );
+    await expect(
+      await canvas.findByText('Hello! How can I help?'),
+    ).toBeVisible();
   },
 );
 
@@ -404,7 +499,7 @@ export const CustomContent = meta.story({
     docs: {
       description: {
         story:
-          'The `homeScreen` block shows until the first message, and yields a function that sends a prompt. The `message` block draws each message: `<Message />` as it would be without the block, and its own blocks replace the text or add to it. Here, a finished answer gets `FeedbackButtons` in the `footer`.',
+          'The `header` block gives the chat a title, before its close button. The `homeScreen` block shows until the first message, and yields a function that sends a prompt. The `message` block draws each message: `<Message />` as it would be without the block, and its own blocks replace the text or add to it. Here, a finished answer gets `FeedbackButtons` in the `footer`.',
       },
     },
   },

@@ -109,6 +109,7 @@ export default class Launcher extends Component<LauncherSignature> {
       <Tooltip
         @label={{this.ariaLabel}}
         @align={{@tooltipPosition}}
+        @autoAlign={{true}}
         as |trigger|
       >
         <button

@@ -9,16 +9,18 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
 import { guidFor } from '@ember/object/internals';
+import { renderSettled } from '@ember/renderer';
 import { service } from '@ember/service';
 import { waitForPromise } from '@ember/test-waiters';
 import { modifier } from 'ember-modifier';
-import Button from '../button.gts';
 import { Announcer } from './-announcer.ts';
 import { fitsHistory, observeShellWidths } from './-chat-shell-layout.ts';
 import { loadCodeMirrorRuntime } from './-code-snippet/codemirror-loader.ts';
+import SessionShellActions from './-session-shell-actions.gts';
 import SessionShellHistory from './-session-shell-history.gts';
 import SessionShellMessage from './-session-shell-message.gts';
 import { spokenText } from './-spoken-text.ts';
+import ChatHeader from './chat-header.gts';
 import ChatPanel from './chat-panel.gts';
 import ChatShell from './chat-shell.gts';
 import InputSendControl from './input-send-control.gts';
@@ -26,8 +28,6 @@ import Launcher from './launcher.gts';
 import MessagesShell from './messages-shell.gts';
 import PromptLine from './prompt-line.gts';
 import PromptLineShell from './prompt-line-shell.gts';
-import Close from '../icons/close.ts';
-import RecentlyViewed from '../icons/recently-viewed.ts';
 import captureElement from '../../modifiers/capture-element.ts';
 import { hasFocus, keepFocus } from '../../utils/keep-focus.ts';
 import { stopKey } from '../../utils/keyboard.ts';
@@ -76,22 +76,38 @@ export interface SessionShellSignature {
      */
     instanceId?: string;
     /**
-     * The past chats the history panel lists. The app keeps them, not the
-     * session.
+     * The past chats the history lists, which the app keeps, not the session.
+     * Without them, not even an empty array, or a `history` block, there's no
+     * history and no button for it.
      */
     historyItems?: SessionShellHistoryItem[];
     /** Id of the currently-selected history item. */
     selectedHistoryItemId?: string;
-    /** Called with the item's id when a chat in the history is selected. */
+    /**
+     * Called with the item's id when a chat in the history is selected. Show it
+     * with the session's `load()`.
+     */
     onHistoryItemSelect?: (id: string) => void;
     /** Called with the item's id and the new name when a chat in the history is renamed. */
     onHistoryItemRename?: (id: string, name: string) => void;
     /** Called with the item's id when deleting a chat in the history is confirmed. */
     onHistoryItemDelete?: (id: string) => void;
+    /**
+     * Called when the history's New chat button is clicked, in place of
+     * restarting the session, so the app can keep the chat first.
+     */
+    onNewChat?: () => void;
   };
   Blocks: {
-    /** Shell header content, shown only while open. */
-    header: [];
+    /**
+     * The header, shown while open. `<Header />` is a `ChatHeader` with the
+     * history and close buttons at its end, which is also what shows without
+     * the block. Anything else needs its own way to close the chat: the
+     * session's `toggleOpen()`.
+     */
+    header: [
+      Header: WithBoundArgs<typeof ChatHeader, 'overflow' | 'windowActions'>,
+    ];
     /**
      * Shown in place of the messages while there are none, as upstream's home
      * screen: a greeting, or prompts to start with. `send` sends one and
@@ -302,16 +318,21 @@ export default class SessionShell extends Component<SessionShellSignature> {
   #focusInput() {
     // A read-only chat's can't take it.
     if (this.session.isReadonly) {
-      this.#historyButton?.focus();
+      (this.#button('history') ?? this.#button('close'))?.focus();
     } else {
       this.#promptLine?.focus();
     }
   }
 
-  get #historyButton() {
+  #button(name: 'close' | 'history') {
     return this.#element?.querySelector<HTMLElement>(
-      '.cds-aichat-session-shell__history-button',
+      `.cds-aichat-session-shell__${name}-button`,
     );
+  }
+
+  // A `history` block also makes one, which only the template can tell.
+  get hasHistoryItems() {
+    return this.args.historyItems !== undefined;
   }
 
   open = (): void => {
@@ -358,12 +379,38 @@ export default class SessionShell extends Component<SessionShellSignature> {
   // Only called while the history shows, so toggling closes it. Unlike setting
   // `showHistory`, that emits the change and persists it.
   closeHistory = (): void => {
-    this.keepFocus(this.session.toggleHistory, () => this.#historyButton);
+    this.keepFocus(this.session.toggleHistory, () => this.#button('history'));
+  };
+
+  // For a panel the history button didn't open, such as one restored with the
+  // session.
+  focusHistoryButton = (): void => {
+    this.#button('history')?.focus();
+  };
+
+  // As in upstream's demo, a panel closes to show the chat, and a history
+  // beside it stays.
+  selectChat = (id: string): void => {
+    this.args.onHistoryItemSelect?.(id);
+
+    if (this.isHistoryInPanel) {
+      this.closeHistory();
+    }
   };
 
   newChat = (): void => {
-    this.session.restart();
-    this.closeHistory();
+    if (this.args.onNewChat) {
+      this.args.onNewChat();
+    } else {
+      this.session.restart();
+    }
+
+    if (this.isHistoryInPanel) {
+      this.session.toggleHistory();
+    }
+
+    // Rendered, as the input can't take the focus while the panel covers it.
+    void waitForPromise(renderSettled().then(() => this.#focusInput()));
   };
 
   <template>
@@ -379,172 +426,167 @@ export default class SessionShell extends Component<SessionShellSignature> {
         >{{announcement}}</div>
       {{/each}}
       {{#if this.session.open}}
-        <ChatShell
-          @aiEnabled={{@aiEnabled}}
-          @showFrame={{@showFrame}}
-          @cornerAll={{@cornerAll}}
-          @contentMaxWidth={{true}}
-          @showHistory={{this.session.showHistory}}
-          @showWorkspace={{this.session.showWorkspace}}
-          @messagesAriaLabel={{@messagesAriaLabel}}
-          @historyShownAnnouncement=""
-          @historyHiddenAnnouncement=""
-          {{this.observeHistoryFit}}
-        >
-          <:header>
-            <div class="cds-aichat-session-shell__header">
-              <div class="cds-aichat-session-shell__header-content">
-                {{~yield to="header"~}}
+        {{#let (or (has-block "history") this.hasHistoryItems) as |hasHistory|}}
+          <ChatShell
+            @aiEnabled={{@aiEnabled}}
+            @showFrame={{@showFrame}}
+            @cornerAll={{@cornerAll}}
+            @contentMaxWidth={{true}}
+            @showHistory={{and hasHistory this.session.showHistory}}
+            @showWorkspace={{this.session.showWorkspace}}
+            @messagesAriaLabel={{@messagesAriaLabel}}
+            @historyShownAnnouncement=""
+            @historyHiddenAnnouncement=""
+            @onPanelFocusFallback={{this.focusHistoryButton}}
+            {{this.observeHistoryFit}}
+          >
+            <:header>
+              {{~#let
+                (component
+                  ChatHeader
+                  overflow=true
+                  windowActions=(component
+                    SessionShellActions shell=this hasHistory=hasHistory
+                  )
+                )
+                as |Header|
+              ~}}
+                {{~#if (has-block "header")~}}
+                  {{~yield Header to="header"~}}
+                {{~else~}}
+                  <Header />
+                {{~/if~}}
+              {{~/let~}}
+            </:header>
+            <:history>
+              {{#if (has-block "history")}}
+                {{yield to="history"}}
+              {{else}}
+                <SessionShellHistory @shell={{this}} />
+              {{/if}}
+            </:history>
+            <:workspace>{{yield to="workspace"}}</:workspace>
+            <:messages>
+              {{#if
+                (and
+                  (has-block "homeScreen") (not this.session.messages.length)
+                )
+              }}
+                <div class="cds-aichat-session-shell__home-screen">
+                  {{~yield this.sendPrompt to="homeScreen"~}}
+                </div>
+              {{else}}
+                <MessagesShell
+                  @scrollDownButtonLabel={{this.defaultText "scroll-to-bottom"}}
+                  as |row|
+                >
+                  {{#each this.session.messages key="id" as |message|}}
+                    <div
+                      id="{{this.id}}-{{message.id}}"
+                      class="cds-aichat-session-shell__message cds-aichat-session-shell__message--{{message.role}}"
+                      {{row
+                        messageId=message.id
+                        pinnable=(eq message.role "user")
+                        response=(eq message.role "assistant")
+                        streaming=message.streaming
+                      }}
+                      {{this.announceAnswer message}}
+                    >
+                      <button
+                        type="button"
+                        class="cds-aichat-session-shell__message-handle cds--visually-hidden"
+                        tabindex={{if (eq message this.newestMessage) "0" "-1"}}
+                        aria-label={{this.said message}}
+                        aria-describedby="{{this.id}}-{{message.id}}-content"
+                        {{on "click" (fn this.readAloud message)}}
+                        {{on "keydown" this.moveFromMessage}}
+                      ></button>
+                      {{#let
+                        (component
+                          SessionShellMessage
+                          message=message
+                          contentId=(concat this.id "-" message.id "-content")
+                          assistantName=this.assistantName
+                          assistantAvatarUrl=@assistantAvatarUrl
+                        )
+                        as |Message|
+                      }}
+                        {{#if (has-block "message")}}
+                          {{yield message Message to="message"}}
+                        {{else}}
+                          <Message />
+                        {{/if}}
+                      {{/let}}
+                    </div>
+                  {{/each}}
+                </MessagesShell>
+              {{/if}}
+            </:messages>
+            <:input>
+              <div class="cds-aichat-session-shell__input">
+                <PromptLineShell
+                  @rounded={{true}}
+                  @disabled={{this.session.isReadonly}}
+                >
+                  <:editor>
+                    <PromptLine
+                      @content={{this.session.draft}}
+                      @placeholder={{this.defaultText "placeholder"}}
+                      @disabled={{this.session.isReadonly}}
+                      @onChange={{this.session.setDraft}}
+                      @onSendIntent={{this.session.send}}
+                      @onReady={{this.setPromptLine}}
+                    />
+                  </:editor>
+                  <:sendControl>
+                    <InputSendControl
+                      @hasValidInput={{this.hasDraft}}
+                      @disabled={{this.session.isReadonly}}
+                      @isStopStreamingButtonVisible={{this.session.isStreaming}}
+                      @onSend={{this.sendMessage}}
+                      @onStopStreaming={{this.stopStreaming}}
+                    />
+                  </:sendControl>
+                </PromptLineShell>
               </div>
-              <Button
-                @kind="ghost"
-                @hasIconOnly={{true}}
-                @autoAlign={{true}}
-                @size="sm"
-                @iconDescription={{this.defaultText "chat-history"}}
-                class="cds-aichat-session-shell__history-button"
-                {{on "click" this.session.toggleHistory}}
-              >
-                <RecentlyViewed @size="16" />
-              </Button>
-              <Button
-                @kind="ghost"
-                @hasIconOnly={{true}}
-                @autoAlign={{true}}
-                @size="sm"
-                @iconDescription={{this.defaultText "close-chat"}}
-                {{on "click" this.close}}
-              >
-                <Close @size="16" />
-              </Button>
-            </div>
-          </:header>
-          <:history>
-            {{#if (has-block "history")}}
-              {{yield to="history"}}
-            {{else}}
-              <SessionShellHistory @shell={{this}} />
-            {{/if}}
-          </:history>
-          <:workspace>{{yield to="workspace"}}</:workspace>
-          <:messages>
-            {{#if
-              (and (has-block "homeScreen") (not this.session.messages.length))
-            }}
-              <div class="cds-aichat-session-shell__home-screen">
-                {{~yield this.sendPrompt to="homeScreen"~}}
-              </div>
-            {{else}}
-              <MessagesShell
-                @scrollDownButtonLabel={{this.defaultText "scroll-to-bottom"}}
-                as |row|
-              >
-                {{#each this.session.messages key="id" as |message|}}
-                  <div
-                    id="{{this.id}}-{{message.id}}"
-                    class="cds-aichat-session-shell__message cds-aichat-session-shell__message--{{message.role}}"
-                    {{row
-                      messageId=message.id
-                      pinnable=(eq message.role "user")
-                      response=(eq message.role "assistant")
-                      streaming=message.streaming
-                    }}
-                    {{this.announceAnswer message}}
-                  >
-                    <button
-                      type="button"
-                      class="cds-aichat-session-shell__message-handle cds--visually-hidden"
-                      tabindex={{if (eq message this.newestMessage) "0" "-1"}}
-                      aria-label={{this.said message}}
-                      aria-describedby="{{this.id}}-{{message.id}}-content"
-                      {{on "click" (fn this.readAloud message)}}
-                      {{on "keydown" this.moveFromMessage}}
-                    ></button>
-                    {{#let
-                      (component
-                        SessionShellMessage
-                        message=message
-                        contentId=(concat this.id "-" message.id "-content")
-                        assistantName=this.assistantName
-                        assistantAvatarUrl=@assistantAvatarUrl
-                      )
-                      as |Message|
-                    }}
-                      {{#if (has-block "message")}}
-                        {{yield message Message to="message"}}
-                      {{else}}
-                        <Message />
-                      {{/if}}
-                    {{/let}}
-                  </div>
-                {{/each}}
-              </MessagesShell>
-            {{/if}}
-          </:messages>
-          <:input>
-            <div class="cds-aichat-session-shell__input">
-              <PromptLineShell
-                @rounded={{true}}
-                @disabled={{this.session.isReadonly}}
-              >
-                <:editor>
-                  <PromptLine
-                    @content={{this.session.draft}}
-                    @placeholder={{this.defaultText "placeholder"}}
-                    @disabled={{this.session.isReadonly}}
-                    @onChange={{this.session.setDraft}}
-                    @onSendIntent={{this.session.send}}
-                    @onReady={{this.setPromptLine}}
-                  />
-                </:editor>
-                <:sendControl>
-                  <InputSendControl
-                    @hasValidInput={{this.hasDraft}}
-                    @disabled={{this.session.isReadonly}}
-                    @isStopStreamingButtonVisible={{this.session.isStreaming}}
-                    @onSend={{this.sendMessage}}
-                    @onStopStreaming={{this.stopStreaming}}
-                  />
-                </:sendControl>
-              </PromptLineShell>
-            </div>
-          </:input>
-          <:panels>
-            {{#if this.isHistoryMeasured}}
-              <ChatPanel
-                @open={{and this.isHistoryInPanel this.session.showHistory}}
-                @fullWidth={{true}}
-                @noScroll={{true}}
-                @showChatHeader={{true}}
-                @bodyNoPadding={{true}}
-                @aiEnabled={{@aiEnabled}}
-                @animationOnOpen="slide-in-from-start"
-                @animationOnClose={{if
-                  this.isHistoryInPanel
-                  "slide-out-to-start"
-                }}
-                @panelAriaLabel={{this.defaultText "chat-history"}}
-                @onOpenStart={{this.historyPanelOpening}}
-                @onCloseEnd={{this.historyPanelClosed}}
-              >
-                <:body>
-                  {{#if
-                    (and
-                      this.isHistoryInPanel
-                      (or this.session.showHistory this.isHistoryPanelShown)
-                    )
+            </:input>
+            <:panels>
+              {{#if (and hasHistory this.isHistoryMeasured)}}
+                <ChatPanel
+                  @open={{and this.isHistoryInPanel this.session.showHistory}}
+                  @fullWidth={{true}}
+                  @noScroll={{true}}
+                  @showChatHeader={{true}}
+                  @bodyNoPadding={{true}}
+                  @aiEnabled={{@aiEnabled}}
+                  @animationOnOpen="slide-in-from-start"
+                  @animationOnClose={{if
+                    this.isHistoryInPanel
+                    "slide-out-to-start"
                   }}
-                    {{#if (has-block "history")}}
-                      {{yield to="history"}}
-                    {{else}}
-                      <SessionShellHistory @shell={{this}} />
+                  @panelAriaLabel={{this.defaultText "chat-history"}}
+                  @onOpenStart={{this.historyPanelOpening}}
+                  @onCloseEnd={{this.historyPanelClosed}}
+                >
+                  <:body>
+                    {{#if
+                      (and
+                        this.isHistoryInPanel
+                        (or this.session.showHistory this.isHistoryPanelShown)
+                      )
+                    }}
+                      {{#if (has-block "history")}}
+                        {{yield to="history"}}
+                      {{else}}
+                        <SessionShellHistory @shell={{this}} />
+                      {{/if}}
                     {{/if}}
-                  {{/if}}
-                </:body>
-              </ChatPanel>
-            {{/if}}
-          </:panels>
-        </ChatShell>
+                  </:body>
+                </ChatPanel>
+              {{/if}}
+            </:panels>
+          </ChatShell>
+        {{/let}}
       {{else}}
         <Launcher
           @aiEnabled={{@aiEnabled}}

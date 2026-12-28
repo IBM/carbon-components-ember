@@ -189,7 +189,7 @@ export default class Feedback extends Component<FeedbackSignature> {
           </Button>
         </div>
         <div class="cds-aichat-feedback__title-row">
-          <div class="cds-aichat-feedback__title">
+          <div id="{{this.id}}-title" class="cds-aichat-feedback__title">
             {{~or @title (this.defaultText "title")~}}
           </div>
         </div>
@@ -235,6 +235,7 @@ export default class Feedback extends Component<FeedbackSignature> {
                     (this.defaultText "placeholder")
                   }}
                   rows="3"
+                  aria-labelledby="{{this.id}}-title"
                   maxlength={{@maxLength}}
                   {{on "input" this.handleTextInput}}
                 />

@@ -261,6 +261,39 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     );
   });
 
+  test('load() shows a past chat in place of the current one', function (assert) {
+    const session = getService(this);
+    const { id } = session.receive('', { streaming: true });
+    const signal = session.getAbortSignal(id);
+    const number = Number(id.split('-').at(-1));
+    // As one saved after more messages, in an earlier page load, would have.
+    const lastId = id.replace(/\d+$/, String(number + 10));
+
+    session.draft = 'Not sent';
+    session.load([
+      { id: 'a', role: 'user', text: 'Hi' },
+      { id: lastId, role: 'assistant', text: 'Hel', streaming: true },
+    ]);
+
+    assert.true(signal?.aborted, "the current chat's answer stops");
+    assert.deepEqual(
+      session.messages.map(({ text }) => text),
+      ['Hi', 'Hel'],
+    );
+    assert.false(session.isStreaming, 'nothing would finish its answer');
+    assert.strictEqual(session.draft, '');
+    assert.false(session.takeUnannounced(lastId), "it isn't news");
+    assert.notStrictEqual(
+      session.send('Next')?.id,
+      lastId,
+      'a new message has an id of its own',
+    );
+    assert.strictEqual(
+      session.messages.at(-1)?.id.endsWith(String(number + 11)),
+      true,
+    );
+  });
+
   test('toggleOpen()/toggleHistory()/toggleWorkspace() flip their own flag independently', function (assert) {
     const session = getService(this);
 
@@ -548,6 +581,25 @@ module('Unit | Service | ai-chat-session', function (hooks) {
 
       assert.false(restored);
       assert.strictEqual(session.messages.length, 0);
+    });
+
+    test('stored messages of another shape are discarded, and a reply goes on', function (assert) {
+      const session = getService(this);
+      const { id } = session.receive('', { streaming: true });
+
+      for (const messages of [{}, [null]]) {
+        const storage = createFakeStorage();
+
+        storage.setItem(
+          'carbon-ai-chat-session',
+          JSON.stringify({ version: 1, messages }),
+        );
+        assert.false(session.enablePersistence(storage));
+      }
+
+      session.appendChunk(id, 'Hello');
+      assert.true(session.isStreaming);
+      assert.strictEqual(session.messages[0]?.text, 'Hello');
     });
 
     test('restoring an id already used by the current counter does not collide with a later send()', function (assert) {

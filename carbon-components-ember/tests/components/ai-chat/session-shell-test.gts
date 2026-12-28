@@ -27,6 +27,11 @@ import type { TestContext } from '@ember/test-helpers';
 import type Owner from '@ember/owner';
 import type ChatSessionService from '#src/services/ai-chat-session.ts';
 
+const CHATS = [
+  { id: '1', name: 'Trip planning' },
+  { id: '2', name: 'Recipe ideas' },
+];
+
 const PICTURE =
   'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
@@ -219,7 +224,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     svc.open = true;
     svc.showHistory = true;
     svc.showWorkspace = true;
-    await render(<template><SessionShell /></template>);
+    await render(<template><SessionShell @historyItems={{CHATS}} /></template>);
 
     assert.dom('.cds-aichat-shell.show-history').exists();
     assert.dom('.cds-aichat-shell.show-workspace').exists();
@@ -533,7 +538,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     await focus(handles[0]!);
     await triggerKeyEvent(handles[0]!, 'keydown', 'Escape');
     assert
-      .dom(findButton('Chat history'))
+      .dom(findButton('Close chat'))
       .isFocused("a read-only chat's input can't take it");
   });
 
@@ -675,14 +680,54 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     assert.dom('.cds-aichat-launcher__button').isFocused();
   });
 
-  test('a read-only chat that opens focuses the history button', async function (assert) {
+  test('a read-only chat that opens focuses the history button, else the close button', async function (assert) {
+    const items = tracked<typeof CHATS | undefined>(CHATS);
+
     session(this).isReadonly = true;
-    await render(<template><SessionShell /></template>);
+    await render(
+      <template><SessionShell @historyItems={{items.value}} /></template>,
+    );
 
-    await focus('.cds-aichat-launcher__button');
-    await click('.cds-aichat-launcher__button');
+    for (const name of ['Chat history', 'Close chat']) {
+      await focus('.cds-aichat-launcher__button');
+      await click('.cds-aichat-launcher__button');
 
-    assert.dom(findButton('Chat history')).isFocused();
+      assert.dom(findButton(name)).isFocused();
+
+      await click(findButton('Close chat'));
+      items.value = undefined;
+      await settled();
+    }
+  });
+
+  test('its buttons are in the header, which a <:header> block gives a title', async function (assert) {
+    session(this).open = true;
+    await render(
+      <template>
+        <div {{style inlineSize="390px" blockSize="500px"}}>
+          <SessionShell @historyItems={{CHATS}}>
+            <:header as |Header|>
+              <Header @headerTitle="Operations" @headerName="Assistant" />
+            </:header>
+          </SessionShell>
+        </div>
+      </template>,
+    );
+
+    const actions = find('.cds-aichat-toolbar__fixed-actions')!;
+    const title = find(
+      '.cds-aichat-toolbar__title .cds-aichat-truncated-text',
+    )!;
+
+    assert.true(actions.contains(findButton('Chat history')));
+    assert.true(actions.contains(findButton('Close chat')));
+    assert.dom(title).includesText('Assistant');
+    assert.true(
+      [title, ...title.querySelectorAll('*')].every(
+        (element) => element.scrollWidth <= element.clientWidth + 1,
+      ),
+      'the title fits on a phone',
+    );
   });
 
   test('opening or closing the chat from outside it leaves the focus alone', async function (assert) {
@@ -706,27 +751,119 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
   });
 
   module('<:history> integration', () => {
+    test('there is none without past chats', async function (assert) {
+      const items = tracked<typeof CHATS | undefined>(undefined);
+      const names = () =>
+        findAll('.cds-aichat-toolbar button').map((button) =>
+          document
+            .getElementById(button.getAttribute('aria-labelledby')!)
+            ?.textContent.trim(),
+        );
+
+      session(this).open = true;
+      session(this).showHistory = true;
+      await render(
+        <template><SessionShell @historyItems={{items.value}} /></template>,
+      );
+
+      assert.deepEqual(names(), ['Close chat']);
+      assert.dom('.cds-aichat-history-shell').doesNotExist();
+
+      items.value = [];
+      await settled();
+
+      assert.deepEqual(names(), ['Chat history', 'Close chat']);
+      assert
+        .dom('.cds-aichat-history-shell')
+        .exists('an app can start with none');
+    });
+
     test('closing the history beside the messages focuses its button', async function (assert) {
       session(this).open = true;
       session(this).showHistory = true;
       await render(
         <template>
           <div {{style inlineSize="900px" blockSize="500px"}}>
-            <SessionShell />
+            <SessionShell @historyItems={{CHATS}} />
           </div>
         </template>,
       );
 
-      for (const name of ['Close chat history', 'New chat']) {
-        if (!session(this).showHistory) {
-          await click(findButton('Chat history'));
+      await waitUntil(() => find('.cds-aichat-history-shell'));
+      await click(findButton('Close chat history'));
+
+      assert.dom(findButton('Chat history')).isFocused();
+    });
+
+    for (const [place, inlineSize] of [
+      ['beside the messages', '900px'],
+      ['in a panel', '400px'],
+    ] as const) {
+      test(`New chat focuses the input, with the history ${place}`, async function (assert) {
+        const svc = session(this);
+        const kept: string[] = [];
+        const keepChat = tracked<(() => void) | undefined>(undefined);
+
+        svc.open = true;
+        await render(
+          <template>
+            <div {{style inlineSize=inlineSize blockSize="500px"}}>
+              <SessionShell
+                @historyItems={{CHATS}}
+                @onNewChat={{keepChat.value}}
+              />
+            </div>
+          </template>,
+        );
+
+        for (const message of ['First', 'Second']) {
+          svc.send(message);
+          svc.showHistory = true;
+          await settled();
+          await waitUntil(() => find('.cds-aichat-history-toolbar__new-chat'));
+          await click('.cds-aichat-history-toolbar__new-chat');
+
+          assert.dom('.cds-aichat-prompt-line__field').isFocused(message);
+          assert.strictEqual(svc.showHistory, inlineSize === '900px');
+
+          keepChat.value = () => {
+            kept.push(...svc.messages.map(({ text }) => text));
+          };
+
+          await settled();
         }
 
-        await waitUntil(() => find('.cds-aichat-history-shell'));
-        await click(findButton(name));
+        assert.deepEqual(kept, ['Second'], 'the first one restarted the chat');
+        assert.strictEqual(svc.messages.length, 1, 'the app restarts it');
+      });
+    }
 
-        assert.dom(findButton('Chat history')).isFocused(name);
-      }
+    test('searching lists the chats whose name has the text', async function (assert) {
+      const names = () =>
+        findAll('.cds-aichat-history-panel .cds--side-nav__link-text').map(
+          (name) => name.textContent.trim(),
+        );
+      const count = '.cds-aichat-history-content__results-count';
+      const field = '.cds-aichat-history-toolbar input';
+
+      session(this).open = true;
+      session(this).showHistory = true;
+      await render(
+        <template><SessionShell @historyItems={{CHATS}} /></template>,
+      );
+
+      assert.dom(count).doesNotExist();
+
+      await fillIn(field, 'PLAN');
+      assert.deepEqual(names(), ['Trip planning']);
+      assert.dom(count).hasText('Results: 1');
+
+      await fillIn(field, 'taxes');
+      assert.deepEqual(names(), ['No available chats']);
+
+      await click(findButton('Clear search'));
+      assert.deepEqual(names(), ['Trip planning', 'Recipe ideas']);
+      assert.dom(count).doesNotExist();
     });
 
     test('cancelling or confirming a delete keeps the focus in the history', async function (assert) {
@@ -794,7 +931,9 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
     test('the header history button toggles the panel open and closed', async function (assert) {
       session(this).open = true;
-      await render(<template><SessionShell /></template>);
+      await render(
+        <template><SessionShell @historyItems={{CHATS}} /></template>,
+      );
 
       assert.dom('.cds-aichat-shell__history').doesNotExist();
 
@@ -835,33 +974,14 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
       assert.deepEqual(calls, ['2']);
     });
 
-    test('the toolbar new-chat action restarts the session and closes the history panel', async function (assert) {
-      const svc = session(this);
-
-      svc.open = true;
-      svc.showHistory = true;
-      svc.send('leftover message');
-      await render(<template><SessionShell /></template>);
-
-      await click('.cds-aichat-history-toolbar__new-chat');
-
-      assert.strictEqual(
-        svc.messages.length,
-        0,
-        'restart() cleared the conversation',
-      );
-      assert.false(
-        svc.showHistory,
-        'the history panel closed back to the live conversation',
-      );
-    });
-
     test('the header close button closes the history panel without closing the whole shell', async function (assert) {
       const svc = session(this);
 
       svc.open = true;
       svc.showHistory = true;
-      await render(<template><SessionShell /></template>);
+      await render(
+        <template><SessionShell @historyItems={{CHATS}} /></template>,
+      );
 
       await click('.cds-aichat-history-header__close-button');
 
@@ -1087,6 +1207,39 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
       );
     });
 
+    test('selecting a chat closes the panel, but not a history beside the messages', async function (assert) {
+      const svc = session(this);
+      const width = tracked('900px');
+      const calls: string[] = [];
+      const onSelect = (id: string) => calls.push(id);
+
+      svc.open = true;
+      svc.showHistory = true;
+      await render(
+        <template>
+          <div {{style inlineSize=width.value blockSize="500px"}}>
+            <SessionShell
+              @historyItems={{CHATS}}
+              @onHistoryItemSelect={{onSelect}}
+            />
+          </div>
+        </template>,
+      );
+
+      await waitUntil(() => find('.cds-aichat-history-shell'));
+      await click('.cds--side-nav__link');
+      assert.true(svc.showHistory);
+
+      width.value = '400px';
+      await settled();
+      await waitForAnimationFrame();
+      await settled();
+      await click('.cds--side-nav__link');
+      assert.false(svc.showHistory);
+      assert.deepEqual(calls, ['1', '1']);
+      assert.dom(findButton('Chat history')).isFocused();
+    });
+
     test('a history that already shows is open at once in its panel', async function (assert) {
       const svc = session(this);
       const panel = '.cds-aichat-panel:not([data-internal-panel])';
@@ -1142,17 +1295,15 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
     test('a <:history> block overrides the default assembly entirely', async function (assert) {
       session(this).open = true;
-      session(this).showHistory = true;
 
       await render(
         <template>
-          <SessionShell
-            @historyItems={{array (hash id="1" name="Trip planning")}}
-          >
+          <SessionShell>
             <:history><div class="custom-history">Custom history content</div></:history>
           </SessionShell>
         </template>,
       );
+      await click(findButton('Chat history'));
 
       assert.dom('.custom-history').hasText('Custom history content');
       assert.dom('.cds-aichat-history-shell').doesNotExist();

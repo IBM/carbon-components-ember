@@ -142,7 +142,8 @@ export class ChatSession {
    */
   #streamControllers = new Map<string, AbortController>();
   /**
-   * Response ids `cancelStreaming()`/`restart()` have already stopped.
+   * The ids of responses already stopped, by `cancelStreaming()` or because
+   * other messages took their place.
    * Equivalent of upstream's `validateChunkGeneration` guard against a
    * stale chunk resurrecting a cancelled response - kept as a permanent
    * per-id set rather than a single incrementing generation counter,
@@ -377,16 +378,43 @@ export class ChatSession {
     this.persist();
   };
 
+  /** Equivalent of dispatching `RESTART_CONVERSATION`. */
+  restart = (): void => {
+    this.replaceMessages([]);
+    this.draft = '';
+    this.emit('restart');
+    this.persist();
+  };
+
   /**
-   * Equivalent of dispatching `RESTART_CONVERSATION`. Iterates
-   * `#streamControllers` (a plain, untracked `Map`) rather than the
+   * Shows `messages` in place of the current ones, such as those of a past chat
+   * the app kept. Equivalent of upstream's `clearConversation()` and
+   * `insertHistory()`. Screen readers don't hear them as new.
+   */
+  load = (messages: ChatMessage[]): void => {
+    this.replaceMessages(messages);
+    this.draft = '';
+    this.persist();
+  };
+
+  /**
+   * Iterates `#streamControllers` (a plain, untracked `Map`) rather than the
    * `@tracked messages` array to find in-flight streams to abort - reading
    * `messages` here and then writing it a few lines later would trip
    * Ember's backtracking-rerender assertion when `restart()` runs during a
    * render computation (e.g. from a component constructor, as the docs
    * demo and its regression test both do).
    */
-  restart = (): void => {
+  private replaceMessages(messages: ChatMessage[]) {
+    // First, as stored messages of another shape make these throw.
+    bumpMessageIdCounter(messages);
+    // One saved mid-stream has nothing left to finish it, and would make
+    // `isStreaming` true forever. Same sanitize-on-load principle as
+    // upstream's own `launcherIsExpanded: false` override in `loadSession()`.
+    const settled = messages.map((message) =>
+      message.streaming ? { ...message, streaming: false } : message,
+    );
+
     for (const [id, controller] of this.#streamControllers) {
       this.#cancelledResponses.add(id);
       controller.abort();
@@ -394,11 +422,8 @@ export class ChatSession {
 
     this.#streamControllers.clear();
     this.#unannounced.clear();
-    this.messages = [];
-    this.draft = '';
-    this.emit('restart');
-    this.persist();
-  };
+    this.messages = settled;
+  }
 
   /**
    * Ember equivalent of upstream's `UserSessionStorageService` +
@@ -561,18 +586,7 @@ export class ChatSession {
         return false;
       }
 
-      // A message persisted mid-stream (page closed before the reply
-      // finished) has no host loop left to finalize it - restoring it as
-      // still-`streaming` would make `isStreaming` true forever. Same
-      // sanitize-on-load principle as upstream's own `launcherIsExpanded:
-      // false` override in `loadSession()`.
-      const messages = persisted.messages.map((message) =>
-        message.streaming ? { ...message, streaming: false } : message,
-      );
-
-      bumpMessageIdCounter(messages);
-      this.#unannounced.clear();
-      this.messages = messages;
+      this.replaceMessages(persisted.messages);
       this.draft = persisted.draft;
       this.open = persisted.open;
       this.showHistory = persisted.showHistory;
