@@ -3877,6 +3877,7 @@ export const COMPONENTS = [
     name: 'NumberInput',
     variants: [
       numberInput('default', {}),
+      withFlags({ enableV12Release: true }, numberInput('v12-release', {})),
       numberInput('disabled', { disabled: true }),
       numberInput('invalid', { invalid: true, invalidText: 'Invalid value' }),
       numberInput('warn', { warn: true, warnText: 'Warning message' }),

@@ -18,6 +18,7 @@ import AILabel from './ai-label.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
 import { NumberFormatter, NumberParser } from '@carbon/utilities';
 import { afterBlur } from '../utils/after-blur.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 import { appLocale, translator } from '../utils/translator.ts';
 import {
   parseNumberWithLocale,
@@ -225,6 +226,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
   @tracked isFocused = false;
 
   guid = guidFor(this);
+  featureFlags = new ScopedFeatureFlags(this);
   #appLocale = appLocale(this);
   #defaultValue = this.args.defaultValue;
   // The number last committed (blur or a step), when uncontrolled.
@@ -254,6 +256,11 @@ export default class NumberInput extends Component<NumberInputSignature> {
   setInput = (element: HTMLElement) => {
     this.#input = element as HTMLInputElement;
   };
+
+  // v12 drops the dividers beside the steppers, as Carbon React does.
+  get hasDividers() {
+    return !this.featureFlags.enabled('enable-v12-release');
+  }
 
   get isText() {
     return this.args.type === 'text';
@@ -628,6 +635,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
   };
 
   <template>
+    {{~this.featureFlags.marker~}}
     <div
       class="cds--form-item {{@className}} {{this.fluidClasses}}"
       {{on "focusin" this.handleFocus}}
@@ -719,7 +727,9 @@ export default class NumberInput extends Component<NumberInputSignature> {
               >
                 <Subtract @size="16" @svgClass="down-icon" />
               </button>
-              <div class="cds--number__rule-divider"></div>
+              {{#if this.hasDividers}}
+                <div class="cds--number__rule-divider"></div>
+              {{/if}}
               <button
                 type="button"
                 aria-label={{this.incrementLabel}}
@@ -732,7 +742,9 @@ export default class NumberInput extends Component<NumberInputSignature> {
               >
                 <Add @size="16" @svgClass="up-icon" />
               </button>
-              <div class="cds--number__rule-divider"></div>
+              {{#if this.hasDividers}}
+                <div class="cds--number__rule-divider"></div>
+              {{/if}}
             </div>
           {{/unless}}
         </div>
