@@ -34,7 +34,10 @@ export interface CheckboxGroupSignature {
        */
       legendId?: FormGroupSignature['Args']['legendId'];
       legendText: FormGroupSignature['Args']['legendText'];
-      /** Provide the orientation for how the checkboxes should be displayed. */
+      /**
+       * Provide the orientation for how the checkboxes should be displayed.
+       * @default 'vertical'
+       */
       orientation?: 'horizontal' | 'vertical';
     };
   Blocks: {

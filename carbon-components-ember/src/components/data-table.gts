@@ -169,11 +169,17 @@ export interface DataTableSignature<
     isSortable?: boolean;
     /** The locale cells sort in. Defaults to the app's (`carbon.i18n`), else `en`. */
     locale?: string;
-    /** Whether an overflow menu in a row shows only on hover. Defaults to `false`. */
+    /**
+     * Whether an overflow menu in a row shows only on hover.
+     * @default false
+     */
     overflowMenuOnHover?: boolean;
     /** Selects one row at a time, with radio buttons. */
     radio?: boolean;
-    /** The row height. Defaults to `lg`. */
+    /**
+     * The row height.
+     * @default 'lg'
+     */
     size?: TableSignature['Args']['size'];
     /** Compares two cells' values to sort by them. */
     sortRow?: SortRowFn;

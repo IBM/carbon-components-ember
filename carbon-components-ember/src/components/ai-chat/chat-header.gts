@@ -55,7 +55,10 @@ export interface ChatHeaderSignature {
   Args: {
     /** Actions, as Toolbar's. */
     actions?: ToolbarSignature['Args']['actions'];
-    /** Collapses actions that don't fit into an overflow menu. */
+    /**
+     * Collapses actions that don't fit into an overflow menu.
+     * @default false
+     */
     overflow?: ToolbarSignature['Args']['overflow'];
     /** The title. With it or `@headerName`, the `title` block isn't used. */
     headerTitle?: string;
@@ -64,17 +67,24 @@ export interface ChatHeaderSignature {
     /**
      * The navigation to render from the `@navigation*` arguments. With
      * `'none'`, the default, the `navigation` block is rendered instead.
+     * @default 'none'
      */
     navigationType?: ChatHeaderNavigationType;
     /** The back button's icon. There is no button without it. */
     navigationBackIcon?: IconComponent;
-    /** The back button's label and tooltip. Defaults to "Back". */
+    /**
+     * The back button's label and tooltip.
+     * @default 'Back'
+     */
     navigationBackLabel?: string;
     /** Called when the back button is clicked. */
     navigationBackOnClick?: () => void;
     /** The navigation overflow menu's items. There is no menu without them. */
     navigationOverflowItems?: NavigationOverflowItem[];
-    /** The overflow menu button's label and tooltip. Defaults to "Options". */
+    /**
+     * The overflow menu button's label and tooltip.
+     * @default 'Options'
+     */
     navigationOverflowLabel?: string;
     /** Names the overflow menu itself for assistive technology. */
     navigationOverflowAriaLabel?: string;

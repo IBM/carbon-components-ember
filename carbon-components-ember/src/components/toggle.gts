@@ -25,21 +25,34 @@ export interface ToggleSignature {
      * other attributes go on the `<button>`.
      */
     className?: string;
-    /** Specify whether the toggle should be on by default */
+    /**
+     * Specify whether the toggle should be on by default
+     * @default false
+     */
     defaultToggled?: boolean;
-    /** Whether this control should be disabled */
+    /**
+     * Whether this control should be disabled
+     * @default false
+     */
     disabled?: boolean;
     /**
      * If true, the side labels (props.labelA and props.labelB) will be
      * replaced by props.labelText (if passed), so that the toggle doesn't
      * render a top label.
+     * @default false
      */
     hideLabel?: boolean;
     /** Provide an id that unique represents the underlying `<button>` */
     id?: string;
-    /** Specify the label for the "off" position */
+    /**
+     * Specify the label for the "off" position
+     * @default 'Off'
+     */
     labelA?: string;
-    /** Specify the label for the "on" position */
+    /**
+     * Specify the label for the "on" position
+     * @default 'On'
+     */
     labelB?: string;
     /**
      * Provide the text that will be read by a screen reader when visiting
@@ -54,7 +67,10 @@ export interface ToggleSignature {
     onToggle?: (checked: boolean) => void;
     /** Whether the toggle should be read-only */
     readOnly?: boolean;
-    /** Specify the size of the Toggle. Currently only supports 'sm' or 'md' (default) */
+    /**
+     * Specify the size of the Toggle. Currently only supports 'sm' or 'md' (default)
+     * @default 'md'
+     */
     size?: 'sm' | 'md';
     /**
      * Specify whether the control is toggled. When given, it wins over the

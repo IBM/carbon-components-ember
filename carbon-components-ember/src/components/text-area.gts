@@ -90,17 +90,23 @@ export interface TextAreaSignature {
        * The number of visible columns, as the `<textarea>`'s `cols` attribute.
        */
       cols?: number;
-      /** `true` to disable the `<textarea>`. */
+      /**
+       * `true` to disable the `<textarea>`.
+       * @default false
+       */
       disabled?: boolean;
-      /** Shows the count against `@maxCount`. */
+      /**
+       * Shows the count against `@maxCount`.
+       * @default false
+       */
       enableCounter?: boolean;
       /** The most characters or words, announced as the value nears it. */
       maxCount?: number;
       /**
-       * What the counter counts against `@maxCount`: `'character'` or
-       * `'word'`, a run of letters. Typing stops at the limit, and a paste is
-       * cut to it, or with `'word'` and `@value`, ignored. Defaults to
-       * `'character'`.
+       * What the counter counts against `@maxCount`: `'character'` or `'word'`,
+       * a run of letters. Typing stops at the limit, and a paste is cut to it,
+       * or with `'word'` and `@value`, ignored.
+       * @default 'character'
        */
       counterMode?: 'character' | 'word';
       /**

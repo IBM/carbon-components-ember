@@ -34,6 +34,7 @@ export interface TimePickerSelectSignature {
     id?: string;
     /**
      * Specify whether the control is disabled
+     * @default false
      */
     disabled?: boolean;
     /**

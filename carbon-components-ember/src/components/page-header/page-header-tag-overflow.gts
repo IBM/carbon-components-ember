@@ -16,7 +16,10 @@ import { textDefaults } from '../../utils/translator.ts';
 export interface PageHeaderTagOverflowSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Names the list of hidden tags in the popover. Defaults to "Hidden tags". */
+    /**
+     * Names the list of hidden tags in the popover.
+     * @default 'Hidden tags'
+     */
     hiddenTagsLabel?: string;
   };
   Blocks: {

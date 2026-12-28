@@ -10,7 +10,10 @@ import type { TOC } from '@ember/component/template-only';
 export interface HeaderSideNavItemsSignature {
   Element: HTMLUListElement;
   Args: {
-    /** Draws a line under them, between them and the side nav's own items. */
+    /**
+     * Draws a line under them, between them and the side nav's own items.
+     * @default false
+     */
     hasDivider?: boolean;
   };
   Blocks: {

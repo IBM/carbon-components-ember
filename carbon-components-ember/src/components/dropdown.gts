@@ -96,6 +96,7 @@ export interface DropdownSignature<T> {
       onChange?: (data: { selectedItem: T | null }) => void;
       /**
        * Specify if the control should be disabled, or not.
+       * @default false
        */
       disabled?: boolean;
       /**
@@ -108,6 +109,7 @@ export interface DropdownSignature<T> {
        * next to its label (via flex layout classes) and suppresses the helper
        * text row. The label itself is always rendered - use `@hideLabel` to
        * visually hide it.
+       * @default 'default'
        */
       type?: ListBoxType;
       /**

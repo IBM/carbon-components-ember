@@ -174,6 +174,7 @@ export interface PopoverSignature {
     alignmentAxisOffset?: number;
     /**
      * The element type to render the outermost node as.
+     * @default 'span'
      */
     as?: keyof HTMLElementTagNameMap;
     /**
@@ -190,11 +191,13 @@ export interface PopoverSignature {
      */
     autoAlignBoundary?: Boundary;
     /**
-     * Specify the background token to use. Default is 'layer'.
+     * Specify the background token to use.
+     * @default 'layer'
      */
     backgroundToken?: 'layer' | 'background';
     /**
      * Specify whether a border should be rendered on the popover.
+     * @default false
      */
     border?: boolean;
     /**
@@ -204,10 +207,12 @@ export interface PopoverSignature {
     caret?: boolean;
     /**
      * Specify whether a drop shadow should be rendered on the popover.
+     * @default true
      */
     dropShadow?: boolean;
     /**
      * Render the component using the high-contrast variant.
+     * @default false
      */
     highContrast?: boolean;
     /**

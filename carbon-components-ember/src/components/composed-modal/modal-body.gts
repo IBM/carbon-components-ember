@@ -33,6 +33,7 @@ export interface ModalBodySignature {
     /**
      * Its layer level, `1` by default. Carbon React's Tearsheet passes `0`
      * through to the `Layer` its ModalBody renders.
+     * @default 1
      */
     level?: LayerLevel;
   };

@@ -10,11 +10,17 @@ import Component from '@glimmer/component';
 export interface BreadcrumbSkeletonSignature {
   Element: HTMLDivElement;
   Args: {
-    /** How many items to show. Defaults to 3. */
+    /**
+     * How many items to show.
+     * @default 3
+     */
     items?: number;
     /** Leaves out the slash after the last item. */
     noTrailingSlash?: boolean;
-    /** The size, `'sm'` or `'md'`. Defaults to `'md'`. */
+    /**
+     * The size, `'sm'` or `'md'`.
+     * @default 'md'
+     */
     size?: 'sm' | 'md';
   };
 }

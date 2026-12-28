@@ -13,7 +13,8 @@ export interface StackProviderSignature {
   Args: {
     /**
      * How far each tearsheet sits behind the one in front of it: `sm`, `md`
-     * or `lg`. Defaults to `lg`.
+     * or `lg`.
+     * @default 'lg'
      */
     stackStepSize?: 'sm' | 'md' | 'lg';
   };

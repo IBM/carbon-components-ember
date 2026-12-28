@@ -43,6 +43,7 @@ export interface ModalFooterSignature {
      * Any status but `inactive`, the default, shows an InlineLoading in the
      * primary button, and disables it and `@secondaryButtonText`'s, though not
      * those of `@secondaryButtons`.
+     * @default 'inactive'
      */
     loadingStatus?: ModalSignature['Args']['loadingStatus'];
     /** Called 1.5 seconds after `@loadingStatus` becomes `finished`, to close the modal, for example. */

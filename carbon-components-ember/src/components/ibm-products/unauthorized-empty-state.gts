@@ -16,7 +16,7 @@ import type { EmptyStateSignature } from './empty-state.gts';
 export interface UnauthorizedEmptyStateSignature {
   Element: HTMLDivElement;
   Args: Omit<EmptyStateSignature['Args'], 'illustration'> & {
-    /** Defaults to `light`. */
+    /** @default 'light' */
     illustrationTheme?: EmptyStateIllustrationSignature['Args']['theme'];
   };
   Blocks: EmptyStateSignature['Blocks'];

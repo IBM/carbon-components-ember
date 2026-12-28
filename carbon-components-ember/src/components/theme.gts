@@ -20,7 +20,10 @@ export type { CarbonTheme } from '../utils/theme.ts';
 export interface ThemeSignature {
   Element: HTMLElement;
   Args: {
-    /** Specify the element type to render, defaults to `div` */
+    /**
+     * Specify the element type to render.
+     * @default 'div'
+     */
     as?: keyof HTMLElementTagNameMap;
     /** Specify the theme to apply to the contained content */
     theme?: CarbonTheme;

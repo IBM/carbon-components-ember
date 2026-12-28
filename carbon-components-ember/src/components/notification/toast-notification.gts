@@ -40,6 +40,7 @@ export interface ToastNotificationSignature {
        * notification closes. `0` (the default) keeps it open. Unlike Carbon
        * React's, the countdown pauses while the pointer or focus is on the
        * notification.
+       * @default 0
        */
       timeout?: number;
     };

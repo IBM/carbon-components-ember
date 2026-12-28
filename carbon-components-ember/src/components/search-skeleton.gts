@@ -12,7 +12,10 @@ import type { TOC } from '@ember/component/template-only';
 export interface SearchSkeletonSignature {
   Element: HTMLDivElement;
   Args: {
-    /** The placeholder's height. Defaults to `'md'`. */
+    /**
+     * The placeholder's height.
+     * @default 'md'
+     */
     size?: 'xs' | 'sm' | 'md' | 'lg';
   };
 }

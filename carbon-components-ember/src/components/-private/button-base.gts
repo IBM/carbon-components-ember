@@ -14,7 +14,10 @@ import type { ButtonSignature } from '../button.gts';
 export interface ButtonBaseSignature {
   Element: ButtonSignature['Element'];
   Args: Omit<ButtonSignature['Args'], 'kind'> & {
-    /** Defaults to `primary`. `''` leaves the kind class out, as in React. */
+    /**
+     * `''` leaves the kind class out, as in React.
+     * @default 'primary'
+     */
     kind?: ButtonSignature['Args']['kind'] | '';
     /** An id for `aria-describedby` without a danger description, as IconButton's badge. */
     describedBy?: string;

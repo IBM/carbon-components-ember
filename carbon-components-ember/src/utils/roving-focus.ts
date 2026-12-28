@@ -8,9 +8,15 @@
 import { modifier } from 'ember-modifier';
 
 export interface RovingFocusOptions {
-  /** Which arrow keys move between items. Defaults to `'vertical'`. */
+  /**
+   * Which arrow keys move between items.
+   * @default 'vertical'
+   */
   orientation?: 'horizontal' | 'vertical';
-  /** Wrap from the last item to the first, and back. Defaults to `false`. */
+  /**
+   * Wrap from the last item to the first, and back.
+   * @default false
+   */
   loop?: boolean;
 }
 

@@ -14,11 +14,20 @@ export interface ToolCallDataSignature {
   Args: {
     /** Plain text name of the tool. */
     toolName?: string;
-    /** Labels the step's input. Defaults to `'Input'`. */
+    /**
+     * Labels the step's input.
+     * @default 'Input'
+     */
     inputLabelText?: string;
-    /** Labels the step's output. Defaults to `'Output'`. */
+    /**
+     * Labels the step's output.
+     * @default 'Output'
+     */
     outputLabelText?: string;
-    /** Labels the tool's name. Defaults to `'Tool'`. */
+    /**
+     * Labels the tool's name.
+     * @default 'Tool'
+     */
     toolLabelText?: string;
   };
   Blocks: {

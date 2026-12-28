@@ -39,9 +39,15 @@ export interface ComboButtonSignature {
     disabled?: boolean;
     /** Called when the primary action is clicked. */
     onClick?: (event: MouseEvent) => void;
-    /** The size of the buttons and the menu. Defaults to `lg`. */
+    /**
+     * The size of the buttons and the menu.
+     * @default 'lg'
+     */
     size?: MenuSignature['Args']['size'];
-    /** Where the menu opens against the button. Defaults to `bottom`. */
+    /**
+     * Where the menu opens against the button.
+     * @default 'bottom'
+     */
     menuAlignment?: MenuButtonSignature['Args']['menuAlignment'];
     /** Where the menu trigger's tooltip goes. */
     tooltipAlignment?: IconButtonSignature['Args']['align'];

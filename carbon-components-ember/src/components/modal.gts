@@ -41,6 +41,7 @@ export interface ModalSignature {
     alert?: boolean;
     /**
      * Specify label for the close button of the modal; defaults to close
+     * @default 'Close'
      */
     closeButtonLabel?: string;
     /**
@@ -72,6 +73,7 @@ export interface ModalSignature {
      * Any status but `inactive`, the default, shows an InlineLoading in the
      * primary button, and disables it and `@secondaryButtonText`'s, though not
      * those of `@secondaryButtons`.
+     * @default 'inactive'
      */
     loadingStatus?: InlineLoadingSignature['Args']['status'];
     /**
@@ -135,6 +137,7 @@ export interface ModalSignature {
     /**
      * Specify a CSS selector that matches the DOM element that should be
      * focused when the Modal opens
+     * @default '[data-modal-primary-focus]'
      */
     selectorPrimaryFocus?: string;
     /**

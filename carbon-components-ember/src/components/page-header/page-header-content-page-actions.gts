@@ -52,7 +52,10 @@ export interface PageHeaderContentPageActionsSignature {
     actions?: PageHeaderContentPageAction[];
     /** @internal Set on the part the breadcrumb bar yields. */
     inBreadcrumbBar?: boolean;
-    /** The label of the menu button the actions that don't fit move into. Defaults to `Actions`. */
+    /**
+     * The label of the menu button the actions that don't fit move into.
+     * @default 'Actions'
+     */
     menuButtonLabel?: string;
   };
 }

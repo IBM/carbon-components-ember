@@ -20,7 +20,10 @@ export type LayerLevel = 0 | 1 | 2;
 export interface LayerSignature {
   Element: HTMLElement;
   Args: {
-    /** Specify the element type to render, defaults to `div` */
+    /**
+     * Specify the element type to render.
+     * @default 'div'
+     */
     as?: keyof HTMLElementTagNameMap;
     /**
      * Specify the layer level and override any existing level based on
@@ -29,7 +32,10 @@ export interface LayerSignature {
      * `cds--layer-one`).
      */
     level?: LayerLevel;
-    /** Applies a background color set to the layer's `$layer-background` token */
+    /**
+     * Applies a background color set to the layer's `$layer-background` token
+     * @default false
+     */
     withBackground?: boolean;
   };
   Blocks: {

@@ -10,7 +10,10 @@ import type { TOC } from '@ember/component/template-only';
 export interface SideNavItemSignature {
   Element: HTMLLIElement;
   Args: {
-    /** Makes it taller, for a label that wraps. */
+    /**
+     * Makes it taller, for a label that wraps.
+     * @default false
+     */
     large?: boolean;
   };
   Blocks: {

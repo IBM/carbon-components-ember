@@ -29,13 +29,13 @@ export interface DismissibleTagSignature {
      */
     disabled?: boolean;
     /**
-     * Specify the tooltip alignment for the dismiss button. Defaults to
-     * `bottom`.
+     * Specify the tooltip alignment for the dismiss button.
+     * @default 'bottom'
      */
     dismissTooltipAlignment?: PopoverAlignment;
     /**
-     * The dismiss button's label while the tag's text is cut off. Defaults to
-     * `Dismiss tag`.
+     * The dismiss button's label while the tag's text is cut off.
+     * @default 'Dismiss tag'
      */
     dismissTooltipLabel?: string;
     /**
@@ -60,7 +60,8 @@ export interface DismissibleTagSignature {
      */
     tagTitle?: string;
     /**
-     * The dismiss button's label. Defaults to `Dismiss`.
+     * The dismiss button's label.
+     * @default 'Dismiss'
      */
     title?: string;
     type?: TagSignature['Args']['type'];

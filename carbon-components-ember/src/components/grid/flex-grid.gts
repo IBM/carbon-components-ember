@@ -18,7 +18,10 @@ import type { GridAlign, GridSignature } from '../grid.gts';
 export interface FlexGridSignature {
   Element: GridSignature['Element'];
   Args: {
-    /** The element to render. Defaults to `'div'`. */
+    /**
+     * The element to render.
+     * @default 'div'
+     */
     as?: keyof HTMLElementTagNameMap;
     /**
      * Taken for parity with Carbon React; alignment only applies to the CSS
@@ -28,20 +31,24 @@ export interface FlexGridSignature {
     /**
      * Collapse the gutter to 1px. Useful for fluid layouts.
      * Rows have 1px of margin between them to match gutter.
+     * @default false
      */
     condensed?: boolean;
     /**
      * Remove the default max width that the grid has set
+     * @default false
      */
     fullWidth?: boolean;
     /**
      * Container hangs 16px into the gutter. Useful for
      * typographic alignment with and without containers.
+     * @default false
      */
     narrow?: boolean;
     /**
      * Add a row gap to the grid that matches the current gutter size.
      * This is useful when you want consistent vertical spacing between rows.
+     * @default false
      */
     withRowGap?: boolean;
   };

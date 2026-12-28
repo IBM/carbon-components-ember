@@ -15,14 +15,15 @@ export interface NotificationButtonSignature {
   Element: HTMLButtonElement;
   Args: {
     /**
-     * Specify a label to be read by screen readers on the button, also shown
-     * as its tooltip. Carbon React's `aria-label`. Defaults to
-     * `'close notification'`.
+     * Specify a label to be read by screen readers on the button, also shown as
+     * its tooltip. Carbon React's `aria-label`.
+     * @default 'close notification'
      */
     ariaLabel?: string;
     /**
      * Specify the notification type: `'toast'` (default), `'inline'` or
      * `'actionable'`.
+     * @default 'toast'
      */
     notificationType?: 'toast' | 'inline' | 'actionable';
     /**

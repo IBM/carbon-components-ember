@@ -15,7 +15,8 @@ export interface ChartAxisSignature {
     stacked?: boolean | string;
     /**
      * How the axis places its points: `labels` goes with the data's keys, and
-     * `time` with its dates. Defaults to `linear`.
+     * `time` with its dates.
+     * @default 'linear'
      */
     scaleType?: `${ScaleTypes}`;
     chart: CarbonChart;

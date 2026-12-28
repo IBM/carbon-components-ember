@@ -22,11 +22,17 @@ export interface FileUploaderDropContainerSignature {
     disabled?: boolean;
     /** Provide a unique id for the underlying `<input>` node */
     id?: string;
-    /** Provide the label text to be read by screen readers when interacting with this control */
+    /**
+     * Provide the label text to be read by screen readers when interacting with this control
+     * @default 'Add file'
+     */
     labelText?: string;
     /** Maximum file size allowed in bytes. Files larger than this are marked invalid */
     maxFileSize?: number;
-    /** Specify if the component should accept multiple files to upload */
+    /**
+     * Specify if the component should accept multiple files to upload
+     * @default false
+     */
     multiple?: boolean;
     /** Provide a name for the underlying `<input>` node */
     name?: string;
@@ -35,7 +41,10 @@ export interface FileUploaderDropContainerSignature {
       event: Event,
       data: { addedFiles: FileUploaderAddedFile[] },
     ) => void;
-    /** Provide a custom regex pattern used to extract a file's extension */
+    /**
+     * Provide a custom regex pattern used to extract a file's extension
+     * @default '.[0-9a-z]+$'
+     */
     pattern?: string;
     /** Specify if the file input is required */
     required?: boolean;

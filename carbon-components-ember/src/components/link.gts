@@ -16,11 +16,13 @@ export interface LinkSignature {
   Args: RouteArgs & {
     /**
      * Provide a custom element or component to render the top-level node for
-     * the component. Defaults to `a`. It overrides `@route`.
+     * the component. It overrides `@route`.
+     * @default 'a'
      */
     as?: keyof HTMLElementTagNameMap;
     /**
      * Specify if the control should be disabled, or not.
+     * @default false
      */
     disabled?: boolean;
     /**
@@ -29,6 +31,7 @@ export interface LinkSignature {
     href?: string;
     /**
      * Specify whether you want the inline version of this control.
+     * @default false
      */
     inline?: boolean;
     /**
@@ -37,8 +40,8 @@ export interface LinkSignature {
      */
     renderIcon?: IconComponent;
     /**
-     * Specify the size of the Link. Currently supports either `sm`, `md`
-     * (default) or `lg` as an option.
+     * Specify the size of the Link.
+     * @default 'md'
      */
     size?: 'sm' | 'md' | 'lg';
     /**
@@ -48,6 +51,7 @@ export interface LinkSignature {
     /**
      * When enabled, applies Carbon's visited-link styles to browser-controlled
      * `:visited` link state.
+     * @default false
      */
     visited?: boolean;
     /**

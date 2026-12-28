@@ -27,14 +27,21 @@ export type StartOrEnd = 'start' | 'end';
 export interface ChatShellSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Enables AI-specific theming for the chat shell. */
+    /**
+     * Enables AI-specific theming for the chat shell.
+     * @default false
+     */
     aiEnabled?: boolean;
-    /** Shows a frame border around the chat shell. */
+    /**
+     * Shows a frame border around the chat shell.
+     * @default false
+     */
     showFrame?: boolean;
     /**
      * Sets the corner style for all corners. Individual `@cornerStartStart` /
      * `@cornerStartEnd` / `@cornerEndStart` / `@cornerEndEnd` args override
-     * this value. Without a frame, corners are square. Defaults to `'square'`.
+     * this value. Without a frame, corners are square.
+     * @default 'square'
      */
     cornerAll?: CornerStyle;
     /** Controls the start-start corner (top-left in LTR). Overrides `@cornerAll` if set. */
@@ -45,29 +52,52 @@ export interface ChatShellSignature {
     cornerEndStart?: CornerStyle;
     /** Controls the end-end corner (bottom-right in LTR). Overrides `@cornerAll` if set. */
     cornerEndEnd?: CornerStyle;
-    /** Shows the history beside the messages, while there's room for both. */
+    /**
+     * Shows the history beside the messages, while there's room for both.
+     * @default false
+     */
     showHistory?: boolean;
     /**
      * Shows the workspace: beside the messages while there's room for both, in
      * a panel over them otherwise.
+     * @default false
      */
     showWorkspace?: boolean;
-    /** Location of the workspace panel. Defaults to `'start'`. */
+    /**
+     * Location of the workspace panel.
+     * @default 'start'
+     */
     workspaceLocation?: StartOrEnd;
-    /** Location of the history panel. Defaults to `'start'`. */
+    /**
+     * Location of the history panel.
+     * @default 'start'
+     */
     historyLocation?: StartOrEnd;
-    /** Aria label for the workspace region. Defaults to "Workspace panel". */
+    /**
+     * Aria label for the workspace region.
+     * @default 'Workspace panel'
+     */
     workspaceAriaLabel?: string;
-    /** Aria label for the history region. Defaults to "Conversation history". */
+    /**
+     * Aria label for the history region.
+     * @default 'Conversation history'
+     */
     historyAriaLabel?: string;
-    /** Aria label for the messages region. Defaults to "Chat messages". */
+    /**
+     * Aria label for the messages region.
+     * @default 'Chat messages'
+     */
     messagesAriaLabel?: string;
     /**
      * Announced when a `ChatPanel` in the `panels` block has opened. Defaults
      * to "Panel opened".
+     * @default 'Panel opened'
      */
     panelOpenedAnnouncement?: string;
-    /** Announced when a panel has closed. Defaults to "Panel closed". */
+    /**
+     * Announced when a panel has closed.
+     * @default 'Panel closed'
+     */
     panelClosedAnnouncement?: string;
     /**
      * Called when the active panel closed with focus in it, its trigger can't
@@ -75,26 +105,30 @@ export interface ChatShellSignature {
      * input.
      */
     onPanelFocusFallback?: () => void;
-    /** Announced when the workspace opens. Defaults to "Workspace opened". */
+    /**
+     * Announced when the workspace opens.
+     * @default 'Workspace opened'
+     */
     workspaceOpenedAnnouncement?: string;
     /**
-     * Announced when the workspace closes. Defaults to "Workspace closed,
-     * returned to chat".
+     * Announced when the workspace closes.
+     * @default 'Workspace closed, returned to chat'
      */
     workspaceClosedAnnouncement?: string;
     /**
      * Announced when the shell gets wide enough for the history again.
-     * Defaults to "Conversation history is now visible".
+     * @default 'Conversation history is now visible'
      */
     historyShownAnnouncement?: string;
     /**
-     * Announced when the shell gets too narrow for the history. Defaults to
-     * "Conversation history is now hidden".
+     * Announced when the shell gets too narrow for the history.
+     * @default 'Conversation history is now hidden'
      */
     historyHiddenAnnouncement?: string;
     /**
      * Limits the blocks around the input to
      * `--cds-aichat-messages-max-width`. Otherwise they take the whole width.
+     * @default false
      */
     contentMaxWidth?: boolean;
   };

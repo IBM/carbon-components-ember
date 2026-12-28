@@ -51,9 +51,13 @@ export interface TableHeaderSignature {
     /**
      * Lets users sort by this header. The header renders a button, which
      * takes the attributes and modifiers, such as `{{on "click"}}`.
+     * @default false
      */
     isSortable?: boolean;
-    /** The `<th>`'s `scope`. Defaults to `col`. */
+    /**
+     * The `<th>`'s `scope`.
+     * @default 'col'
+     */
     scope?: string;
     /** The direction the table is sorted in, when this is the sort header. */
     sortDirection?: SortState;

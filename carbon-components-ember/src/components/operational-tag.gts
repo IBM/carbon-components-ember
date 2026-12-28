@@ -36,7 +36,8 @@ export interface OperationalTagSignature {
      */
     text?: string;
     /**
-     * Specify the type of the tag. Defaults to `gray`.
+     * Specify the type of the tag.
+     * @default 'gray'
      */
     type?: Exclude<TagSignature['Args']['type'], 'high-contrast' | 'outline'>;
   };

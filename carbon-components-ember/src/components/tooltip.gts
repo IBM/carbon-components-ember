@@ -68,7 +68,10 @@ const onClickFirst = modifier(
 export interface TooltipSignature {
   Element: PopoverSignature['Element'];
   Args: {
-    /** Where the tooltip is placed relative to the trigger */
+    /**
+     * Where the tooltip is placed relative to the trigger
+     * @default 'top'
+     */
     align?: PopoverAlignment;
     /**
      * Label text identifying the trigger. It names the trigger element through
@@ -82,7 +85,10 @@ export interface TooltipSignature {
      * `Popover`'s `alignmentAxisOffset` does.
      */
     alignmentAxisOffset?: PopoverSignature['Args']['alignmentAxisOffset'];
-    /** The element type to render the outermost node as. Defaults to `span`. */
+    /**
+     * The element type to render the outermost node as.
+     * @default 'span'
+     */
     as?: PopoverSignature['Args']['as'];
     /**
      * **Experimental:** Keeps the tooltip within the viewport (or
@@ -101,19 +107,37 @@ export interface TooltipSignature {
     border?: PopoverSignature['Args']['border'];
     /** Render a caret, as `Popover`'s `caret` does. */
     caret?: PopoverSignature['Args']['caret'];
-    /** Close the tooltip when the trigger is activated (click, Enter, Space) */
+    /**
+     * Close the tooltip when the trigger is activated (click, Enter, Space)
+     * @default false
+     */
     closeOnActivation?: boolean;
-    /** Render the tooltip open on initial render */
+    /**
+     * Render the tooltip open on initial render
+     * @default false
+     */
     defaultOpen?: boolean;
-    /** Render a drop shadow on the tooltip */
+    /**
+     * Render a drop shadow on the tooltip
+     * @default false
+     */
     dropShadow?: boolean;
-    /** Delay in ms before the tooltip shows on hover */
+    /**
+     * Delay in ms before the tooltip shows on hover
+     * @default 100
+     */
     enterDelayMs?: number;
-    /** Render with the high contrast theme */
+    /**
+     * Render with the high contrast theme
+     * @default true
+     */
     highContrast?: boolean;
     /** Render the tab tip variant, as `Popover`'s `isTabTip` does. */
     isTabTip?: PopoverSignature['Args']['isTabTip'];
-    /** Delay in ms before the tooltip hides after the pointer leaves */
+    /**
+     * Delay in ms before the tooltip hides after the pointer leaves
+     * @default 300
+     */
     leaveDelayMs?: number;
     /**
      * Called when focus leaves the tooltip, or on a click outside it while

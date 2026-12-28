@@ -70,17 +70,20 @@ export interface BaseSuggestionConfig {
   items:
     | SuggestionItem[]
     | ((query: string) => Promise<SuggestionItem[]> | SuggestionItem[]);
-  /** Minimum query length before `items()` is called. Defaults to 0. */
+  /**
+   * Minimum query length before `items()` is called.
+   * @default 0
+   */
   minQueryLength?: number;
   /** Called after the user selects an item and insertion is complete. */
   onSelect?: (item: SuggestionItem) => void;
   /**
-   * When `true`, clicking a suggestion item in `PromptLineAutocomplete`
-   * inserts it into the editor (`onSelect`, plus a chip for mention/command)
-   * instead of the default "send directly to chat" behavior
-   * (`PromptLineAutocomplete`'s `@onItemSend`, which never touches the
-   * editor at all). Always `true` for mention/command, regardless of this
-   * flag — see `TriggerSuggestionConfig`. Defaults to `false`.
+   * When `true`, clicking a suggestion item in `PromptLineAutocomplete` inserts
+   * it into the editor (`onSelect`, plus a chip for mention/command) instead of
+   * the default "send directly to chat" behavior (`PromptLineAutocomplete`'s
+   * `@onItemSend`, which never touches the editor at all). Always `true` for
+   * mention/command, regardless of this flag — see `TriggerSuggestionConfig`.
+   * @default false
    */
   disableDirectSend?: boolean;
 }
@@ -95,7 +98,10 @@ export interface TriggerSuggestionConfig extends Omit<
 > {
   /** Character that activates the suggestion (e.g. `"@"`, `"/"`). */
   trigger: string;
-  /** Whether the trigger must start the line, or may appear anywhere. Defaults to `'anywhere'`. */
+  /**
+   * Whether the trigger must start the line, or may appear anywhere.
+   * @default 'anywhere'
+   */
   triggerPosition?: 'start' | 'anywhere';
   /**
    * Called when a token for this trigger enters the editor by a USER edit: a
@@ -143,9 +149,12 @@ export type AutocompleteConfig = BaseSuggestionConfig;
  */
 export interface StartersConfig {
   items: SuggestionItem[];
-  /** Defaults to `true`. */
+  /** @default true */
   isOn?: boolean;
-  /** See {@link BaseSuggestionConfig.disableDirectSend}. Defaults to `false`. */
+  /**
+   * See {@link BaseSuggestionConfig.disableDirectSend}.
+   * @default false
+   */
   disableDirectSend?: boolean;
 }
 

@@ -19,15 +19,27 @@ export interface TranscriptSignature {
   Args: {
     /** The transcript, as markdown. */
     text?: string;
-    /** Names the transcript, on its toggle and its region. Defaults to `'Transcript'`. */
+    /**
+     * Names the transcript, on its toggle and its region.
+     * @default 'Transcript'
+     */
     label?: string;
     /** The transcript's language code, shown after the label. */
     language?: string;
-    /** Starts the toggle's name while the transcript is hidden. Defaults to `'Show'`. */
+    /**
+     * Starts the toggle's name while the transcript is hidden.
+     * @default 'Show'
+     */
     showLabel?: string;
-    /** Starts the toggle's name while the transcript shows. Defaults to `'Hide'`. */
+    /**
+     * Starts the toggle's name while the transcript shows.
+     * @default 'Hide'
+     */
     hideLabel?: string;
-    /** Whether the transcript shows. Without `@onToggle`, the toggle changes it too. */
+    /**
+     * Whether the transcript shows. Without `@onToggle`, the toggle changes it too.
+     * @default false
+     */
     expanded?: boolean;
     /**
      * Called with the state a click on the toggle asks for. With it, a passed

@@ -10,7 +10,10 @@ import type { TOC } from '@ember/component/template-only';
 export interface SideNavIconSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Sizes it for a 16px icon. */
+    /**
+     * Sizes it for a 16px icon.
+     * @default false
+     */
     small?: boolean;
   };
   Blocks: {

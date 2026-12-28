@@ -55,13 +55,25 @@ export interface TextInputSignature {
       value?: string;
       /** The initial value, when it isn't controlled by `@value`. */
       defaultValue?: string;
-      /** The input's height. Defaults to `'md'`. */
+      /**
+       * The input's height.
+       * @default 'md'
+       */
       size?: 'xs' | 'sm' | 'md' | 'lg';
-      /** `true` to use the inline version. */
+      /**
+       * `true` to use the inline version.
+       * @default false
+       */
       inline?: boolean;
-      /** `true` to disable the input. */
+      /**
+       * `true` to disable the input.
+       * @default false
+       */
       disabled?: boolean;
-      /** Shows the count against `@maxCount`, and stops typing at it. */
+      /**
+       * Shows the count against `@maxCount`, and stops typing at it.
+       * @default false
+       */
       enableCounter?: boolean;
       /** The most characters, announced as the value nears it. */
       maxCount?: number;

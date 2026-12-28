@@ -55,7 +55,10 @@ export interface IconSignature {
      * Classes for the `<svg>`, as `@carbon/icons-react`'s `className`.
      */
     svgClass?: string;
-    /** The `<svg>`'s `fill`. Defaults to `'currentColor'`. */
+    /**
+     * The `<svg>`'s `fill`.
+     * @default 'currentColor'
+     */
     fill?: string;
     /**
      * Text for an SVG `<title>` element inside the icon, making it accessible

@@ -10,15 +10,15 @@ import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 export interface ProgressBarSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Defaults to `'active'`. */
+    /** @default 'active' */
     status?: 'active' | 'finished' | 'error';
-    /** Defaults to `'big'`. */
+    /** @default 'big' */
     size?: 'small' | 'big';
-    /** Defaults to `'default'`. */
+    /** @default 'default' */
     type?: 'default' | 'inline' | 'indented';
     /** Leave it out for an indeterminate bar. */
     value?: number;
-    /** Defaults to `100`. */
+    /** @default 100 */
     max?: number;
     /** The label above the bar. `@hideLabel` hides it visually. */
     label?: string;

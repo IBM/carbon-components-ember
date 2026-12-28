@@ -12,19 +12,26 @@ import type { WithBoundArgs } from '@glint/template';
 export interface AccordionSignature {
   Element: HTMLUListElement | HTMLOListElement;
   Args: {
-    /** Disables every item, unless its own `@disabled` says otherwise. */
+    /**
+     * Disables every item, unless its own `@disabled` says otherwise.
+     * @default false
+     */
     disabled?: boolean;
     /**
-     * Which side the heading's chevron is on, `'start'` or `'end'`. Defaults to
-     * `'end'`.
+     * Which side the heading's chevron is on, `'start'` or `'end'`.
+     * @default 'end'
      */
     align?: 'start' | 'end';
     /**
      * Whether the accordion's text is flush. It does nothing with
      * `@align="start"`.
+     * @default false
      */
     isFlush?: boolean;
-    /** Whether the accordion is an ordered list (`<ol>`). */
+    /**
+     * Whether the accordion is an ordered list (`<ol>`).
+     * @default false
+     */
     ordered?: boolean;
     /** The accordion's size. Without it, no size class is applied, as in Carbon React. */
     size?: 'sm' | 'md' | 'lg';
@@ -54,7 +61,7 @@ export interface AccordionItemSignature {
     disabled?: boolean;
     /**
      * The item's title, as text. Markup goes in the `<:title>` block.
-     * Defaults to `title`, as in Carbon React.
+     * @default 'title'
      */
     title?: string;
   };

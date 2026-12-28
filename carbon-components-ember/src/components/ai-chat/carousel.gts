@@ -26,9 +26,15 @@ import type {
 export interface CarouselSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Names the next button. Defaults to "Go to next slide." */
+    /**
+     * Names the next button.
+     * @default 'Go to next slide.'
+     */
     nextBtnText?: string;
-    /** Names the previous button. Defaults to "Go to previous slide." */
+    /**
+     * Names the previous button.
+     * @default 'Go to previous slide.'
+     */
     previousBtnText?: string;
     /**
      * The view to show, moved to without reporting it through `@onChange`. It

@@ -41,25 +41,34 @@ export interface VideoPlayerSignature {
   Args: {
     /** Video source URL (required). */
     source: string;
-    /** Defaults to `'Video player'`. */
+    /** @default 'Video player' */
     ariaLabel?: string;
-    /** Whether the video should be playing. Only reacted to on later change - the initial value is applied via provider autoplay. */
+    /**
+     * Whether the video should be playing. Only reacted to on later change - the initial value is applied via provider autoplay.
+     * @default false
+     */
     playing?: boolean;
-    /** Aspect ratio as a padding-top percentage. Defaults to `56.25` (16:9). */
+    /**
+     * Aspect ratio as a padding-top percentage: `56.25` is 16:9.
+     * @default 56.25
+     */
     aspectRatioPercentage?: number;
     /** WebVTT caption/subtitle tracks - only honored by the native `<video>` provider, ignored by embed providers (matches upstream). */
     subtitleTracks?: SubtitleTrack[];
-    /** Generic error message shown/reported regardless of the actual failure. Defaults to `'Failed to load video'`. */
+    /**
+     * Generic error message shown/reported regardless of the actual failure.
+     * @default 'Failed to load video'
+     */
     errorMessage?: string;
-    /** Defaults to `'Video player loading'`. */
+    /** @default 'Video player loading' */
     loadingStatusMessage?: string;
-    /** Defaults to `'Video player ready'`. */
+    /** @default 'Video player ready' */
     readyStatusMessage?: string;
-    /** Defaults to `'Loading'`. */
+    /** @default 'Loading' */
     loadingLabel?: string;
-    /** Defaults to `'Ready'`. */
+    /** @default 'Ready' */
     readyLabel?: string;
-    /** Defaults to `'Error'`. */
+    /** @default 'Error' */
     errorLabel?: string;
     /** Called when the video has loaded and can play. */
     onReady?: () => void;

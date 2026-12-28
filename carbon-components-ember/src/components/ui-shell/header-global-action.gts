@@ -24,6 +24,7 @@ export interface HeaderGlobalActionSignature {
     isActive?: boolean;
     tooltipAlignment?: ButtonSignature['Args']['tooltipAlignment'];
     tooltipDropShadow?: ButtonSignature['Args']['tooltipDropShadow'];
+    /** @default true */
     tooltipHighContrast?: ButtonSignature['Args']['tooltipHighContrast'];
   };
   Blocks: {

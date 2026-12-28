@@ -46,11 +46,12 @@ export interface RadioButtonSignature {
       defaultChecked?: boolean;
       /**
        * Disables the radio button. A disabled group's fieldset disables it too.
+       * @default false
        */
       disabled?: boolean;
       /**
        * Which side of the control the label goes on, `'left'` or `'right'`.
-       * Defaults to `'right'`.
+       * @default 'right'
        */
       labelPosition?: 'left' | 'right';
       /** Whether a choice is required. Defaults to the group's `@required`. */

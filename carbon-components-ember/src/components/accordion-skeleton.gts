@@ -13,15 +13,27 @@ import SkeletonText from './skeleton-text.gts';
 export interface AccordionSkeletonSignature {
   Element: HTMLUListElement | HTMLOListElement;
   Args: {
-    /** Which side the chevrons sit on. Defaults to `end`. */
+    /**
+     * Which side the chevrons sit on.
+     * @default 'end'
+     */
     align?: 'start' | 'end';
-    /** How many items to show. Defaults to 4. */
+    /**
+     * How many items to show.
+     * @default 4
+     */
     count?: number;
     /** Removes the items' side padding, unless `@align` is `start`. */
     isFlush?: boolean;
-    /** Shows the first item open. Defaults to `true`. */
+    /**
+     * Shows the first item open.
+     * @default true
+     */
     open?: boolean;
-    /** Renders an `<ol>` in place of a `<ul>`. */
+    /**
+     * Renders an `<ol>` in place of a `<ul>`.
+     * @default false
+     */
     ordered?: boolean;
   };
 }

@@ -11,8 +11,8 @@
           "tagName": "cds-aichat-panel",
           "members": [
             { "kind": "field", "name": "panelID" },
-            { "kind": "field", "name": "size" },
-            { "kind": "field", "name": "open" },
+            { "kind": "field", "name": "size", "default": "'sm'" },
+            { "kind": "field", "name": "open", "default": "false" },
             { "kind": "field", "name": "title" },
             { "kind": "field", "name": "old", "deprecated": "true" },
             { "kind": "field", "name": "slot" },

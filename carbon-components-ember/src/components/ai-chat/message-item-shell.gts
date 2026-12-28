@@ -20,9 +20,15 @@ export interface MessageItemShellSignature {
   Args: {
     /** Whether the row is a request (outbound) or a response (inbound). Controls the layout direction. */
     rowType?: MessageItemShellRowType;
-    /** Breaks the content out of the inset column. */
+    /**
+     * Breaks the content out of the inset column.
+     * @default false
+     */
     fullWidth?: boolean;
-    /** Hides the avatar in the byline. The label and timestamp remain visible. Applies to both row types. */
+    /**
+     * Hides the avatar in the byline. The label and timestamp remain visible. Applies to both row types.
+     * @default false
+     */
     hideAvatar?: boolean;
   };
   Blocks: {

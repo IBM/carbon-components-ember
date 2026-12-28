@@ -9,8 +9,8 @@ import { modifier } from 'ember-modifier';
 
 export interface CloseOnOutsideClickOptions {
   /**
-   * Listen for the click during the capture phase instead of the bubble
-   * phase. Defaults to `false`.
+   * Listen for the click during the capture phase instead of the bubble phase.
+   * @default false
    */
   capture?: boolean;
   /**

@@ -28,7 +28,10 @@ export interface ModalHeaderSignature {
     closeIconClassName?: string;
     /** Provide an optional function to be called when the modal is closed */
     closeModal?: (event: Event) => void;
-    /** Specify a description for the close icon that can be read by screen readers */
+    /**
+     * Specify a description for the close icon that can be read by screen readers
+     * @default 'Close'
+     */
     iconDescription?: string;
     /** Specify an optional label to be displayed */
     label?: string;

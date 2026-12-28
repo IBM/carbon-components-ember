@@ -38,7 +38,10 @@ export interface CardFooterSignature {
     actions?: CardFooterAction[];
     /** Called with the action when its button is clicked, after the action's own `onClick`. */
     onAction?: (action: CardFooterAction) => void;
-    /** The buttons' size. Defaults to `lg`. */
+    /**
+     * The buttons' size.
+     * @default 'lg'
+     */
     size?: ButtonSignature['Args']['size'];
   };
 }

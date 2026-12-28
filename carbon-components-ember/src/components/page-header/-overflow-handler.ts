@@ -38,7 +38,7 @@ export interface OverflowHandlerOptions {
   /** Shows at most this many items. */
   maxVisibleItems?: number;
   onChange: (visibleItems: HTMLElement[], hiddenItems: HTMLElement[]) => void;
-  /** Defaults to `width`. */
+  /** @default 'width' */
   dimension?: 'width' | 'height';
 }
 

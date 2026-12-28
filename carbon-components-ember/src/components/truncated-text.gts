@@ -20,7 +20,10 @@ import type { TooltipSignature } from './tooltip.gts';
 export interface TruncatedTextSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Where the tooltip variant's tooltip sits. Defaults to `top`. */
+    /**
+     * Where the tooltip variant's tooltip sits.
+     * @default 'top'
+     */
     align?: TooltipSignature['Args']['align'];
     /** Whether the tooltip variant's tooltip moves to stay in view. */
     autoAlign?: TooltipSignature['Args']['autoAlign'];
@@ -30,9 +33,15 @@ export interface TruncatedTextSignature {
     expandLabel?: string;
     /** The text's id. Defaults to `cds--truncated-text-default-id-` and a unique suffix. */
     id?: string;
-    /** The lines to show before truncating. Defaults to 2. */
+    /**
+     * The lines to show before truncating.
+     * @default 2
+     */
     lines?: number;
-    /** How to show all of the text once it's truncated: in a `tooltip` (the default), or with a toggle that expands it. */
+    /**
+     * How to show all of the text once it's truncated: in a `tooltip`, or with a toggle that expands it.
+     * @default 'tooltip'
+     */
     type?: 'tooltip' | 'expand';
     /** The text. */
     value?: string;

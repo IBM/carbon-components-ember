@@ -28,13 +28,21 @@ export interface TearsheetScrollButtonSignature {
   > & {
     /** The Tearsheet it's in: `Tearsheet` yields this part bound to itself. */
     tearsheet: Tearsheet;
-    /** Defaults to `ghost`. */
+    /** @default true */
+    autoAlign?: boolean;
+    /** @default 'ghost' */
     kind?: IconButtonSignature['Args']['kind'];
-    /** Defaults to `md`. */
+    /** @default 'md' */
     size?: IconButtonSignature['Args']['size'];
-    /** The button's label while the header shows. Defaults to `Collapse`. */
+    /**
+     * The button's label while the header shows.
+     * @default 'Collapse'
+     */
     collapseText?: string;
-    /** The button's label once the header has collapsed. Defaults to `Expand`. */
+    /**
+     * The button's label once the header has collapsed.
+     * @default 'Expand'
+     */
     expandText?: string;
   };
 }

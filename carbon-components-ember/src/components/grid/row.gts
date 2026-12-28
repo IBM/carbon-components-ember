@@ -11,16 +11,21 @@ import './flex-grid.scss';
 export interface RowSignature {
   Element: HTMLElement;
   Args: {
-    /** The element to render. Defaults to `'div'`. */
+    /**
+     * The element to render.
+     * @default 'div'
+     */
     as?: keyof HTMLElementTagNameMap;
     /**
      * Specify a single row as condensed. Rows that are adjacent
      * and are condensed will have 2px of margin between them to match gutter.
+     * @default false
      */
     condensed?: boolean;
     /**
      * Specify a single row as narrow. The container will hang
      * 16px into the gutter.
+     * @default false
      */
     narrow?: boolean;
   };

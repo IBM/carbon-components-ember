@@ -31,7 +31,10 @@ export interface TableToolbarSearchSignature {
   Args: {
     /** Classes for the search's wrapper. `class` and other attributes go on the `<input>`. */
     className?: string;
-    /** Names the clear button. Defaults to "Clear search input". */
+    /**
+     * Names the clear button.
+     * @default 'Clear search input'
+     */
     closeButtonLabelText?: SearchSignature['Args']['closeButtonLabelText'];
     /** Starts the search expanded, when `@expanded` isn't set. */
     defaultExpanded?: boolean;
@@ -45,7 +48,10 @@ export interface TableToolbarSearchSignature {
     id?: string;
     /** Whether the search's clear button shows, as `@isExpanded` of `Search`. */
     isExpanded?: SearchSignature['Args']['isExpanded'];
-    /** The input's label. Defaults to "Filter table". */
+    /**
+     * The input's label.
+     * @default 'Filter table'
+     */
     labelText?: string;
     /** Replaces collapsing the search when it loses focus without a value. */
     onBlur?: (
@@ -69,7 +75,10 @@ export interface TableToolbarSearchSignature {
       event: FocusEvent,
       handleExpand: TableToolbarSearchHandleExpand,
     ) => void;
-    /** Keeps the search open, rather than expanding on focus. */
+    /**
+     * Keeps the search open, rather than expanding on focus.
+     * @default false
+     */
     persistent?: boolean;
     /** The magnifier's icon. Defaults to the search icon. */
     renderIcon?: SearchSignature['Args']['renderIcon'];

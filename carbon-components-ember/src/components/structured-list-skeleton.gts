@@ -10,7 +10,7 @@ import Component from '@glimmer/component';
 export interface StructuredListSkeletonSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Defaults to 5. */
+    /** @default 5 */
     rowCount?: number;
   };
 }

@@ -20,9 +20,10 @@ export interface ChatHistoryPanelMenuSignature {
     /** The group's heading, shown in its header. */
     title?: string;
     /**
-     * Whether the group's items are shown. Defaults to `true`. With
+     * Whether the group's items are shown. With
      * `@onToggle`, change it there, or the group stays as it is; without, the
      * group opens and closes on its own.
+     * @default true
      */
     expanded?: boolean;
     /** Called with the new expanded state whenever the header is clicked. */

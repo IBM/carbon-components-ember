@@ -10,9 +10,15 @@ import type { TOC } from '@ember/component/template-only';
 export interface AspectRatioSignature {
   Element: HTMLElement;
   Args: {
-    /** The element to render. Defaults to `div`. */
+    /**
+     * The element to render.
+     * @default 'div'
+     */
     as?: keyof HTMLElementTagNameMap;
-    /** The width to height ratio. Defaults to `1x1`. */
+    /**
+     * The width to height ratio.
+     * @default '1x1'
+     */
     ratio?:
       '1x1' | '2x3' | '3x2' | '3x4' | '4x3' | '1x2' | '2x1' | '9x16' | '16x9';
   };

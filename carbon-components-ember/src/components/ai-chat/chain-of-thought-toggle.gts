@@ -14,15 +14,21 @@ import './chain-of-thought.scss';
 export interface ChainOfThoughtToggleSignature {
   Element: HTMLButtonElement;
   Args: {
-    /** Whether the panel this toggle controls is open. */
+    /**
+     * Whether the panel this toggle controls is open.
+     * @default false
+     */
     open?: boolean;
-    /** Defaults to `'Hide chain of thought'`. */
+    /** @default 'Hide chain of thought' */
     openLabelText?: string;
-    /** Defaults to `'Show chain of thought'`. */
+    /** @default 'Show chain of thought' */
     closedLabelText?: string;
     /** `aria-controls` target — typically a `ChainOfThought`'s `@panelId`. */
     panelId?: string;
-    /** `true` to disable the toggle: clicking it does nothing. */
+    /**
+     * `true` to disable the toggle: clicking it does nothing.
+     * @default false
+     */
     disabled?: boolean;
     /** Called with the new open state whenever the button is clicked. */
     onToggle?: (open: boolean) => void;

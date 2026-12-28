@@ -99,6 +99,9 @@
   "DatePicker": {
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its FluidDatePicker turns on the fluid style. Marked @internal."
+    },
+    "defaults": {
+      "locale": "The app's locale, from the `carbon.i18n` service, then Carbon's."
     }
   },
   "DatePickerInput": {
@@ -147,6 +150,9 @@
     },
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
+    },
+    "defaults": {
+      "locale": "The app's locale, from the `carbon.i18n` service, then Carbon's."
     }
   },
   "FluidComboBox": {
@@ -277,6 +283,9 @@
     },
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
+    },
+    "defaults": {
+      "locale": "The app's locale, from the `carbon.i18n` service, then Carbon's."
     }
   },
   "NotificationActionButton": {
@@ -307,6 +316,9 @@
     "missing": {
       "inputMode": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
       "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    },
+    "defaults": {
+      "locale": "The app's locale, from the `carbon.i18n` service, then Carbon's."
     }
   },
   "OverflowMenu": {
@@ -341,6 +353,9 @@
     },
     "values": {
       "href": "Carbon React types href per variant, undefined for a button and a string for a link, which the check reads as boolean; ours is a string."
+    },
+    "defaults": {
+      "itemText": "Carbon React's is a placeholder that tells the developer to provide it, which users would read."
     }
   },
   "PasswordInput": {
@@ -416,6 +431,9 @@
       "models": "The models for @route's dynamic segments, as LinkTo's @models (#1040).",
       "query": "Query params for @route, as LinkTo's @query (#1040).",
       "href": "Carbon React links a tag by passing `as` a router Link, or `a` with an `href`. Here @as=\"a\" with @href does the same, and @href (or @route) alone links the tag's icon and label, keeping a decorator's button out of the link."
+    },
+    "defaults": {
+      "title": "Carbon React only uses its default for the deprecated `filter` tag's close button, which DismissibleTag replaces."
     }
   },
   "TextArea": {
@@ -442,6 +460,10 @@
       "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
       "placeholder": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
       "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    },
+    "defaults": {
+      "invalidText": "Carbon React's is a placeholder, which users would read.",
+      "warningText": "Carbon React's is a placeholder, which users would read."
     }
   },
   "ToastNotification": {
@@ -816,6 +838,9 @@
       "cds-aichat-markdown-plugin-host-mount": "Takes a plugin's output out of upstream's shadow roots, to where the page's styles reach it. They reach ours already.",
       "cds-aichat-markdown-plugin-host-unmount": "Takes a plugin's output out of upstream's shadow roots, to where the page's styles reach it. They reach ours already.",
       "cds-aichat-markdown-plugin-host-update": "Takes a plugin's output out of upstream's shadow roots, to where the page's styles reach it. They reach ours already."
+    },
+    "defaults": {
+      "tableLocale": "The app's locale, from the `carbon.i18n` service, then Carbon's."
     }
   },
   "ai-chat/MessagesShell": {
@@ -885,6 +910,21 @@
   "VStack": {
     "missing": {
       "orientation": "Does nothing: Carbon React's VStack always sets it to `vertical`."
+    }
+  },
+  "PreviewDatePicker": {
+    "defaults": {
+      "locale": "The app's locale, from the `carbon.i18n` service, then Carbon's."
+    }
+  },
+  "ai-chat/Table": {
+    "defaults": {
+      "locale": "The app's locale, from the `carbon.i18n` service, then Carbon's."
+    }
+  },
+  "ai-chat/FileUploadItem": {
+    "defaults": {
+      "uploadingFileLabel": "The one of upstream's FileUploads, which renders it."
     }
   }
 }

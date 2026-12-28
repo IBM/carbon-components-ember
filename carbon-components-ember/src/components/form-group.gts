@@ -13,10 +13,12 @@ export interface FormGroupSignature {
   Args: {
     /**
      * Specify whether the FormGroup should be disabled
+     * @default false
      */
     disabled?: boolean;
     /**
      * Specify whether the FormGroup is invalid
+     * @default false
      */
     invalid?: boolean;
     /**
@@ -30,6 +32,7 @@ export interface FormGroupSignature {
     legendText: string;
     /**
      * Specify whether the message should be displayed in the FormGroup
+     * @default false
      */
     message?: boolean;
     /**

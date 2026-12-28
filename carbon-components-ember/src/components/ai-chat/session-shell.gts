@@ -77,11 +77,15 @@ export interface SessionShellSignature {
     aiEnabled?: boolean;
     /** Shows a frame border around the open chat. */
     showFrame?: ChatShellSignature['Args']['showFrame'];
-    /** The corners of a chat with a frame. Defaults to `'square'`. */
+    /**
+     * The corners of a chat with a frame.
+     * @default 'square'
+     */
     cornerAll?: ChatShellSignature['Args']['cornerAll'];
     /**
-     * Names the assistant beside its messages and to screen readers, which
-     * hear "Assistant said" before an answer. Defaults to "Assistant".
+     * Names the assistant beside its messages and to screen readers, which hear
+     * "Assistant said" before an answer.
+     * @default 'Assistant'
      */
     assistantName?: string;
     /** The URL of the assistant's picture, a square one. Defaults to an icon. */

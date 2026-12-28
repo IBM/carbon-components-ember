@@ -11,11 +11,15 @@ import './processing.scss';
 export interface ProcessingSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Enables the linear looping animation variant. */
+    /**
+     * Enables the linear looping animation variant.
+     * @default false
+     */
     loop?: boolean;
     /**
      * Removes the ~1s entry delay so the dots appear immediately. Composes
      * with both the looping and non-looping variants.
+     * @default false
      */
     quickLoad?: boolean;
   };

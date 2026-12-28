@@ -22,7 +22,10 @@ import type { WithBoundArgs } from '@glint/template';
 export interface ClickableTileSignature {
   Element: LinkSignature['Element'];
   Args: RouteArgs & {
-    /** Whether the tile has been clicked. */
+    /**
+     * Whether the tile has been clicked.
+     * @default false
+     */
     clicked?: boolean;
     /**
      * Disables the tile: it's no link, can't be focused, and stops clicks

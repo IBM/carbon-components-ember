@@ -38,6 +38,7 @@ export interface MenuItemSignature {
     disabled?: boolean;
     /**
      * Specify the kind of the MenuItem.
+     * @default 'default'
      */
     kind?: 'default' | 'danger';
     /**
@@ -61,6 +62,7 @@ export interface MenuItemSignature {
     shortcut?: string;
     /**
      * @internal Used by MenuItemSelectable/MenuItemRadioGroup.
+     * @default 'menuitem'
      */
     role?: 'menuitem' | 'menuitemcheckbox' | 'menuitemradio';
     /**

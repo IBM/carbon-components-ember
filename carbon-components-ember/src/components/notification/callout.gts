@@ -22,6 +22,7 @@ export interface CalloutSignature {
     /**
      * Specify what state the notification represents: `'info'` (default) or
      * `'warning'`.
+     * @default 'info'
      */
     kind?: 'info' | 'warning';
     /**

@@ -24,6 +24,7 @@ export interface WorkspaceShellHeaderSignature {
      * When `true`, the header renders as a `<details>`/`<summary>` that
      * starts collapsed and can be toggled open. When `false` (the default),
      * the header always renders fully expanded.
+     * @default false
      */
     collapsible?: boolean;
     /** Called with the new open state whenever a collapsible header is toggled. */

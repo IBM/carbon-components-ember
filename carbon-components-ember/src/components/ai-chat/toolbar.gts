@@ -52,7 +52,10 @@ export type ToolbarAction = RouteArgs & {
   isSelected?: boolean;
   /** Shows this text in the tooltip after the action is clicked, as a copy button does ("Copied!"). Wins over `href` and `route`: the action renders as a copy button. */
   feedback?: string;
-  /** How long the `feedback` stays, in milliseconds. Defaults to 2000. */
+  /**
+   * How long the `feedback` stays, in milliseconds.
+   * @default 2000
+   */
   feedbackTimeout?: number;
 };
 
@@ -66,6 +69,7 @@ export interface ToolbarSignature {
      * width collapse into an overflow menu. When `false` (the default), all
      * actions render inline in their given order, with no measurement and no
      * overflow menu.
+     * @default false
      */
     overflow?: boolean;
     /** The title's text, shown before `@nameText`. */

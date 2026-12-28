@@ -16,7 +16,10 @@ export interface PageHeaderTabBarSignature {
   Args: {
     /** The page header it's in: `PageHeader` yields this part bound to itself. */
     pageHeader: PageHeader;
-    /** Stops the tab bar sticking to the top of the page as it scrolls. */
+    /**
+     * Stops the tab bar sticking to the top of the page as it scrolls.
+     * @default false
+     */
     disableStickyTabBar?: boolean;
   };
   Blocks: {

@@ -28,17 +28,26 @@ export type FeedbackDetails = {
 export interface FeedbackSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Whether the feedback panel is expanded. */
+    /**
+     * Whether the feedback panel is expanded.
+     * @default false
+     */
     isOpen?: boolean;
-    /** Renders every control disabled/non-interactive without dimming the panel. */
+    /**
+     * Renders every control disabled/non-interactive without dimming the panel.
+     * @default false
+     */
     isReadonly?: boolean;
     /** Seeds (and, on identity change, resets) the text area and selected categories. */
     initialValues?: FeedbackDetails | null;
     /** The most characters the text area takes. */
     maxLength?: number;
-    /** Defaults to `'Provide additional feedback'`. */
+    /** @default 'Provide additional feedback' */
     title?: string;
-    /** Shown only when `@showBody` is `true`. Defaults to `'What do you think of this response?'`. */
+    /**
+     * Shown only when `@showBody` is `true`.
+     * @default 'What do you think of this response?'
+     */
     body?: string;
     /** Toggle-able category chips. */
     categories?: string[];
@@ -50,15 +59,21 @@ export interface FeedbackSignature {
      * renders and submit is enabled from the start (matching upstream).
      */
     disclaimerCheckbox?: string;
-    /** Defaults to `'Provide additional feedback...'`. */
+    /** @default 'Provide additional feedback...' */
     placeholder?: string;
-    /** Defaults to `'Submit'`. */
+    /** @default 'Submit' */
     primaryLabel?: string;
-    /** Defaults to `'Feedback categories'`. */
+    /** @default 'Feedback categories' */
     categoriesLabel?: string;
-    /** `true` to show the text area for written feedback. */
+    /**
+     * `true` to show the text area for written feedback.
+     * @default false
+     */
     showTextArea?: boolean;
-    /** `true` to show `@body` under the title. */
+    /**
+     * `true` to show `@body` under the title.
+     * @default false
+     */
     showBody?: boolean;
     /** The id of the panel. Defaults to a generated one. */
     id?: string;

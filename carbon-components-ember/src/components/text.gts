@@ -25,12 +25,16 @@ export type TextDir = 'ltr' | 'rtl' | 'auto';
 export interface TextSignature {
   Element: HTMLElement;
   Args: {
-    /** The element to render. Defaults to `'span'`. */
+    /**
+     * The element to render.
+     * @default 'span'
+     */
     as?: keyof HTMLElementTagNameMap;
     /**
      * The text direction: `'ltr'`, `'rtl'` or `'auto'`, which follows the text.
-     * Defaults to `'auto'`. The `@getTextDirection` of a `TextDirection` around
-     * it decides instead, if it has one.
+     * The `@getTextDirection` of a `TextDirection` around it decides instead,
+     * if it has one.
+     * @default 'auto'
      */
     dir?: TextDir;
   };

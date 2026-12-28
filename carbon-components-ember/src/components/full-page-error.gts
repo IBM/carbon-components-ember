@@ -15,7 +15,10 @@ export interface FullPageErrorSignature {
   Args: {
     /** What went wrong, under the title. */
     description: string;
-    /** Picks the illustration. Defaults to `custom`. */
+    /**
+     * Picks the illustration.
+     * @default 'custom'
+     */
     kind?: 'custom' | '403' | '404';
     /** The error, above the title, such as `Error 404`. */
     label: string;

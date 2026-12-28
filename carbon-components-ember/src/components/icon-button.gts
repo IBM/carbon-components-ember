@@ -48,20 +48,33 @@ export interface IconButtonSignature {
     badgeCount?: number;
     /**
      * Closes the tooltip when the button is activated (clicked, or Enter or
-     * Space). Defaults to `true`.
+     * Space).
+     * @default true
      */
     closeOnActivation?: boolean;
     /** Describes what a danger button does, for assistive technology. */
     dangerDescription?: ButtonSignature['Args']['dangerDescription'];
-    /** Opens the tooltip when it first renders. */
+    /**
+     * Opens the tooltip when it first renders.
+     * @default false
+     */
     defaultOpen?: boolean;
     /** Disables the button, and hides the badge. */
     disabled?: boolean;
-    /** Gives the tooltip a drop shadow. */
+    /**
+     * Gives the tooltip a drop shadow.
+     * @default false
+     */
     dropShadow?: boolean;
-    /** How long to wait, in milliseconds, before showing the tooltip. Defaults to 100. */
+    /**
+     * How long to wait, in milliseconds, before showing the tooltip.
+     * @default 100
+     */
     enterDelayMs?: number;
-    /** Renders the tooltip in the high-contrast theme. Defaults to `true`. */
+    /**
+     * Renders the tooltip in the high-contrast theme.
+     * @default true
+     */
     highContrast?: boolean;
     /** Renders a link to this URL, styled as the button. */
     href?: string;
@@ -69,21 +82,30 @@ export interface IconButtonSignature {
     isExpressive?: boolean;
     /** Marks a ghost button as selected, with `aria-pressed`. */
     isSelected?: boolean;
-    /** The button's style. Defaults to `primary`. */
+    /**
+     * The button's style.
+     * @default 'primary'
+     */
     kind?: IconButtonKind;
     /**
      * The tooltip's text, which names the button. Text in the block isn't
      * announced.
      */
     label: string;
-    /** How long to wait, in milliseconds, before hiding the tooltip. Defaults to 100. */
+    /**
+     * How long to wait, in milliseconds, before hiding the tooltip.
+     * @default 100
+     */
     leaveDelayMs?: number;
     /**
      * An icon to render in the button, as Button's `@renderIcon`. Carbon
      * React's IconButton passes it to ButtonBase.
      */
     renderIcon?: ButtonSignature['Args']['renderIcon'];
-    /** The button's size. */
+    /**
+     * The button's size.
+     * @default 'lg'
+     */
     size?: 'xs' | 'sm' | 'md' | 'lg';
     /** Classes for the tooltip that wraps the button. */
     wrapperClasses?: string;

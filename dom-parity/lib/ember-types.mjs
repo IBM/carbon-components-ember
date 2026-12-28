@@ -8,6 +8,8 @@ import path from 'node:path';
 
 import ts from 'typescript';
 
+import { argFallbacks } from './defaults.mjs';
+
 /** A TypeScript program whose only root file, `entry`, is `source`. */
 export function createProgram(entry, source) {
   const options = {
@@ -104,6 +106,30 @@ export function boundArgs(program, checker, declarations) {
   return bound;
 }
 
+/** The text of an argument's `@default` tag. */
+const documentedDefault = (arg) =>
+  ts
+    .displayPartsToString(
+      arg.getJsDocTags().find((tag) => tag.name === 'default')?.text,
+    )
+    .trim() || undefined;
+
+/**
+ * What a component falls back to for its arguments, read from the file in
+ * `sources` that ember-tsc emitted its declaration `file` for.
+ */
+export function sourceFallbacks(sources, declarations, file) {
+  const source =
+    sources &&
+    path.join(
+      sources,
+      path.relative(declarations, file).replace(/\.d\.ts$/, '.gts'),
+    );
+  return source && fs.existsSync(source)
+    ? argFallbacks(fs.readFileSync(source, 'utf-8'))
+    : new Map();
+}
+
 /** The arguments and blocks a component's `<Name>Signature` declares. */
 export function signatureTypes(checker, signature) {
   const members = (key) => {
@@ -117,7 +143,10 @@ export function signatureTypes(checker, signature) {
     args: new Map(
       members('Args').map((arg) => [
         arg.name,
-        describe(checker.getTypeOfSymbol(arg)),
+        {
+          ...describe(checker.getTypeOfSymbol(arg)),
+          default: documentedDefault(arg),
+        },
       ]),
     ),
     blocks: new Set(members('Blocks').map((block) => block.name)),

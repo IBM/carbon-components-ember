@@ -15,6 +15,7 @@ export interface StackSignature {
   Args: {
     /**
      * The element type to render the stack as.
+     * @default 'div'
      */
     as?: keyof HTMLElementTagNameMap;
     /**
@@ -25,6 +26,7 @@ export interface StackSignature {
     gap?: number | string;
     /**
      * The direction items are stacked in.
+     * @default 'vertical'
      */
     orientation?: StackOrientation;
   };

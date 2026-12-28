@@ -28,7 +28,10 @@ export interface SearchSignature {
     value?: string;
     /** The field's initial value, when it isn't controlled by `@value`. */
     defaultValue?: string;
-    /** The field's height. Defaults to `'md'`. */
+    /**
+     * The field's height.
+     * @default 'md'
+     */
     size?: 'xs' | 'sm' | 'md' | 'lg';
     /**
      * Gives the search a table toolbar search's styles: expandable when true,
@@ -54,7 +57,10 @@ export interface SearchSignature {
     disabled?: boolean;
     /** The `id` of the `<input>`. Defaults to a generated one. */
     id?: string;
-    /** The clear button's label. Defaults to "Clear search input". */
+    /**
+     * The clear button's label.
+     * @default 'Clear search input'
+     */
     closeButtonLabelText?: string;
   };
   Element: HTMLInputElement;

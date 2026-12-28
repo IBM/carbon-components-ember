@@ -12,12 +12,16 @@ import type { ButtonSignature } from '../button.gts';
 
 export interface NotificationActionButtonSignature {
   Element: ButtonSignature['Element'];
-  Args: ButtonSignature['Args'] & {
+  Args: Omit<ButtonSignature['Args'], 'kind' | 'size'> & {
     /**
      * Specify if the visual treatment of the button should be for an inline
      * notification: a ghost button instead of a tertiary one.
      */
     inline?: boolean;
+    /** The button's style. Defaults to `tertiary`, or `ghost` with `@inline`. */
+    kind?: ButtonSignature['Args']['kind'];
+    /** @default 'sm' */
+    size?: ButtonSignature['Args']['size'];
   };
   Blocks: {
     /** The button's label. */

@@ -28,7 +28,10 @@ export interface DialogFooterSignature {
   Args: {
     /** @internal The dialog, bound by `Dialog`, whose opening focuses a danger footer's secondary button. */
     dialog?: Dialog;
-    /** Specify whether the Dialog is for dangerous actions */
+    /**
+     * Specify whether the Dialog is for dangerous actions
+     * @default false
+     */
     danger?: boolean;
     /**
      * Specify the message read by screen readers for the danger primary
@@ -39,7 +42,10 @@ export interface DialogFooterSignature {
     loadingDescription?: string;
     /** Specify the description for the loading icon */
     loadingIconDescription?: string;
-    /** Specify loading status. Defaults to `inactive`. */
+    /**
+     * Specify loading status.
+     * @default 'inactive'
+     */
     loadingStatus?: InlineLoadingSignature['Args']['status'];
     /** Provide an optional handler to be invoked when loading is successful */
     onLoadingSuccess?: () => void;
@@ -52,11 +58,20 @@ export interface DialogFooterSignature {
      * from `@onRequestClose` is desirable
      */
     onSecondarySubmit?: (event: MouseEvent) => void;
-    /** Specify whether the Button should be disabled, or not */
+    /**
+     * Specify whether the Button should be disabled, or not
+     * @default false
+     */
     primaryButtonDisabled?: boolean;
-    /** Specify the text for the primary button. Defaults to `Save`. */
+    /**
+     * Specify the text for the primary button.
+     * @default 'Save'
+     */
     primaryButtonText?: string;
-    /** Specify the text for the secondary button. Defaults to `Cancel`. */
+    /**
+     * Specify the text for the secondary button.
+     * @default 'Cancel'
+     */
     secondaryButtonText?: string;
     /**
      * Specify an array of config objects for secondary buttons, at most two.

@@ -18,7 +18,7 @@ export interface EmptyStateIllustrationSignature {
       | 'notFound'
       | 'notifications'
       | 'unauthorized';
-    /** Defaults to `light`. */
+    /** @default 'light' */
     theme?: 'light' | 'dark';
     size: 'lg' | 'sm';
     /** Its title. */

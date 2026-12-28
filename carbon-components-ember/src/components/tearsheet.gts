@@ -31,9 +31,15 @@ export interface TearsheetSignature {
   Args: {
     /** An optional class added to the modal container, not the wrapper. */
     containerClassName?: string;
-    /** Whether the tearsheet is open. */
+    /**
+     * Whether the tearsheet is open.
+     * @default false
+     */
     open?: boolean;
-    /** Gap from the top of the viewport. Defaults to `88px`. */
+    /**
+     * Gap from the top of the viewport.
+     * @default '88px'
+     */
     verticalGap?: string;
     /**
      * Overrides the influencer's default width, `256px`. Accepts any valid
@@ -42,7 +48,10 @@ export interface TearsheetSignature {
     influencerWidth?: string;
     /** Overrides the summary content's default width, `256px`. */
     summaryContentWidth?: string;
-    /** `wide` or `narrow`. Defaults to `wide`. */
+    /**
+     * `wide` or `narrow`.
+     * @default 'wide'
+     */
     variant?: 'wide' | 'narrow';
     /** Names the tearsheet, which otherwise takes its title as its name. */
     ariaLabel?: string;
@@ -60,6 +69,7 @@ export interface TearsheetSignature {
     /**
      * Keeps the tearsheet in the DOM while it's closed, hidden with CSS, to
      * keep its state or to spare the cost of rendering it again.
+     * @default false
      */
     keepMounted?: boolean;
     /**

@@ -3,7 +3,10 @@ import Component from '@glimmer/component';
 export interface ToggletipLabelSignature {
   Element: HTMLSpanElement;
   Args: {
-    /** The element type to render the label as. Defaults to `span`. */
+    /**
+     * The element type to render the label as.
+     * @default 'span'
+     */
     as?: keyof HTMLElementTagNameMap;
   };
   Blocks: {

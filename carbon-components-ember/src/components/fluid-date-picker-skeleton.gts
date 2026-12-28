@@ -12,7 +12,10 @@ import type { TOC } from '@ember/component/template-only';
 export interface FluidDatePickerSkeletonSignature {
   Element: HTMLDivElement;
   Args: {
-    /** The variant of the DatePicker the skeleton mimics. Defaults to `single`. */
+    /**
+     * The variant of the DatePicker the skeleton mimics.
+     * @default 'single'
+     */
     datePickerType?: 'simple' | 'single' | 'range';
   };
 }

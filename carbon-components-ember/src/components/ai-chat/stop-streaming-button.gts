@@ -17,9 +17,15 @@ export interface StopStreamingButtonSignature {
   Args: {
     /** Names the button, in its tooltip. */
     label: string;
-    /** How the tooltip lines up with the button. Defaults to `top`. */
+    /**
+     * How the tooltip lines up with the button.
+     * @default 'top'
+     */
     tooltipAlignment?: IconButtonSignature['Args']['align'];
-    /** `true` to disable the button. */
+    /**
+     * `true` to disable the button.
+     * @default false
+     */
     disabled?: boolean;
   };
 }

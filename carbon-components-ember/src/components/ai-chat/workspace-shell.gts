@@ -22,6 +22,7 @@ export interface WorkspaceShellSignature {
      * Enables automatic header collapsible behavior: the header yielded to
      * the `header` block becomes collapsible whenever the body would
      * otherwise have less room than the header itself takes up.
+     * @default false
      */
     autoCollapsibleHeader?: boolean;
   };

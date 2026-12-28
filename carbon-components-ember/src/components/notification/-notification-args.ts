@@ -25,10 +25,12 @@ export interface NotificationArgs {
   ariaLabel?: string;
   /**
    * Specify whether the close button should be hidden.
+   * @default false
    */
   hideCloseButton?: boolean;
   /**
-   * Specify what state the notification represents. Defaults to `'error'`.
+   * Specify what state the notification represents.
+   * @default 'error'
    */
   kind?: NotificationKind;
   /**

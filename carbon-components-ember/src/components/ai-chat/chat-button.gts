@@ -21,9 +21,15 @@ export interface ChatButtonSignature {
   Args: {
     /** Button kind. Defaults to `'primary'` (or `'ghost'` when `@isQuickAction` is set and no kind is given). */
     kind?: ChatButtonKind;
-    /** Button size. Defaults to `'lg'` (or `'sm'` when `@isQuickAction` is set). */
+    /**
+     * Button size. Defaults to `'lg'` (or `'sm'` when `@isQuickAction` is set).
+     * @default 'lg'
+     */
     size?: ChatButtonSize;
-    /** Renders as a small, pill-shaped quick-action chip rather than a full-size button. */
+    /**
+     * Renders as a small, pill-shaped quick-action chip rather than a full-size button.
+     * @default false
+     */
     isQuickAction?: boolean;
     /**
      * Marks a quick-action chip as the currently-selected option. Blocks both
@@ -48,10 +54,14 @@ export interface ChatButtonSignature {
     tooltipText?: string;
     /**
      * How an icon-only button's tooltip lines up with it, along
-     * `@tooltipPosition`. Defaults to `'center'`.
+     * `@tooltipPosition`.
+     * @default 'center'
      */
     tooltipAlignment?: ButtonSignature['Args']['tooltipAlignment'];
-    /** Which side of an icon-only button its tooltip is on. Defaults to `'top'`. */
+    /**
+     * Which side of an icon-only button its tooltip is on.
+     * @default 'top'
+     */
     tooltipPosition?: ButtonSignature['Args']['tooltipPosition'];
     /**
      * Describes what a danger button does, for assistive technology. For the

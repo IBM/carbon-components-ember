@@ -58,7 +58,10 @@ export interface SliderSignature {
       ariaLabelInput?: string;
       /** Names the upper text input and handle, with two handles. */
       unstable_ariaLabelInputUpper?: string;
-      /** Disables the slider. */
+      /**
+       * Disables the slider.
+       * @default false
+       */
       disabled?: boolean;
       /**
        * Formats the minimum and maximum labels, given the value and the label
@@ -69,6 +72,7 @@ export interface SliderSignature {
       /**
        * `true` to hide the text inputs. A tooltip on each handle shows its value
        * instead.
+       * @default false
        */
       hideTextInput?: boolean;
       /**
@@ -76,7 +80,10 @@ export interface SliderSignature {
        * when omitted.
        */
       id?: string;
-      /** The text inputs' `type`, `number` by default. `@hideTextInput` hides them whatever it is. */
+      /**
+       * The text inputs' `type`, `number` by default. `@hideTextInput` hides them whatever it is.
+       * @default 'number'
+       */
       inputType?: string;
       max: number;
       /** The label beside the maximum value. */
@@ -114,12 +121,12 @@ export interface SliderSignature {
       required?: boolean;
       /**
        * How much the value moves by a step, by dragging or the arrow keys.
-       * Defaults to `1`.
+       * @default 1
        */
       step?: number;
       /**
-       * How many steps Shift plus an arrow key moves the value. Defaults to
-       * `4`.
+       * How many steps Shift plus an arrow key moves the value.
+       * @default 4
        */
       stepMultiplier?: number;
       /**

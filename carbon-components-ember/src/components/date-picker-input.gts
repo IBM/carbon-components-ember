@@ -51,6 +51,7 @@ export interface DatePickerInputSignature {
       id?: string;
       /**
        * Specify the size of the field.
+       * @default 'md'
        */
       size?: 'sm' | 'md' | 'lg';
       /**
@@ -60,6 +61,7 @@ export interface DatePickerInputSignature {
       datePickerType?: 'simple' | 'single' | 'range';
       /**
        * Specify whether or not the input should be disabled.
+       * @default false
        */
       disabled?: boolean;
       /**

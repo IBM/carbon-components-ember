@@ -74,6 +74,7 @@ export interface ExpandableTileSignature {
     /**
      * Whether the tile is expanded. The chevron button toggles it, and a
      * change to the argument sets it again.
+     * @default false
      */
     expanded?: boolean;
     /**
@@ -94,21 +95,30 @@ export interface ExpandableTileSignature {
      * The tab index of the chevron button, the control that expands the tile.
      * Carbon React applies it to the tile's root button, which this tile
      * never renders: its content can hold interactive elements.
+     * @default 0
      */
     tabIndex?: number;
     /**
      * The height in pixels the collapsed tile shows, in place of its
      * above-the-fold content's height.
+     * @default 0
      */
     tileMaxHeight?: number;
     /**
      * The vertical padding in pixels added to the collapsed tile's height,
      * in place of its measured padding.
+     * @default 0
      */
     tilePadding?: number;
-    /** Names the chevron button while the tile is collapsed. */
+    /**
+     * Names the chevron button while the tile is collapsed.
+     * @default 'Interact to expand Tile'
+     */
     tileCollapsedIconText?: string;
-    /** Names the chevron button while the tile is expanded. */
+    /**
+     * Names the chevron button while the tile is expanded.
+     * @default 'Interact to collapse Tile'
+     */
     tileExpandedIconText?: string;
     /**
      * Text beside the chevron while the tile is collapsed. The chevron

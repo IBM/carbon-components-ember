@@ -23,13 +23,19 @@ export interface TableSignature {
     useStaticWidth?: boolean;
     /** Stripes the rows. */
     useZebraStyles?: boolean;
-    /** Styles the sortable headers. */
+    /**
+     * Styles the sortable headers.
+     * @default false
+     */
     isSortable?: boolean;
-    /** The row height. Defaults to `lg`. */
+    /**
+     * The row height.
+     * @default 'lg'
+     */
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
     /**
-     * Whether an overflow menu in a row shows only on hover. Defaults to
-     * `true`.
+     * Whether an overflow menu in a row shows only on hover.
+     * @default true
      */
     overflowMenuOnHover?: boolean;
     /**
@@ -37,6 +43,7 @@ export interface TableSignature {
      * label wraps its text. Measured when the table renders, when it
      * resizes, once fonts have loaded and when `@size` changes. Might have
      * performance issues; intended for smaller tables.
+     * @default false
      */
     experimentalAutoAlign?: boolean;
     /**

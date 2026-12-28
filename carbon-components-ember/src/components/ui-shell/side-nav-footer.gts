@@ -14,8 +14,8 @@ export interface SideNavFooterSignature {
   Element: HTMLElement;
   Args: {
     /**
-     * Names the toggle. Defaults to "Toggle opening or closing the side
-     * navigation".
+     * Names the toggle.
+     * @default 'Toggle opening or closing the side navigation'
      */
     assistiveText?: string;
     /** Whether the side nav is open; its toggle then shows a close icon. */

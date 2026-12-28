@@ -29,6 +29,7 @@ export interface TabListVerticalSignature {
   Element: HTMLDivElement;
   Args: {
     tabs: TabsBase & { height?: string };
+    /** @default 'automatic' */
     activation?: TabListSignature['Args']['activation'];
     /** Classes for the outer `.cds--tabs` element, as Carbon React's `className`. */
     className?: string;
@@ -38,8 +39,8 @@ export interface TabListVerticalSignature {
      */
     scrollIntoView?: boolean;
     /**
-     * The size of the tabs. Carbon's default is `xl`; below the `md`
-     * breakpoint, `xl` tabs are `lg`.
+     * The size of the tabs. Below the `md` breakpoint, `xl` tabs are `lg`.
+     * @default 'xl'
      */
     size?: 'sm' | 'md' | 'lg' | 'xl';
   };

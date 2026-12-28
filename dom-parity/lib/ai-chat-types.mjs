@@ -10,12 +10,14 @@ import path from 'node:path';
 
 import ts from 'typescript';
 
+import { formatDefault } from './defaults.mjs';
 import {
   boundArgs,
   createProgram,
   describe,
   emberComponents,
   signatureTypes,
+  sourceFallbacks,
 } from './ember-types.mjs';
 
 const ADDON = path.resolve(
@@ -119,6 +121,14 @@ function eventArg(event, args) {
   );
 }
 
+/** A field's default, which the manifest has as source text. */
+const manifestDefault = (text = '') =>
+  /^(['"]).*\1$/.test(text)
+    ? formatDefault(text.slice(1, -1))
+    : /^(true|false|\d+)$/.test(text)
+      ? text
+      : undefined;
+
 /** The manifest's elements, with what each one takes. */
 function readElements(root) {
   const manifest = JSON.parse(
@@ -142,6 +152,7 @@ function readElements(root) {
             .map((name) => ({
               name,
               deprecated: members.get(name)?.deprecated,
+              default: manifestDefault(members.get(name)?.default),
             })),
           slots: slots(source),
           events: new Map(
@@ -164,6 +175,7 @@ function readElements(root) {
  */
 export function readElementTypes({
   declarations,
+  sources,
   root = AI_CHAT,
   barrel = 'ai-chat',
 }) {
@@ -191,6 +203,7 @@ export function readElementTypes({
         signatures.set(symbol.name.replace(/Signature$/, ''), {
           ...signatureTypes(checker, symbol),
           bound: bound.get(file) ?? new Set(),
+          fallbacks: sourceFallbacks(sources, declarations, file),
         });
       }
     }
@@ -220,7 +233,7 @@ export function readElementTypes({
         ? describe(checker.getTypeOfSymbol(property))
         : { kind: 'other' };
     };
-    for (const { name, deprecated } of element.fields) {
+    for (const { name, deprecated, default: value } of element.fields) {
       // The types leave out what upstream marks `@internal`.
       if (type && isHidden(type.getProperty(name))) continue;
       // `panelID` is our `@panelId`.
@@ -230,6 +243,7 @@ export function readElementTypes({
       props.set(arg ?? name, {
         own: true,
         deprecated: Boolean(deprecated),
+        default: value,
         ...describeField(name),
       });
     }

@@ -18,6 +18,7 @@ export interface InlineCheckboxSignature {
     /**
      * Whether the control is checked, false unless set. It goes back to this
      * unless `@onChange` updates it. An indeterminate control is unchecked.
+     * @default false
      */
     checked?: boolean;
     /** Disables the checkbox. */

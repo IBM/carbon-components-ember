@@ -48,12 +48,14 @@ export interface FluidTextInputSignature {
       isPassword?: boolean;
       /**
        * With `@isPassword`, the toggle button's tooltip while the password is
-       * hidden. Defaults to "Show password".
+       * hidden.
+       * @default 'Show password'
        */
       showPasswordLabel?: string;
       /**
        * With `@isPassword`, the toggle button's tooltip while the password
-       * shows. Defaults to "Hide password".
+       * shows.
+       * @default 'Hide password'
        */
       hidePasswordLabel?: string;
       /**

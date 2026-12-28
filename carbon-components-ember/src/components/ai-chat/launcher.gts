@@ -17,10 +17,12 @@ export interface LauncherSignature {
     /**
      * Shows the unread indicator dot when `true` and `@unreadMessageCount` is
      * 0.
+     * @default false
      */
     showUnreadIndicator?: boolean;
     /**
      * Number of unread messages. Displays a count badge when greater than 0.
+     * @default 0
      */
     unreadMessageCount?: number;
     /**
@@ -36,6 +38,7 @@ export interface LauncherSignature {
     /**
      * When `true`, renders the AI launch icon. When `false`, renders the
      * standard chat launch icon.
+     * @default false
      */
     aiEnabled?: boolean;
     /**
@@ -49,7 +52,10 @@ export interface LauncherSignature {
      * set.
      */
     unreadLabel?: string;
-    /** Tooltip position when hovering over the launcher. Defaults to `'top'`. */
+    /**
+     * Tooltip position when hovering over the launcher.
+     * @default 'top'
+     */
     tooltipPosition?: 'top' | 'right' | 'bottom' | 'left';
     /** Called when the user clicks the launcher button. */
     onToggle?: () => void;

@@ -18,12 +18,19 @@ export interface OverflowMenuItemSignature {
   Args: RouteArgs & {
     /** Hidden text read after a delete item's text. */
     dangerDescription?: string;
+    /** @default false */
     disabled?: boolean;
-    /** Draws a divider above the item. */
+    /**
+     * Draws a divider above the item.
+     * @default false
+     */
     hasDivider?: boolean;
     /** Renders the item as a link. */
     href?: string;
-    /** Styles the item as a destructive action. */
+    /**
+     * Styles the item as a destructive action.
+     * @default false
+     */
     isDelete?: boolean;
     /** The item's text. A block replaces it, for richer content. */
     itemText?: string;

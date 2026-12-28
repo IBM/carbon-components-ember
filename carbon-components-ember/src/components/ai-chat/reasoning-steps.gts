@@ -19,9 +19,15 @@ export interface ReasoningStepSignature {
   Args: {
     /** Title shown in the step's own trigger/static header. */
     title?: string;
-    /** Whether the step's body panel is expanded. Without `@controlled`, a click changes it too. */
+    /**
+     * Whether the step's body panel is expanded. Without `@controlled`, a click changes it too.
+     * @default false
+     */
     open?: boolean;
-    /** When `true`, `@open` is the sole source of truth; a click only calls `@onToggle`. */
+    /**
+     * When `true`, `@open` is the sole source of truth; a click only calls `@onToggle`.
+     * @default false
+     */
     controlled?: boolean;
     /** Called with the step's new open state when a click or Escape toggles it. */
     onToggle?: (open: boolean) => void;
@@ -145,9 +151,15 @@ class ReasoningStep extends Component<ReasoningStepSignature> {
 export interface ReasoningStepsSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Whether the panel that wraps this reasoning-steps list is open. */
+    /**
+     * Whether the panel that wraps this reasoning-steps list is open.
+     * @default false
+     */
     open?: boolean;
-    /** When `true`, propagated to every yielded step as its own `@controlled`. */
+    /**
+     * When `true`, propagated to every yielded step as its own `@controlled`.
+     * @default false
+     */
     controlled?: boolean;
   };
   Blocks: {

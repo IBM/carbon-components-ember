@@ -30,7 +30,10 @@ export interface SideNavLinkSignature {
      * closed, the link leaves the tab order.
      */
     isSideNavExpanded?: boolean;
-    /** Makes it taller, for a label that wraps. */
+    /**
+     * Makes it taller, for a label that wraps.
+     * @default false
+     */
     large?: boolean;
     /** An icon before the label. */
     renderIcon?: IconComponent;

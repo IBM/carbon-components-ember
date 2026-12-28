@@ -21,6 +21,7 @@ export interface TearsheetSummaryContentSignature {
     /**
      * Whether the summary panel is open. On a small screen the summary is
      * hidden, and opens as a panel.
+     * @default false
      */
     summaryPanelOpen?: boolean;
     /** Called when the summary panel's close button is activated. */
@@ -30,7 +31,10 @@ export interface TearsheetSummaryContentSignature {
      * closes.
      */
     summaryPanelTriggerRef?: HTMLElement | null;
-    /** Names the summary panel. Defaults to `Summary panel`. */
+    /**
+     * Names the summary panel.
+     * @default 'Summary panel'
+     */
     summaryPanelAriaLabel?: string;
   };
   Blocks: {

@@ -21,7 +21,10 @@ import type { WithBoundArgs } from '@glint/template';
 export interface CardActionsSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Names the overflow menu and its button. Defaults to "More actions". */
+    /**
+     * Names the overflow menu and its button.
+     * @default 'More actions'
+     */
     overflowMenuLabel?: string;
   };
   Blocks: {

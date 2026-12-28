@@ -21,16 +21,24 @@ export interface SideNavSignature {
   Args: {
     /**
      * Closes it when focus leaves it and on Escape, and opens a rail when
-     * focus enters it. Defaults to `true`.
+     * focus enters it.
+     * @default true
      */
     addFocusListeners?: boolean;
-    /** Opens a rail while the pointer is over it. Defaults to `true`. */
+    /**
+     * Opens a rail while the pointer is over it.
+     * @default true
+     */
     addMouseListeners?: boolean;
-    /** Whether it starts open, when `@expanded` isn't given. */
+    /**
+     * Whether it starts open, when `@expanded` isn't given.
+     * @default false
+     */
     defaultExpanded?: boolean;
     /**
      * How long, in milliseconds, it waits to open or close after a focus or
-     * pointer change. Defaults to `100`.
+     * pointer change.
+     * @default 100
      */
     enterDelayMs?: number;
     /**
@@ -42,14 +50,19 @@ export interface SideNavSignature {
     href?: string;
     /**
      * Whether it sits under a `Header`, which shows it at the `lg`
-     * breakpoint and up. Defaults to `true`.
+     * breakpoint and up.
+     * @default true
      */
     isChildOfHeader?: boolean;
-    /** Keeps it in place beside the content, without an overlay. */
+    /**
+     * Keeps it in place beside the content, without an overlay.
+     * @default false
+     */
     isFixedNav?: boolean;
     /**
      * Keeps it shown from the `lg` breakpoint up; `false` hides it there
-     * too until it's opened. Defaults to `true`.
+     * too until it's opened.
+     * @default true
      */
     isPersistent?: boolean;
     /** Shows only its icons until the pointer or focus opens it. */

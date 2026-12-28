@@ -47,6 +47,7 @@ export interface SelectSignature {
       defaultValue?: string | number;
       /**
        * Specify whether the control is disabled
+       * @default false
        */
       disabled?: boolean;
       /**
@@ -55,11 +56,15 @@ export interface SelectSignature {
       id?: string;
       /**
        * Specify whether you want the inline version of this control
+       * @default false
        */
       inline?: boolean;
+      /** @default 'Select' */
+      labelText?: string;
       /**
        * Reserved for use with Pagination component. Will not render a label for
        * the select since Pagination renders one for us.
+       * @default false
        */
       noLabel?: boolean;
       /**

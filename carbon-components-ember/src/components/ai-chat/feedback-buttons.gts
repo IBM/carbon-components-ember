@@ -17,25 +17,49 @@ import './feedback.scss';
 export interface FeedbackButtonsSignature {
   Element: HTMLDivElement;
   Args: {
-    /** `true` while the thumbs-up button's details panel is open, setting its `aria-expanded`. */
+    /**
+     * `true` while the thumbs-up button's details panel is open, setting its `aria-expanded`.
+     * @default false
+     */
     isPositiveOpen?: boolean;
-    /** `true` while the thumbs-down button's details panel is open, setting its `aria-expanded`. */
+    /**
+     * `true` while the thumbs-down button's details panel is open, setting its `aria-expanded`.
+     * @default false
+     */
     isNegativeOpen?: boolean;
-    /** `true` to show the thumbs-up button as selected. */
+    /**
+     * `true` to show the thumbs-up button as selected.
+     * @default false
+     */
     isPositiveSelected?: boolean;
-    /** `true` to show the thumbs-down button as selected. */
+    /**
+     * `true` to show the thumbs-down button as selected.
+     * @default false
+     */
     isNegativeSelected?: boolean;
-    /** `true` if the thumbs-up button has a details panel, so it gets `aria-expanded`. */
+    /**
+     * `true` if the thumbs-up button has a details panel, so it gets `aria-expanded`.
+     * @default false
+     */
     hasPositiveDetails?: boolean;
-    /** `true` if the thumbs-down button has a details panel, so it gets `aria-expanded`. */
+    /**
+     * `true` if the thumbs-down button has a details panel, so it gets `aria-expanded`.
+     * @default false
+     */
     hasNegativeDetails?: boolean;
-    /** `true` to disable the thumbs-up button. */
+    /**
+     * `true` to disable the thumbs-up button.
+     * @default false
+     */
     isPositiveDisabled?: boolean;
-    /** `true` to disable the thumbs-down button. */
+    /**
+     * `true` to disable the thumbs-down button.
+     * @default false
+     */
     isNegativeDisabled?: boolean;
-    /** Defaults to `'Good response'`. */
+    /** @default 'Good response' */
     positiveLabel?: string;
-    /** Defaults to `'Bad response'`. */
+    /** @default 'Bad response' */
     negativeLabel?: string;
     /**
      * Starts the ids of the details panels, for the `aria-controls` of the

@@ -20,12 +20,14 @@ import {
   AI_CHAT_PREFIX,
   readElementTypes,
 } from './lib/ai-chat-types.mjs';
+import { propDefaults } from './lib/defaults.mjs';
 import {
   boundArgs,
   createProgram,
   describe,
   emberComponents,
   signatureTypes,
+  sourceFallbacks,
 } from './lib/ember-types.mjs';
 
 const ADDON = path.resolve(import.meta.dirname, '../carbon-components-ember');
@@ -53,7 +55,7 @@ export const isIdiom = (name, prop) =>
   /^(aria|data)-|^(role|style|tabIndex)$/.test(name) ||
   prop.domEvent;
 
-const CATEGORIES = ['missing', 'extra', 'values'];
+const CATEGORIES = ['missing', 'extra', 'values', 'defaults'];
 
 const USAGE = `Usage: pnpm --filter dom-parity args [options]
 
@@ -69,6 +71,8 @@ component of the same name, in the @carbon/react version dom-parity pins:
   extra    arguments React has no prop for, other than those a parent binds
            when it yields the component
   values   arguments whose values differ from React's
+  defaults arguments whose @default tag, which the docs show, isn't React's
+           default, or without one, what our code falls back to
 
 Also compares the ai-chat barrel's components with the elements of
 @carbon/ai-chat-components: their properties, slots and events. Those are
@@ -260,10 +264,12 @@ function passedOnProps(checker, reactModule, name, seen = new Set([name])) {
 /**
  * Reads both sides' types in one TypeScript program: React's props as
  * `ComponentProps<typeof Component>`, and ours from each component's
- * `<Name>Signature`. Returns the components both libraries have.
+ * `<Name>Signature`, and what it falls back to from its file in `sources`.
+ * Returns the components both libraries have.
  */
 export function readTypes({
   declarations,
+  sources,
   react = path.join(import.meta.dirname, 'react-types'),
   barrel = 'components',
 }) {
@@ -327,6 +333,10 @@ export function readTypes({
     const passedOnNames = new Set(passedOn.map((prop) => prop.name));
     reactProps = [...reactProps, ...passedOn];
 
+    const defaults = propDefaults(
+      [`${react}.ts`, react].find((name) => fs.existsSync(name)),
+      name,
+    );
     const props = new Map();
     for (const prop of reactProps) {
       const type = checker.getTypeOfSymbol(prop);
@@ -336,6 +346,7 @@ export function readTypes({
         own: isReactOwn(prop) && !passedOnNames.has(prop.name),
         deprecated: isDeprecated(prop),
         domEvent: isDomEvent(checker, domEvents, prop.name, type),
+        default: defaults.get(prop.name),
         ...describe(type),
       });
     }
@@ -354,9 +365,28 @@ export function readTypes({
       props,
       ...signatureTypes(checker, signature),
       bound: bound.get(file) ?? new Set(),
+      fallbacks: sourceFallbacks(sources, declarations, file),
     });
   }
   return components;
+}
+
+/** What an argument's `@default` should be, if it isn't. */
+function compareDefaults(prop, arg, fallbacks = []) {
+  const documented = arg.default;
+  // React has `titleText = false`, which is as good as none.
+  const upstream =
+    prop?.default === 'false' && arg.kind !== 'boolean'
+      ? undefined
+      : prop?.default;
+  if (upstream) {
+    return documented === upstream ? undefined : { upstream, documented };
+  }
+  // `?? 0` is as often for a sum as a default.
+  const code = fallbacks.find((fallback) => fallback !== '0');
+  return !code || fallbacks.includes(documented)
+    ? undefined
+    : { code, documented };
 }
 
 function compareValues(prop, arg) {
@@ -371,16 +401,25 @@ function compareValues(prop, arg) {
 }
 
 /** One component's differences from React. */
-export function compareArgs({ props, args, blocks, bound = new Set() }) {
+export function compareArgs({
+  props,
+  args,
+  blocks,
+  bound = new Set(),
+  fallbacks = new Map(),
+}) {
   const missing = [];
   const extra = [];
   const values = [];
+  const defaults = [];
   for (const [name, prop] of props) {
     if (!prop.own || prop.deprecated || isIdiom(name, prop)) continue;
     if (!args.has(name) && !blocks.has(name)) missing.push(name);
   }
   for (const [name, arg] of args) {
     const prop = props.get(name);
+    const other = compareDefaults(prop, arg, fallbacks.get(name));
+    if (other) defaults.push({ name, ...other });
     if (!prop) {
       if (!bound.has(name)) extra.push(name);
       continue;
@@ -392,12 +431,13 @@ export function compareArgs({ props, args, blocks, bound = new Set() }) {
     missing: missing.sort(),
     extra: extra.sort(),
     values: values.sort((a, b) => a.name.localeCompare(b.name)),
+    defaults: defaults.sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
 
 const namesOf = (difference, category) =>
-  category === 'values'
-    ? difference.values.map((value) => value.name)
+  category === 'values' || category === 'defaults'
+    ? difference[category].map((value) => value.name)
     : difference[category];
 
 /** The known-differences file's contents for a comparison. */
@@ -469,6 +509,7 @@ export function withoutAccepted(differences, accepted) {
       missing: difference.missing.filter((name) => ok('missing', name)),
       extra: difference.extra.filter((name) => ok('extra', name)),
       values: difference.values.filter(({ name }) => ok('values', name)),
+      defaults: difference.defaults.filter(({ name }) => ok('defaults', name)),
     });
   }
   const unused = [];
@@ -502,6 +543,14 @@ function formatValues({ name, missing, extra, react, ember }, upstream) {
   return `@${name} (${parts.join('; ')})`;
 }
 
+function formatDefaults(
+  { name, upstream: theirs, code, documented },
+  upstream,
+) {
+  const other = theirs ? `${upstream}'s is ${theirs}` : `the code's is ${code}`;
+  return `@${name} (${documented ?? 'none documented'}; ${other})`;
+}
+
 export function formatComponent(name, difference) {
   const upstream = upstreamOf(name);
   const lines = [name];
@@ -514,6 +563,11 @@ export function formatComponent(name, difference) {
   if (difference.values.length) {
     lines.push(
       `  values:  ${difference.values.map((v) => formatValues(v, upstream)).join(', ')}`,
+    );
+  }
+  if (difference.defaults.length) {
+    lines.push(
+      `  defaults: ${difference.defaults.map((d) => formatDefaults(d, upstream)).join(', ')}`,
     );
   }
   if (lines.length === 1) lines.push(`  matches ${upstream}`);
@@ -541,20 +595,22 @@ export function main(argv = process.argv.slice(2)) {
   }
 
   const declarations = values.declarations ?? emitDeclarations();
+  const sources = path.join(ADDON, 'src');
   const accepted = JSON.parse(fs.readFileSync(ACCEPTED_FILE, 'utf-8'));
   let differences, unused;
   try {
     ({ differences, unused } = withoutAccepted(
       new Map(
         [
-          ...readTypes({ declarations }),
+          ...readTypes({ declarations, sources }),
           // Carbon for IBM Products' components, in their own barrel.
           ...readTypes({
             declarations,
+            sources,
             react: path.join(import.meta.dirname, 'ibm-products-types'),
             barrel: 'ibm-products',
           }),
-          ...readElementTypes({ declarations }),
+          ...readElementTypes({ declarations, sources }),
         ].map(([name, types]) => [name, compareArgs(types)]),
       ),
       accepted,

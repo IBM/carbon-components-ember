@@ -52,11 +52,17 @@ export function fieldState(
 
 /** The args that put a form control in an invalid or warning state. */
 export interface FieldValidationArgs {
-  /** Specify whether the control is currently invalid. */
+  /**
+   * Specify whether the control is currently invalid.
+   * @default false
+   */
   invalid?: boolean;
   /** Provide the text that is displayed when the control is in an invalid state. */
   invalidText?: string;
-  /** Specify whether the control is currently in warning state. */
+  /**
+   * Specify whether the control is currently in warning state.
+   * @default false
+   */
   warn?: boolean;
   /** Provide the text that is displayed when the control is in warning state. */
   warnText?: string;
@@ -69,7 +75,10 @@ export interface FieldHelperArgs {
    * help.
    */
   helperText?: string;
-  /** Whether the control can be read and focused, but not changed. */
+  /**
+   * Whether the control can be read and focused, but not changed.
+   * @default false
+   */
   readOnly?: boolean;
 }
 
@@ -80,6 +89,7 @@ export interface FieldLabelArgs {
   /**
    * Specify whether you want the label (`@labelText`, or a list box's
    * `@titleText`) to be visually hidden. Assistive technology still reads it.
+   * @default false
    */
   hideLabel?: boolean;
 }

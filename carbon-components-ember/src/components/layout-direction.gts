@@ -5,7 +5,10 @@ export type LayoutDirectionType = 'ltr' | 'rtl';
 export interface LayoutDirectionSignature {
   Element: HTMLElement;
   Args: {
-    /** The element to render. Defaults to `'div'`. */
+    /**
+     * The element to render.
+     * @default 'div'
+     */
     as?: keyof HTMLElementTagNameMap;
     dir: LayoutDirectionType;
   };

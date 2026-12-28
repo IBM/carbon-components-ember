@@ -24,9 +24,15 @@ import type { PopoverAlignment } from '../popover.gts';
 export interface TruncatedTextSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Tooltip alignment when `@type` is `'tooltip'`. Defaults to `'top'`. */
+    /**
+     * Tooltip alignment when `@type` is `'tooltip'`.
+     * @default 'top'
+     */
     align?: PopoverAlignment;
-    /** Auto-align the tooltip so it stays within the viewport. */
+    /**
+     * Auto-align the tooltip so it stays within the viewport.
+     * @default false
+     */
     autoalign?: boolean;
     /** Label for the collapse ("show less") button in `'expand'` mode. */
     collapseLabel?: string;
@@ -34,12 +40,15 @@ export interface TruncatedTextSignature {
     expandLabel?: string;
     /** The id of the text element, which the expand toggle controls. Defaults to a generated one. */
     id?: string;
-    /** Maximum number of lines to show before truncating. Defaults to `0` (no clamping). */
+    /**
+     * Maximum number of lines to show before truncating. Defaults to `0` (no clamping).
+     * @default 0
+     */
     lines?: number;
     /**
      * How the full text is revealed once truncated: a `'tooltip'` on
-     * hover/focus, or an inline `'expand'`/collapse toggle. Defaults to
-     * `'tooltip'`.
+     * hover/focus, or an inline `'expand'`/collapse toggle.
+     * @default 'tooltip'
      */
     type?: 'tooltip' | 'expand';
     /** The string to truncate. Ignored if a default block is passed. */

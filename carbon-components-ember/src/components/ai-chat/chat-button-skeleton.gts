@@ -13,7 +13,10 @@ import type { ChatButtonSize } from './chat-button.gts';
 export interface ChatButtonSkeletonSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Button size. Defaults to `'lg'`. */
+    /**
+     * Button size.
+     * @default 'lg'
+     */
     size?: ChatButtonSize;
   };
 }
