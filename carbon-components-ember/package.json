@@ -137,7 +137,7 @@
     "@codemirror/language": "6.13.1",
     "@codemirror/language-data": "6.5.2",
     "@codemirror/state": "6.7.6",
-    "@codemirror/view": "6.44.4",
+    "@codemirror/view": "6.44.5",
     "@ember/test-waiters": "^4.1.2",
     "@embroider/addon-shim": "^1.11.0",
     "@floating-ui/dom": "^1.8.1",
@@ -159,7 +159,7 @@
     "ember-modifier": "^4.2.2",
     "ember-style-modifier": "^4.7.0",
     "flatpickr": "^4.6.13",
-    "markdown-it": "14.4.0"
+    "markdown-it": "14.4.1"
   },
   "devDependencies": {
     "@babel/core": "^8.1.9",
