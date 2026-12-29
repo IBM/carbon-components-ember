@@ -6,13 +6,11 @@ import { createInterface } from 'node:readline';
 import { setTimeout as wait } from 'node:timers/promises';
 import { voiceOver } from '@guidepup/guidepup';
 
-// It's done once it says nothing new for this long, or never goes quiet.
+// It's done once it says nothing new for this long, or never goes quiet. The
+// first thing can take longer, after a slow runner's first key.
 const QUIET = 1500;
+const FIRST = 4000;
 const LONGEST = 30_000;
-
-// How to use what has focus, seconds after its name, when the next key may
-// have been pressed.
-const HINT = /^(actions available )?You are currently (on|in) /;
 
 // Logs each phrase as it changes, as JSON, and when it had no answer for so
 // long that it may have missed one.
@@ -68,10 +66,8 @@ export async function listenToVoiceOver() {
       .trim()
       .replaceAll(/\s+/g, ' ')
       .replaceAll('@VOModifier()', 'Control-Option');
-    if (!HINT.test(phrase)) {
-      said.push(phrase);
-      changed = Date.now();
-    }
+    said.push(phrase);
+    changed = Date.now();
   });
 
   const stop = async () => {
@@ -91,8 +87,11 @@ export async function listenToVoiceOver() {
     const before = said.length;
     await action();
     const start = Date.now();
+    const quiet = () =>
+      said.length === before ? start + FIRST : changed + QUIET;
+
     while (
-      Date.now() < Math.max(start + initialTimeout, changed + QUIET) &&
+      Date.now() < Math.max(start + initialTimeout, quiet()) &&
       Date.now() < start + LONGEST
     ) {
       if (closed) {
