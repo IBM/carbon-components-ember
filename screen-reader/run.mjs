@@ -14,6 +14,7 @@ import { parseArgs } from 'node:util';
 import { macOSActivateId, nvda, screenReader } from '@guidepup/guidepup';
 import * as playwright from 'playwright';
 import { flows } from './flows.mjs';
+import { listenToVoiceOver } from './voiceover.mjs';
 
 const { values: options } = parseArgs({
   options: {
@@ -129,7 +130,7 @@ async function run(flow, storybook) {
     viewport: flow.viewport ?? null,
   });
   const page = await context.newPage();
-  const reader = options['dry-run'] ? dryRun(page) : screenReader;
+  const reader = options['dry-run'] ? dryRun(page) : listener;
   // NVDA starts on the first thing in the page. If that's a button, Tab goes to
   // the one after it.
   await page.addInitScript(() => {
@@ -223,8 +224,12 @@ const cell = (text) =>
 const report = [];
 let failures = 0;
 
+let listener;
+
 if (!options['dry-run']) {
   await start();
+  listener =
+    process.platform === 'darwin' ? await listenToVoiceOver() : screenReader;
 }
 
 try {
@@ -261,9 +266,7 @@ try {
     );
   }
 } finally {
-  if (!options['dry-run']) {
-    await screenReader.stop();
-  }
+  await listener?.stop();
   await browser.close();
   writeFileSync(
     process.env.GITHUB_STEP_SUMMARY ?? 'report.md',
