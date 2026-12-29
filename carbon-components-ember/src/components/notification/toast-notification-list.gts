@@ -74,9 +74,10 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
 
   #home?: HTMLElement | null;
 
-  // The toast with focus, whether a key brought it there, and what had it
-  // before the list.
+  // The toast with focus, what has it in there, whether a key brought it, and
+  // what had it before the list.
   #focused?: HTMLElement;
+  #control?: HTMLElement;
   #byKey = false;
   #before?: HTMLElement;
   #elements: HTMLElement[] = [];
@@ -130,10 +131,17 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
     }
 
     // A Modal that closes gives focus to what opened it, even if a toast that
-    // needs an answer had just taken it.
-    if (isClosed(left) && this.#focused && isDialog(this.#focused)) {
-      entryOf(this.#focused)?.focus();
-    } else {
+    // needs an answer had just taken it. With nothing to give it to, it stays
+    // where it was in its toast.
+    if (isClosed(left) && this.#focused) {
+      if (isDialog(this.#focused)) {
+        entryOf(this.#focused)?.focus();
+      } else if (document.activeElement === document.body) {
+        this.#control?.focus();
+      }
+    }
+
+    if (!hasFocus(list)) {
       this.#focused = this.#before = undefined;
     }
   });
@@ -151,6 +159,7 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
       this.#focused = ([...list.children] as HTMLElement[]).find((toast) =>
         toast.contains(target),
       );
+      this.#control = target;
       this.#byKey = target.matches(':focus-visible');
 
       if (from && !list.contains(from)) {
