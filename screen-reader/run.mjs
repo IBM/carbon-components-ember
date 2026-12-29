@@ -36,7 +36,7 @@ const STORYBOOKS = {
   react: 'https://react.carbondesignsystem.com',
 };
 
-// Everything it says until it's quiet for a second.
+// Everything it says until it's quiet for a second or so.
 const EVERYTHING = { capture: true, captureOptions: { initialTimeout: 2000 } };
 
 const browser = await playwright[options.browser].launch({
@@ -226,13 +226,13 @@ let failures = 0;
 
 let listener;
 
-if (!options['dry-run']) {
-  await start();
-  listener =
-    process.platform === 'darwin' ? await listenToVoiceOver() : screenReader;
-}
-
 try {
+  if (!options['dry-run']) {
+    await start();
+    listener =
+      process.platform === 'darwin' ? await listenToVoiceOver() : screenReader;
+  }
+
   for (const flow of wanted) {
     console.log(`\n${flow.name}, ours`);
     let ours = await run(flow, 'ours');
