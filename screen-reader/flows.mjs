@@ -33,6 +33,12 @@ export const flows = [
     steps: [
       press('Enter', 'Upload failed', 'larger than 10 MB'),
       press('Tab', 'close notification'),
+      press('Escape', 'Upload canceled'),
+      press('Shift+Tab', 'Upload files'),
+      press('Enter', 'dialog', 'Upload'),
+      press('Shift+Tab', 'Cancel'),
+      // The toast is raised as focus goes back.
+      press('Enter', 'Upload files', 'Upload canceled'),
     ],
   },
   {
