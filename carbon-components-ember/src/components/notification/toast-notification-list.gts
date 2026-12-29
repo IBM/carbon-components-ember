@@ -31,8 +31,8 @@ const TOAST_OWN = ['role'];
 const plainRole = (role?: string) => (role === 'status' ? undefined : role);
 
 // VoiceOver says nothing of a toast added as focus moves, as it does when a
-// Modal or a menu closes. 60 ms later is still too soon, 100 ms isn't.
-const WAIT = 150;
+// Modal or a menu closes. After a Modal, 150 ms is still too soon in Safari.
+const WAIT = 250;
 
 const takesFocus = ({ actionButtonLabel, role = 'alertdialog' }: Toast) =>
   Boolean(actionButtonLabel) && role === 'alertdialog';
