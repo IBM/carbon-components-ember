@@ -105,20 +105,15 @@ async function focusBrowser(page) {
   throw new Error("Couldn't bring the browser's window to the front");
 }
 
-const SETTINGS = {
-  // Otherwise it reads the whole page out once it loads.
-  win32: { virtualBuffers: { autoSayAllOnPageLoad: false } },
-  // How to use what has focus, seconds after its name. A key pressed right then
-  // makes it read only that of what gets focus, and not its name.
-  darwin: { SCRShouldOutputVOInstructions: false },
-};
-
 async function start() {
   for (let attempt = 1; ; attempt++) {
     try {
       return await screenReader.start({
         ...EVERYTHING,
-        settings: SETTINGS[process.platform],
+        // Otherwise it reads the whole page out once it loads.
+        ...(process.platform === 'win32' && {
+          settings: { virtualBuffers: { autoSayAllOnPageLoad: false } },
+        }),
       });
     } catch (error) {
       // VoiceOver doesn't always answer the first time.

@@ -107,6 +107,18 @@ jobs:
           pnpm --filter screen-reader exec guidepup setup --ci
           pnpm --filter screen-reader exec guidepup install voiceover
 
+      # They say how to use what has focus. A key pressed just as one is due makes
+      # VoiceOver read the next control's hint, and never its name. Guidepup's
+      # `settings` turn them off too, but then VoiceOver doesn't always start.
+      - name: Turn off VoiceOver's hints
+        run: |
+          preferences=$(echo ~/Library/Caches/guidepup/voiceover/*/*/*.dmg)
+          hdiutil attach "$preferences" -shadow "$RUNNER_TEMP/shadow" -mountpoint "$RUNNER_TEMP/voiceover"
+          plutil -replace SCRShouldOutputVOInstructions -bool NO "$RUNNER_TEMP/voiceover/VoiceOver/VoiceOver4.portable/default.plist"
+          hdiutil detach "$RUNNER_TEMP/voiceover"
+          hdiutil convert "$preferences" -shadow "$RUNNER_TEMP/shadow" -format UDZO -o "$RUNNER_TEMP/voiceover.dmg"
+          mv "$RUNNER_TEMP/voiceover.dmg" "$preferences"
+
       - name: Test
         env:
           BROWSER: ${{ matrix.browser }}

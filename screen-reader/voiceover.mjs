@@ -12,8 +12,8 @@ const QUIET = 1500;
 const FIRST = 4000;
 const LONGEST = 30_000;
 
-// Logs each phrase as it changes, as JSON, and when it had no answer for so
-// long that it may have missed one.
+// Logs each phrase as it changes, and when it had no answer for so long that it
+// may have missed one. Anything it logs that isn't JSON is an error.
 const SCRIPT = `
   const voiceOver = Application('VoiceOver');
   let last;
@@ -23,15 +23,19 @@ const SCRIPT = `
       const phrase = voiceOver.lastPhrase.content();
       const gap = Date.now() - answered;
       if (gap > 500) {
-        console.log(JSON.stringify('(no answer for ' + gap + ' ms)'));
+        console.log(JSON.stringify({ gap }));
       }
       answered = Date.now();
       if (typeof phrase === 'string' && phrase !== last) {
-        console.log(JSON.stringify(phrase));
+        console.log(JSON.stringify({ phrase }));
         last = phrase;
       }
-    } catch {
-      // Busy: it answers the next time.
+    } catch (error) {
+      // Busy, and it answers the next time, or gone.
+      if (Date.now() - answered > 10000) {
+        throw error;
+      }
+      console.log(error.message);
     }
     delay(0.02);
   }`;
@@ -40,6 +44,7 @@ const SCRIPT = `
 export async function listenToVoiceOver() {
   const said = [];
   let answers = false;
+  let heard = 0;
   let changed = 0;
   let closed = false;
   let error = '';
@@ -57,17 +62,28 @@ export async function listenToVoiceOver() {
   });
   // Where JavaScript for Automation logs to.
   createInterface({ input: osascript.stderr }).on('line', (line) => {
-    if (!line.startsWith('"')) {
+    if (!line.startsWith('{')) {
       error = line;
       return;
     }
     answers = true;
-    const phrase = JSON.parse(line)
-      .trim()
-      .replaceAll(/\s+/g, ' ')
-      .replaceAll('@VOModifier()', 'Control-Option');
-    said.push(phrase);
-    changed = Date.now();
+    const { gap, phrase } = JSON.parse(line);
+
+    if (gap) {
+      said.push(`(no answer for ${gap} ms)`);
+      return;
+    }
+
+    if (phrase.trim()) {
+      said.push(
+        phrase
+          .trim()
+          .replaceAll(/\s+/g, ' ')
+          .replaceAll('@VOModifier()', 'Control-Option'),
+      );
+      heard++;
+      changed = Date.now();
+    }
   });
 
   const stop = async () => {
@@ -84,11 +100,10 @@ export async function listenToVoiceOver() {
   }
 
   const capture = async (action, { captureOptions: { initialTimeout } }) => {
-    const before = said.length;
+    const before = heard;
     await action();
     const start = Date.now();
-    const quiet = () =>
-      said.length === before ? start + FIRST : changed + QUIET;
+    const quiet = () => (heard === before ? start + FIRST : changed + QUIET);
 
     while (
       Date.now() < Math.max(start + initialTimeout, quiet()) &&
@@ -100,7 +115,7 @@ export async function listenToVoiceOver() {
       await wait(50);
     }
     // Only a change shows that it spoke.
-    if (said.length === before) {
+    if (heard === before) {
       said.push('(nothing, or the same again)');
     }
   };
