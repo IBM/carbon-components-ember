@@ -1,7 +1,14 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { find, render, settled, waitUntil } from '@ember/test-helpers';
+import {
+  find,
+  getRootElement,
+  render,
+  settled,
+  waitUntil,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import { spokenText } from '#src/components/ai-chat/-spoken-text.ts';
 import AudioPlayer from '#src/components/ai-chat/audio-player.gts';
 import VideoPlayer from '#src/components/ai-chat/video-player.gts';
 
@@ -65,6 +72,11 @@ module('Integration | Component | ai-chat/media status', (hooks) => {
       find(media)!.dispatchEvent(new Event('loadedmetadata'));
       await settled();
       assert.dom(region).hasText(`${name} ready`);
+      assert.strictEqual(
+        spokenText(getRootElement()),
+        `${name} ${name} - Ready`,
+        'SessionShell leaves it out of an answer, or it would be read twice',
+      );
 
       find(media)!.dispatchEvent(new Event('error'));
       await settled();
