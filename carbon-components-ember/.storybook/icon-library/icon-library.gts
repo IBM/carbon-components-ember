@@ -14,29 +14,21 @@ import icons from 'virtual:carbon-icons';
 import { searchIcons } from '../../../carbon-components-ember-mcp/search.mjs';
 import DefinitionTooltip from '../../src/components/definition-tooltip.gts';
 import Dropdown from '../../src/components/dropdown.gts';
+import Icon from '../../src/components/icon.gts';
 import Checkmark from '../../src/components/icons/checkmark.ts';
 import Download from '../../src/components/icons/download.ts';
 import Search from '../../src/components/search.gts';
 
-import * as components from '../../src/icons.ts';
 import { writeToClipboard } from '../../src/utils/clipboard.ts';
 
-import type Icon from '../../src/components/icon.gts';
 import type { CarbonIcon } from 'virtual:carbon-icons';
-
-const ICONS = icons.map((icon) => ({
-  ...icon,
-  component: (components as unknown as Record<string, typeof Icon>)[icon.name]!,
-}));
-
-type Entry = (typeof ICONS)[number];
 
 const ALL = 'All icons';
 const CATEGORIES = [...new Set(icons.map(({ category }) => category))].sort();
 const BY_CATEGORY = new Map(
   CATEGORIES.map((category) => [
     category,
-    ICONS.filter((icon) => icon.category === category),
+    icons.filter((icon) => icon.category === category),
   ]),
 );
 
@@ -90,8 +82,8 @@ export default class IconLibrary extends Component {
   @tracked query = '';
   @tracked category = ALL;
   @tracked limit = PAGE;
-  @tracked copied?: Entry;
-  @tracked failed?: Entry;
+  @tracked copied?: CarbonIcon;
+  @tracked failed?: CarbonIcon;
 
   @cached
   get inCategory() {
@@ -99,10 +91,10 @@ export default class IconLibrary extends Component {
   }
 
   @cached
-  get matches(): Entry[] | undefined {
+  get matches(): CarbonIcon[] | undefined {
     const query = this.query.trim();
     const matches = query
-      ? (searchIcons(this.inCategory, query) as Entry[])
+      ? (searchIcons(this.inCategory, query) as CarbonIcon[])
       : [];
 
     // It finds whole words (`ai`), or what starts with three letters.
@@ -114,7 +106,7 @@ export default class IconLibrary extends Component {
   }
 
   /** The best matches first, or everything by category. */
-  get groups(): { category?: string; icons: Entry[] }[] {
+  get groups(): { category?: string; icons: CarbonIcon[] }[] {
     const shown = this.found.slice(0, this.limit);
 
     return this.matches
@@ -160,7 +152,7 @@ export default class IconLibrary extends Component {
     this.limit += PAGE;
   };
 
-  copy = task({ restartable: true }, async (icon: Entry) => {
+  copy = task({ restartable: true }, async (icon: CarbonIcon) => {
     // Emptied first, or copying an icon again says nothing.
     this.copied = undefined;
     this.failed = undefined;
@@ -177,7 +169,7 @@ export default class IconLibrary extends Component {
     this.failed = undefined;
   });
 
-  download = (icon: Entry, event: Event) => {
+  download = (icon: CarbonIcon, event: Event) => {
     const svg = (event.currentTarget as Element)
       .closest('li')!
       .querySelector('svg')!;
@@ -188,9 +180,9 @@ export default class IconLibrary extends Component {
     link.click();
   };
 
-  isCopied = (icon: Entry) => icon === this.copied;
+  isCopied = (icon: CarbonIcon) => icon === this.copied;
 
-  isFailed = (icon: Entry) => icon === this.failed;
+  isFailed = (icon: CarbonIcon) => icon === this.failed;
 
   <template>
     <div class="icon-library-story__page">
@@ -245,7 +237,7 @@ export default class IconLibrary extends Component {
                   aria-label="Copy the import of {{icon.name}}"
                   {{on "click" (fn this.copy.perform icon)}}
                 >
-                  <icon.component @size={{32}} />
+                  <Icon @icon={{icon.drawing}} @size={{32}} />
                   <span class="icon-library-story__name cds--type-label-01">
                     {{~#each (wordsOf icon.name) key="@index" as |word|~}}
                       {{word}}<wbr />
