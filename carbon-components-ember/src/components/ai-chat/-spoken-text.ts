@@ -5,16 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-// The sender's name, which an announcement starts with, what a player says
-// itself, and controls.
-const SKIPPED = [
-  '.cds-aichat-message-byline',
-  '.cds-aichat-audio-player__status',
-  '.cds-aichat-video-player__status',
-  '[aria-hidden="true"]',
-  'button',
-  '[role="button"]',
-].join();
+// The sender's name, which an announcement starts with, and controls.
+const SKIPPED =
+  '.cds-aichat-message-byline, [aria-hidden="true"], button, [role="button"]';
 
 // Whose value isn't text to read.
 const SILENT_INPUTS = new Set([

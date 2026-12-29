@@ -10,7 +10,6 @@ import { cached, tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { rawTimeout, task } from 'ember-concurrency';
 import { registerDestructor } from '@ember/destroyable';
-import { Announcer } from './-announcer.ts';
 import {
   detectAudioSource,
   AudioSource,
@@ -18,6 +17,7 @@ import {
 import { NativeAudioProvider } from './-audio-player/native-audio-provider.ts';
 import { SoundCloudProvider } from './-audio-player/soundcloud-provider.ts';
 import { LOADING_TIMEOUT_MS } from './-media/loading-timeout.ts';
+import { MediaStatus } from './-media/media-status.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './audio-player.scss';
@@ -129,7 +129,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     'ready-status-message': 'Audio player ready',
   });
 
-  announcer = new Announcer(this, 1);
+  status = new MediaStatus(this);
 
   @tracked isLoading = true;
   @tracked hasError = false;
@@ -236,7 +236,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     this.providerReady = true;
     // `@playing` may have changed while loading.
     this.applyPlaying(this.args.playing ?? false);
-    this.announce(
+    this.status.say(
       this.args.readyStatusMessage ?? this.defaultText('ready-status-message'),
     );
     this.args.onReady?.();
@@ -256,12 +256,6 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     }
   }
 
-  // Only the latest: audio that's soon ready needn't be heard loading.
-  private announce(message: string): void {
-    this.announcer.clear();
-    this.announcer.announce(message);
-  }
-
   private handlePlay(): void {
     this.args.onPlay?.();
   }
@@ -273,7 +267,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
   private handleError(): void {
     this.isLoading = false;
     this.hasError = true;
-    this.announcer.clear();
+    this.status.clear();
     this.args.onError?.({ message: this.errorMessage });
   }
 
@@ -299,7 +293,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     this.isLoading = true;
     this.hasError = false;
     this.isReady = false;
-    this.announce(
+    this.status.say(
       this.args.loadingStatusMessage ??
         this.defaultText('loading-status-message'),
     );
@@ -391,6 +385,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
 
     this.lastLoadedSource = source;
     this.teardownProvider();
+    this.status.attach(element);
     void this.loadAudio(element, source);
   });
 
@@ -425,7 +420,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
       aria-label={{this.ariaLabel}}
       ...attributes
     >
-      {{#each this.announcer.regions key="@index" as |announcement|}}
+      {{#each this.status.regions key="@index" as |announcement|}}
         <div
           class="cds-aichat-audio-player__status"
           role="status"

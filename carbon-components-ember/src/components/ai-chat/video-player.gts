@@ -11,7 +11,6 @@ import { modifier } from 'ember-modifier';
 import { rawTimeout, task } from 'ember-concurrency';
 import style from 'ember-style-modifier';
 import { registerDestructor } from '@ember/destroyable';
-import { Announcer } from './-announcer.ts';
 import {
   detectVideoSource,
   VideoSource,
@@ -21,6 +20,7 @@ import { YouTubeProvider } from './-video-player/youtube-provider.ts';
 import { VimeoProvider } from './-video-player/vimeo-provider.ts';
 import { KalturaProvider } from './-video-player/kaltura-provider.ts';
 import { LOADING_TIMEOUT_MS } from './-media/loading-timeout.ts';
+import { MediaStatus } from './-media/media-status.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './rounded.scss';
@@ -136,7 +136,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     'ready-status-message': 'Video player ready',
   });
 
-  announcer = new Announcer(this, 1);
+  status = new MediaStatus(this);
 
   @tracked isLoading = true;
   @tracked hasError = false;
@@ -238,7 +238,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     this.providerReady = true;
     // `@playing` may have changed while loading.
     this.applyPlaying(this.args.playing ?? false);
-    this.announce(
+    this.status.say(
       this.args.readyStatusMessage ?? this.defaultText('ready-status-message'),
     );
     this.args.onReady?.();
@@ -258,12 +258,6 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     }
   }
 
-  // Only the latest: video that's soon ready needn't be heard loading.
-  private announce(message: string): void {
-    this.announcer.clear();
-    this.announcer.announce(message);
-  }
-
   private handlePlay(): void {
     this.args.onPlay?.();
   }
@@ -275,7 +269,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
   private handleError(): void {
     this.isLoading = false;
     this.hasError = true;
-    this.announcer.clear();
+    this.status.clear();
     this.args.onError?.({ message: this.errorMessage });
   }
 
@@ -300,7 +294,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     this.isLoading = true;
     this.hasError = false;
     this.isReady = false;
-    this.announce(
+    this.status.say(
       this.args.loadingStatusMessage ??
         this.defaultText('loading-status-message'),
     );
@@ -378,6 +372,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
 
     this.lastLoadedSource = source;
     this.teardownProvider();
+    this.status.attach(element);
     void this.loadVideo(element, source);
   });
 
@@ -408,7 +403,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
       aria-label={{this.ariaLabel}}
       ...attributes
     >
-      {{#each this.announcer.regions key="@index" as |announcement|}}
+      {{#each this.status.regions key="@index" as |announcement|}}
         <div
           class="cds-aichat-video-player__status"
           role="status"

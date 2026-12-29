@@ -2,14 +2,14 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import {
   find,
-  getRootElement,
+  findAll,
   render,
   settled,
   waitUntil,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
-import { spokenText } from '#src/components/ai-chat/-spoken-text.ts';
 import AudioPlayer from '#src/components/ai-chat/audio-player.gts';
+import SessionShell from '#src/components/ai-chat/session-shell.gts';
 import VideoPlayer from '#src/components/ai-chat/video-player.gts';
 
 import type { ComponentLike } from '@glint/template';
@@ -72,11 +72,6 @@ module('Integration | Component | ai-chat/media status', (hooks) => {
       find(media)!.dispatchEvent(new Event('loadedmetadata'));
       await settled();
       assert.dom(region).hasText(`${name} ready`);
-      assert.strictEqual(
-        spokenText(getRootElement()),
-        `${name} ${name} - Ready`,
-        'SessionShell leaves it out of an answer, or it would be read twice',
-      );
 
       find(media)!.dispatchEvent(new Event('error'));
       await settled();
@@ -112,6 +107,50 @@ module('Integration | Component | ai-chat/media status', (hooks) => {
       await rendered;
 
       assert.dom('[role="status"]').hasText(`${name} ready`);
+    });
+
+    // VoiceOver reads only one of two regions that change together.
+    test(`${name} in an answer says it in the chat's region`, async function (assert) {
+      const session = this.owner.lookup(
+        'service:carbon.ai-chat-session',
+      ).default;
+      const said = () =>
+        findAll('.cds-aichat-session-shell > [aria-live="polite"]')
+          .map((region) => region.textContent)
+          .join('');
+
+      session.open = true;
+      await render(
+        <template>
+          <SessionShell>
+            <:message as |message Message|>
+              <Message>{{message.text}} <Player @source={{source}} /></Message>
+            </:message>
+          </SessionShell>
+        </template>,
+      );
+
+      session.receive('Listen');
+      await settled();
+      assert.strictEqual(
+        said(),
+        `Assistant said Listen ${name} ${name} - Loading ${name} loading`,
+        'after the answer, in one message',
+      );
+      assert.dom('[role="status"]').hasText('', 'its own region stays empty');
+
+      find(media)!.dispatchEvent(new Event('loadedmetadata'));
+      await settled();
+      assert.strictEqual(said(), `${name} ready`);
+
+      session.receive('Again');
+      await waitUntil(() => findAll(media).length === 2);
+      findAll(media)[1]!.dispatchEvent(new Event('error'));
+      await settled();
+      assert.notOk(
+        said().includes('loading'),
+        "not that it loads once it can't",
+      );
     });
   }
 });

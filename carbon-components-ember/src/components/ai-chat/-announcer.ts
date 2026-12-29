@@ -8,6 +8,7 @@
 import { associateDestroyableChild } from '@ember/destroyable';
 import { tracked } from '@glimmer/tracking';
 import { task, timeout } from 'ember-concurrency';
+import { Context } from '../../utils/context.ts';
 
 /**
  * What a component's live regions say, as upstream's `AriaAnnouncerManager`:
@@ -20,7 +21,8 @@ export class Announcer {
 
   #regionCount: number;
   #next = 0;
-  #pending: (string | (() => string))[] = [];
+  // Each once, so a function announced twice gives its text once.
+  #pending = new Set<string | (() => string)>();
 
   constructor(component: object, regionCount: number) {
     associateDestroyableChild(component, this);
@@ -38,7 +40,7 @@ export class Announcer {
       return;
     }
 
-    this.#pending.push(message);
+    this.#pending.add(message);
     void this.flush.perform();
   }
 
@@ -47,19 +49,19 @@ export class Announcer {
    * With one region, the same message is read again only after this.
    */
   clear() {
-    this.#pending = [];
+    this.#pending.clear();
     this.regions = this.#empty();
   }
 
   // 250 ms, as upstream: a focus change at the same time can drop it (NVDA).
   flush = task({ drop: true }, async () => {
     await timeout(250);
-    const text = this.#pending
+    const text = [...this.#pending]
       .map((message) => (typeof message === 'function' ? message() : message))
       .filter(Boolean)
       .join(' ');
 
-    this.#pending = [];
+    this.#pending.clear();
 
     if (!text) {
       return;
@@ -71,3 +73,9 @@ export class Announcer {
     this.#next = (this.#next + 1) % this.regions.length;
   });
 }
+
+/**
+ * The announcer of the chat around a component. One that uses it speaks in the
+ * same message as the chat, not at the same time.
+ */
+export const AnnouncerContext = new Context<Announcer>('Announcer');
