@@ -1,7 +1,5 @@
 declare module 'virtual:carbon-icons' {
-  export type CarbonIcon = ReturnType<
-    typeof import('../icons-manifest.ts').iconsManifest
-  >['icons'][number];
+  export type CarbonIcon = import('../icons-manifest.ts').LibraryIcon;
 
   const icons: CarbonIcon[];
 

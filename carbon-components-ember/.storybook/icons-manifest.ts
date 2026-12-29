@@ -6,6 +6,8 @@
 
 import { readFileSync } from 'node:fs';
 
+import type { IconType } from '../src/components/icon.gts';
+
 interface CarbonIcon {
   name: string;
   friendlyName: string;
@@ -14,11 +16,22 @@ interface CarbonIcon {
   subcategory: string;
   deprecated?: boolean;
   reason?: string;
-  output: { moduleName: string; size: number | 'glyph' }[];
+  output: {
+    moduleName: string;
+    size: number | 'glyph';
+    descriptor: IconType;
+  }[];
 }
 
 const read = (file: string) =>
   readFileSync(new URL(file, import.meta.url), 'utf8');
+
+const readIcons = () =>
+  (
+    JSON.parse(read('../node_modules/@carbon/icons/metadata.json')) as {
+      icons: CarbonIcon[];
+    }
+  ).icons;
 
 function createIconsManifest() {
   // Written by `pnpm generate`.
@@ -29,12 +42,10 @@ function createIconsManifest() {
       ),
     ].map(([, name = '', module = '']) => [name, module]),
   );
-  const metadata = JSON.parse(
-    read('../node_modules/@carbon/icons/metadata.json'),
-  ) as { icons: CarbonIcon[] };
+  const metadata = readIcons();
 
   const names = new Map(
-    metadata.icons.map((icon) => {
+    metadata.map((icon) => {
       const [first] = icon.output;
 
       // `TrashCan32` and `ChevronDownGlyph` are `TrashCan` and `ChevronDown`.
@@ -45,7 +56,7 @@ function createIconsManifest() {
     }),
   );
 
-  const icons = metadata.icons.map((icon) => {
+  const icons = metadata.map((icon) => {
     const name = names.get(icon.name)!;
     const module = modules.get(name);
 
@@ -79,12 +90,29 @@ export const iconsManifest = () => (manifest ??= createIconsManifest());
 
 const MODULE = 'virtual:carbon-icons';
 
+// With each icon's 32px drawing, or its glyph where that's all it has. Importing
+// their 2,800 components instead keeps Vite's dev server busy for ten seconds,
+// and the story tests with it.
+const withDrawings = () => {
+  const drawings = readIcons().map(
+    ({ output }) =>
+      (output.find(({ size }) => size === 32) ?? output[0]!).descriptor,
+  );
+
+  return iconsManifest().icons.map((icon, i) => ({
+    ...icon,
+    drawing: drawings[i]!,
+  }));
+};
+
+export type LibraryIcon = ReturnType<typeof withDrawings>[number];
+
 /** Gives the Icon library page the manifest's icons. */
 export const iconsModule = () => ({
   name: 'carbon:icons',
   resolveId: (id: string) => (id === MODULE ? `\0${MODULE}` : undefined),
   load: (id: string) =>
     id === `\0${MODULE}`
-      ? `export default ${JSON.stringify(iconsManifest().icons)};`
+      ? `export default ${JSON.stringify(withDrawings())};`
       : undefined,
 });
