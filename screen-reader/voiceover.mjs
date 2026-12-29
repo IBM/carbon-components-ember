@@ -10,13 +10,24 @@ import { voiceOver } from '@guidepup/guidepup';
 const QUIET = 1500;
 const LONGEST = 30_000;
 
-// Logs each phrase as it changes, as JSON.
+// How to use what has focus, seconds after its name, when the next key may
+// have been pressed.
+const HINT = /^(actions available )?You are currently (on|in) /;
+
+// Logs each phrase as it changes, as JSON, and when it had no answer for so
+// long that it may have missed one.
 const SCRIPT = `
   const voiceOver = Application('VoiceOver');
   let last;
+  let answered = Date.now();
   while (true) {
     try {
       const phrase = voiceOver.lastPhrase.content();
+      const gap = Date.now() - answered;
+      if (gap > 500) {
+        console.log(JSON.stringify('(no answer for ' + gap + ' ms)'));
+      }
+      answered = Date.now();
       if (typeof phrase === 'string' && phrase !== last) {
         console.log(JSON.stringify(phrase));
         last = phrase;
@@ -30,6 +41,7 @@ const SCRIPT = `
 /** Starts listening to a VoiceOver that runs, with what run.mjs uses of Guidepup's. */
 export async function listenToVoiceOver() {
   const said = [];
+  let answers = false;
   let changed = 0;
   let closed = false;
   let error = '';
@@ -51,13 +63,15 @@ export async function listenToVoiceOver() {
       error = line;
       return;
     }
-    said.push(
-      JSON.parse(line)
-        .trim()
-        .replaceAll(/\s+/g, ' ')
-        .replaceAll('@VOModifier()', 'Control-Option'),
-    );
-    changed = Date.now();
+    answers = true;
+    const phrase = JSON.parse(line)
+      .trim()
+      .replaceAll(/\s+/g, ' ')
+      .replaceAll('@VOModifier()', 'Control-Option');
+    if (!HINT.test(phrase)) {
+      said.push(phrase);
+      changed = Date.now();
+    }
   });
 
   const stop = async () => {
@@ -66,7 +80,7 @@ export async function listenToVoiceOver() {
   };
 
   // It answers with the last thing it said, if only that it's on.
-  for (const start = Date.now(); said.length === 0; await wait(50)) {
+  for (const start = Date.now(); !answers; await wait(50)) {
     if (closed || Date.now() > start + 10_000) {
       await stop();
       throw new Error(`Can't listen to VoiceOver: ${error || 'no answer'}`);
