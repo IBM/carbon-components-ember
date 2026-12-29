@@ -11,6 +11,7 @@ import {
   waitUntil,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import { timeout } from 'ember-concurrency';
 import Modal from '#src/components/modal.gts';
 import ToastNotificationList from '#src/components/notification/toast-notification-list.gts';
 
@@ -251,6 +252,54 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     assert.dom('.cds--toast-notification').exists();
   });
 
+  // VoiceOver says nothing of a toast added as focus moves.
+  test('a toast waits until focus has gone back from what raised it', async function (assert) {
+    const service = this.owner.lookup('service:carbon.notifications');
+    const open = tracked(true);
+
+    await render(
+      <template>
+        <Modal @open={{open.value}} @modalHeading="Edit" />
+        <ToastNotificationList />
+      </template>,
+    );
+    const list = find('.cds--ember-toast-notification-list')!;
+    const home = find('.cds--ember-toast-notification-list__home');
+    const titles = () =>
+      [...list.children].map(
+        (toast) =>
+          toast.querySelector('[class$="notification__title"]')?.textContent,
+      );
+    const undo = { title: 'Deleted', actionButtonLabel: 'Undo' };
+
+    service.success({ title: 'Saved' });
+    service.info(undo);
+    service.info({ ...undo, title: 'Archived', role: 'status' });
+    open.value = false;
+    await waitUntil(() => list.parentElement === home);
+    assert.deepEqual(titles(), ['Deleted'], 'only one that takes focus is in');
+
+    service.success({ title: 'Sent' });
+    await settled();
+    assert.deepEqual(
+      titles(),
+      ['Sent', 'Archived', 'Deleted', 'Saved'],
+      'newest first, whichever came first',
+    );
+  });
+
+  test('a toast removed while it waits is never shown', async function (assert) {
+    const service = this.owner.lookup('service:carbon.notifications');
+
+    await render(<template><ToastNotificationList /></template>);
+    const saved = service.success({ title: 'Saved' });
+
+    await timeout(20);
+    service.remove(saved);
+    await settled();
+    assert.dom('.cds--toast-notification').doesNotExist();
+  });
+
   test('a toast with an action is an ActionableNotification', async function (assert) {
     const service = this.owner.lookup('service:carbon.notifications');
 
@@ -436,7 +485,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     assert.dom('.cds--actionable-notification__action-button').isFocused();
   });
 
-  test('a toast that had focus as its Modal closed takes none later', async function (assert) {
+  test('a toast that had focus keeps it when its Modal closes with nothing to give it back to', async function (assert) {
     const service = this.owner.lookup('service:carbon.notifications');
     const open = tracked(true);
 
@@ -446,6 +495,58 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
         <ToastNotificationList />
       </template>,
     );
+    service.error({
+      title: 'Failed',
+      content: <template>
+        <button type="button">Details</button>
+      </template>,
+    });
+    await waitUntil(() => find('dialog .cds--toast-notification'));
+    await focus('.cds--toast-notification__close-button');
+    open.value = false;
+    await settled();
+
+    assert.dom('dialog').doesNotHaveAttribute('open');
+    assert.dom('.cds--toast-notification__close-button').isFocused();
+  });
+
+  test('a toast that had focus keeps it when its Modal closes over another', async function (assert) {
+    const service = this.owner.lookup('service:carbon.notifications');
+    const open = tracked(false);
+
+    await render(
+      <template>
+        <Modal @open={{true}} @modalHeading="Edit" data-test-outer />
+        <Modal @open={{open.value}} @modalHeading="Discard?" />
+        <ToastNotificationList />
+      </template>,
+    );
+    (document.activeElement as HTMLElement).blur();
+    open.value = true;
+    await settled();
+    service.error({ title: 'Failed' });
+    await settled();
+    await focus('.cds--toast-notification button');
+    open.value = false;
+    await settled();
+
+    assert.dom('[data-test-outer] .cds--toast-notification button').isFocused();
+  });
+
+  test('a toast that had focus as its Modal closed takes none later', async function (assert) {
+    const service = this.owner.lookup('service:carbon.notifications');
+    const open = tracked(false);
+
+    await render(
+      <template>
+        <button type="button" data-test-page>Edit</button>
+        <Modal @open={{open.value}} @modalHeading="Edit" />
+        <ToastNotificationList />
+      </template>,
+    );
+    await focus('[data-test-page]');
+    open.value = true;
+    await settled();
     service.error({ title: 'Older' });
     const newer = service.error({ title: 'Newer' });
 
@@ -454,6 +555,9 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     await focus('.cds--toast-notification button');
     open.value = false;
     await settled();
+    assert.dom('[data-test-page]').isFocused();
+
+    await blur('[data-test-page]');
     service.remove(newer);
     await settled();
 

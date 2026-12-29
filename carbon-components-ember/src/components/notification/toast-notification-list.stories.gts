@@ -108,6 +108,7 @@ Default.test(
 
     await userEvent.click(canvas.getByRole('button', { name: 'Upload' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(element.children).toHaveLength(2));
     const [first, second] = element.children;
 
     await expect(first).toHaveTextContent('Changes saved');
@@ -133,7 +134,7 @@ export const OverAModal = meta.story({
       story: { inline: false, iframeHeight: '640px' },
       description: {
         story:
-          'While a `Modal` is open, the list moves into it: a toast raised then shows over the modal and can be read, focused and closed. It moves back when the modal closes. `WithNotifications` stands in for your component, as in the first story.',
+          'While a `Modal` is open, the list moves into it: a toast raised then shows over the modal and can be read, focused and closed. It moves back when the modal closes. Canceling raises one as it closes. `WithNotifications` stands in for your component, as in the first story.',
       },
     },
   },
@@ -144,8 +145,9 @@ export const OverAModal = meta.story({
       state.open = true;
     };
 
-    const hide = () => {
+    const cancel = (notifications: NotificationService) => {
       state.open = false;
+      notifications.info({ title: 'Upload canceled' });
     };
 
     return <template>
@@ -156,7 +158,7 @@ export const OverAModal = meta.story({
           @modalHeading="Upload files"
           @primaryButtonText="Upload"
           @secondaryButtonText="Cancel"
-          @onRequestClose={{hide}}
+          @onRequestClose={{fn cancel notifications}}
           @onRequestSubmit={{fn failed notifications}}
         >
           <p>Max file size is 10 MB.</p>
@@ -186,5 +188,12 @@ OverAModal.test(
     await expect(
       canvasElement.ownerDocument.querySelector('dialog'),
     ).toHaveProperty('open', true);
+
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByText(
+        'Upload canceled',
+      ),
+    ).toBeVisible();
   },
 );

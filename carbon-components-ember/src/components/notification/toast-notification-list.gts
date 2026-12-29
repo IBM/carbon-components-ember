@@ -7,6 +7,8 @@
 
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
+import { tracked } from '@glimmer/tracking';
+import { task, timeout } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
 import setAttributes from '../../modifiers/set-attributes.ts';
 import ActionableNotification from './actionable-notification.gts';
@@ -27,6 +29,13 @@ const TOAST_OWN = ['role'];
 // The list announces its toasts: a status added to the page with its text
 // already in it isn't read.
 const plainRole = (role?: string) => (role === 'status' ? undefined : role);
+
+// VoiceOver says nothing of a toast added as focus moves, as it does when a
+// Modal or a menu closes. After a Modal, 150 ms is still too soon in Safari.
+const WAIT = 250;
+
+const takesFocus = ({ actionButtonLabel, role = 'alertdialog' }: Toast) =>
+  Boolean(actionButtonLabel) && role === 'alertdialog';
 
 // These are read on their own, so NVDA would read them twice.
 const liveFor = (role?: string) =>
@@ -65,12 +74,41 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
 
   #home?: HTMLElement | null;
 
-  // The toast with focus, whether a key brought it there, and what had it
-  // before the list.
+  // The toast with focus, what has it in there, whether a key brought it, and
+  // what had it before the list.
   #focused?: HTMLElement;
+  #control?: HTMLElement;
   #byKey = false;
   #before?: HTMLElement;
   #elements: HTMLElement[] = [];
+
+  // The toasts that have waited.
+  @tracked ready: readonly Toast[] = [];
+
+  // One that takes focus is read anyway.
+  get toasts() {
+    const { ready } = this;
+
+    return this.notifications.toasts.filter(
+      (toast) => takesFocus(toast) || ready.includes(toast),
+    );
+  }
+
+  getReady = task(async (toasts: readonly Toast[]) => {
+    await timeout(WAIT);
+    this.ready = toasts;
+  });
+
+  wait = modifier(
+    (
+      list: HTMLDivElement,
+      [toasts, ready]: [readonly Toast[], readonly Toast[]],
+    ) => {
+      if (toasts.some((toast) => !ready.includes(toast))) {
+        void this.getReady.perform(toasts);
+      }
+    },
+  );
 
   // Moving the list, rather than rendering it into the modal, keeps its
   // toasts' countdowns and focus. It moves only to go elsewhere: a move
@@ -93,10 +131,17 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
     }
 
     // A Modal that closes gives focus to what opened it, even if a toast that
-    // needs an answer had just taken it.
-    if (isClosed(left) && this.#focused && isDialog(this.#focused)) {
-      entryOf(this.#focused)?.focus();
-    } else {
+    // needs an answer had just taken it. With nothing to give it to, it stays
+    // where it was in its toast.
+    if (isClosed(left) && this.#focused) {
+      if (isDialog(this.#focused)) {
+        entryOf(this.#focused)?.focus();
+      } else if (document.activeElement === document.body) {
+        this.#control?.focus();
+      }
+    }
+
+    if (!hasFocus(list)) {
       this.#focused = this.#before = undefined;
     }
   });
@@ -114,6 +159,7 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
       this.#focused = ([...list.children] as HTMLElement[]).find((toast) =>
         toast.contains(target),
       );
+      this.#control = target;
       this.#byKey = target.matches(':focus-visible');
 
       if (from && !list.contains(from)) {
@@ -215,10 +261,11 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
         {{this.moveIntoModal}}
         {{this.returnHome}}
         {{this.trackFocus}}
-        {{this.handOnFocus this.notifications.toasts}}
+        {{this.handOnFocus this.toasts}}
+        {{this.wait this.notifications.toasts this.ready}}
       >
         {{~(this.bridge.start)~}}
-        {{~#each this.notifications.toasts key="@identity" as |toast|}}
+        {{~#each this.toasts key="@identity" as |toast|}}
           {{#if toast.actionButtonLabel}}
             <ActionableNotification
               @actionButtonLabel={{toast.actionButtonLabel}}

@@ -31,8 +31,15 @@ export const flows = [
     react: false,
     load: ['Upload files', 'dialog', 'Upload'],
     steps: [
+      // The toasts are raised as the Modal closes, first with nothing to give
+      // focus back to, then from a toast in it.
+      press('Shift+Tab', 'Cancel'),
+      press('Enter', 'Upload canceled'),
+      press('Shift+Tab', 'Upload files'),
+      press('Enter', 'dialog', 'Upload'),
       press('Enter', 'Upload failed', 'larger than 10 MB'),
       press('Tab', 'close notification'),
+      press('Escape', 'Upload files', 'Upload canceled'),
     ],
   },
   {
