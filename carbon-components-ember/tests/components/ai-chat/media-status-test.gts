@@ -1,18 +1,15 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import {
-  find,
-  findAll,
-  render,
-  settled,
-  waitUntil,
-} from '@ember/test-helpers';
+import { find, findAll, render, settled, waitUntil } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import AudioPlayer from '#src/components/ai-chat/audio-player.gts';
 import SessionShell from '#src/components/ai-chat/session-shell.gts';
 import VideoPlayer from '#src/components/ai-chat/video-player.gts';
+import Modal from '#src/components/modal.gts';
 
+import type { TestContext } from '@ember/test-helpers';
 import type { ComponentLike } from '@glint/template';
+import type { ChatSession } from '#src/services/ai-chat-session.ts';
 
 const PLAYERS: {
   name: string;
@@ -110,47 +107,100 @@ module('Integration | Component | ai-chat/media status', (hooks) => {
     });
 
     // VoiceOver reads only one of two regions that change together.
-    test(`${name} in an answer says it in the chat's region`, async function (assert) {
-      const session = this.owner.lookup(
-        'service:carbon.ai-chat-session',
-      ).default;
+    module(`${name} in a chat`, (hooks) => {
+      let session: ChatSession;
+
       const said = () =>
         findAll('.cds-aichat-session-shell > [aria-live="polite"]')
           .map((region) => region.textContent)
           .join('');
 
-      session.open = true;
-      await render(
-        <template>
-          <SessionShell>
-            <:message as |message Message|>
-              <Message>{{message.text}} <Player @source={{source}} /></Message>
-            </:message>
-          </SessionShell>
-        </template>,
-      );
+      hooks.beforeEach(function (this: TestContext) {
+        session = this.owner.lookup('service:carbon.ai-chat-session').default;
+        session.open = true;
+      });
 
-      session.receive('Listen');
-      await settled();
-      assert.strictEqual(
-        said(),
-        `Assistant said Listen ${name} ${name} - Loading ${name} loading`,
-        'after the answer, in one message',
-      );
-      assert.dom('[role="status"]').hasText('', 'its own region stays empty');
+      async function renderChat() {
+        await render(
+          <template>
+            <SessionShell>
+              <:message as |message Message|>
+                <Message>{{message.text}}
+                  <Player @source={{source}} /></Message>
+              </:message>
+            </SessionShell>
+          </template>,
+        );
+      }
 
-      find(media)!.dispatchEvent(new Event('loadedmetadata'));
-      await settled();
-      assert.strictEqual(said(), `${name} ready`);
+      test('speaks in the same message as the answer', async function (assert) {
+        await renderChat();
+        session.receive('Listen');
+        await settled();
+        assert.strictEqual(
+          said(),
+          `Assistant said Listen ${name} ${name} - Loading ${name} loading`,
+        );
+        assert.dom('[role="status"]').hasText('', 'its own region stays empty');
 
-      session.receive('Again');
-      await waitUntil(() => findAll(media).length === 2);
-      findAll(media)[1]!.dispatchEvent(new Event('error'));
-      await settled();
-      assert.notOk(
-        said().includes('loading'),
-        "not that it loads once it can't",
-      );
+        find(media)!.dispatchEvent(new Event('loadedmetadata'));
+        await settled();
+        assert.strictEqual(said(), `${name} ready`);
+      });
+
+      test("says only how it is by then, and nothing once it's gone", async function (assert) {
+        await renderChat();
+        session.receive('Listen');
+        await waitUntil(() => find(media));
+        find(media)!.dispatchEvent(new Event('loadedmetadata'));
+        await settled();
+        assert.strictEqual(
+          said(),
+          `Assistant said Listen ${name} ${name} - Ready ${name} ready`,
+        );
+
+        session.receive('Again');
+        await waitUntil(() => findAll(media).length === 2);
+        findAll(media)[1]!.dispatchEvent(new Event('error'));
+        await settled();
+        assert.false(said().endsWith('loading'), "it can't load");
+
+        session.receive('And again');
+        await waitUntil(() => findAll(media).length === 3);
+        session.open = false;
+        await settled();
+        assert.false(said().endsWith('loading'), 'the chat closed');
+      });
+
+      test('says it once for several players', async function (assert) {
+        session.receive('One');
+        session.receive('Two');
+        await renderChat();
+        assert.true(said().endsWith(`${name} - Loading ${name} loading`));
+
+        session.open = false;
+        await settled();
+        session.open = true;
+        await settled();
+        assert.strictEqual(said(), `${name} loading`, 'as it opens again');
+      });
+
+      test('uses its own region in a Modal, as nothing outside it is read', async function (assert) {
+        await render(
+          <template>
+            <SessionShell>
+              <:homeScreen>
+                <Modal @open={{true}} @modalHeading="Preview">
+                  <Player @source={{source}} />
+                </Modal>
+              </:homeScreen>
+            </SessionShell>
+          </template>,
+        );
+
+        assert.dom('dialog [role="status"]').hasText(`${name} loading`);
+        assert.strictEqual(said(), '');
+      });
     });
   }
 });

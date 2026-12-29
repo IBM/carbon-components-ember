@@ -295,7 +295,11 @@ export const flows = [
     hold: '**/sample-audio.mp3',
     steps: [
       press(Array(8).fill('Tab'), 'Play the handover'),
-      { press: 'Enter', listen: 6000, hear: ['Audio player loading'] },
+      {
+        press: 'Enter',
+        listen: 6000,
+        hear: ['last person on call', 'Audio player loading'],
+      },
     ],
   },
   {
@@ -304,7 +308,11 @@ export const flows = [
     react: false,
     steps: [
       press(Array(9).fill('Tab'), 'Show me how to roll back'),
-      { press: 'Enter', listen: 6000, hear: ['Video player ready'] },
+      {
+        press: 'Enter',
+        listen: 6000,
+        hear: ['walks you through it', 'Video player ready'],
+      },
     ],
   },
 ];

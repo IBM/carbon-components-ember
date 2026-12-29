@@ -12,8 +12,8 @@ import { afterRender } from '../../../utils/after-render.ts';
 
 /**
  * What a player says of its media: only the latest, as media that's soon ready
- * needn't be heard loading. In a chat that announces its messages, the chat
- * says it, as VoiceOver reads only one of two regions that change together.
+ * needn't be heard loading. Anywhere in a `SessionShell`, the chat says it, as
+ * VoiceOver reads only one of two regions that change together.
  */
 export class MediaStatus {
   readonly #component: object;
@@ -33,7 +33,13 @@ export class MediaStatus {
 
   /** Finds the chat around the player, from a modifier on `element`. */
   attach(element: Element): void {
-    this.#chat = readContext(AnnouncerContext, element);
+    const chat = readContext(AnnouncerContext, element);
+    const dialog = element.closest('dialog');
+    // Nothing outside an open Modal is read, so not a chat the Modal is in.
+    const isOutside =
+      dialog !== null && readContext(AnnouncerContext, dialog) === chat;
+
+    this.#chat = isOutside ? undefined : chat;
   }
 
   say(message: string): void {

@@ -21,8 +21,7 @@ export class Announcer {
 
   #regionCount: number;
   #next = 0;
-  // Each once, so a function announced twice gives its text once.
-  #pending = new Set<string | (() => string)>();
+  #pending: (string | (() => string))[] = [];
 
   constructor(component: object, regionCount: number) {
     associateDestroyableChild(component, this);
@@ -40,7 +39,7 @@ export class Announcer {
       return;
     }
 
-    this.#pending.add(message);
+    this.#pending.push(message);
     void this.flush.perform();
   }
 
@@ -49,19 +48,20 @@ export class Announcer {
    * With one region, the same message is read again only after this.
    */
   clear() {
-    this.#pending.clear();
+    this.#pending = [];
     this.regions = this.#empty();
   }
 
   // 250 ms, as upstream: a focus change at the same time can drop it (NVDA).
   flush = task({ drop: true }, async () => {
     await timeout(250);
-    const text = [...this.#pending]
+    const texts = this.#pending
       .map((message) => (typeof message === 'function' ? message() : message))
-      .filter(Boolean)
-      .join(' ');
+      .filter(Boolean);
+    // Each once, as a chat that opens again can load several players.
+    const text = [...new Set(texts)].join(' ');
 
-    this.#pending.clear();
+    this.#pending = [];
 
     if (!text) {
       return;
@@ -75,7 +75,7 @@ export class Announcer {
 }
 
 /**
- * The announcer of the chat around a component. One that uses it speaks in the
- * same message as the chat, not at the same time.
+ * The announcer of the chat around a component, whose messages it joins
+ * instead of speaking at the same time.
  */
 export const AnnouncerContext = new Context<Announcer>('Announcer');
