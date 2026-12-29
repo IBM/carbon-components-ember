@@ -144,6 +144,9 @@ async function run(flow, storybook) {
       console.log(`  ${response.status()} ${response.url()}`);
     }
   });
+  if (flow.hold) {
+    await page.route(flow.hold, () => {});
+  }
   const heard = [];
 
   try {

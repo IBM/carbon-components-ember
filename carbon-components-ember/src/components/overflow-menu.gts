@@ -384,8 +384,10 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
   }
 
   <template>
+    {{! Without aria-owns, NVDA reads a menu that just closed as "expanded". }}
     <span
       class="cds--overflow-menu__wrapper"
+      aria-owns={{if this.isOpen this.menuId}}
       {{(if this.isOpen closeOnOutsideClick) this.closeOnOutside}}
       {{on "focusout" this.handleFocusOut}}
       {{this.syncOpen @open}}

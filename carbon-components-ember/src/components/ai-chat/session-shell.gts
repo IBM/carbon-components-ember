@@ -13,7 +13,7 @@ import { renderSettled } from '@ember/renderer';
 import { service } from '@ember/service';
 import { waitForPromise } from '@ember/test-waiters';
 import { modifier } from 'ember-modifier';
-import { Announcer } from './-announcer.ts';
+import { Announcer, AnnouncerContext } from './-announcer.ts';
 import { fitsHistory, observeShellWidths } from './-chat-shell-layout.ts';
 import { loadCodeMirrorRuntime } from './-code-snippet/codemirror-loader.ts';
 import SessionShellActions from './-session-shell-actions.gts';
@@ -32,6 +32,7 @@ import MessagesShell from './messages-shell.gts';
 import PromptLine from './prompt-line.gts';
 import PromptLineShell from './prompt-line-shell.gts';
 import captureElement from '../../modifiers/capture-element.ts';
+import { ContextProvider } from '../../utils/context.ts';
 import { hasFocus, keepFocus } from '../../utils/keep-focus.ts';
 import { stopKey } from '../../utils/keyboard.ts';
 import { nextIndex } from '../../utils/roving-focus.ts';
@@ -191,6 +192,7 @@ export interface SessionShellSignature {
  */
 export default class SessionShell extends Component<SessionShellSignature> {
   announcer = new Announcer(this, 3);
+  announcerScope = new ContextProvider(AnnouncerContext, () => this.announcer);
   // For what goes wrong, which mustn't wait.
   alerter = new Announcer(this, 2);
 
@@ -569,6 +571,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
       ...attributes
       {{captureElement this.setElement}}
     >
+      {{this.announcerScope.start}}
       {{#each this.announcer.regions key="@index" as |announcement|}}
         <div
           class="cds--visually-hidden"

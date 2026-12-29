@@ -8,6 +8,7 @@
 import { associateDestroyableChild } from '@ember/destroyable';
 import { tracked } from '@glimmer/tracking';
 import { task, timeout } from 'ember-concurrency';
+import { Context } from '../../utils/context.ts';
 
 /**
  * What a component's live regions say, as upstream's `AriaAnnouncerManager`:
@@ -18,12 +19,18 @@ import { task, timeout } from 'ember-concurrency';
 export class Announcer {
   @tracked regions: string[];
 
+  #regionCount: number;
   #next = 0;
   #pending: (string | (() => string))[] = [];
 
   constructor(component: object, regionCount: number) {
     associateDestroyableChild(component, this);
-    this.regions = Array.from({ length: regionCount }, () => '');
+    this.#regionCount = regionCount;
+    this.regions = this.#empty();
+  }
+
+  #empty() {
+    return Array.from({ length: this.#regionCount }, () => '');
   }
 
   /** A function gives its text once it's time to announce it. */
@@ -36,13 +43,23 @@ export class Announcer {
     void this.flush.perform();
   }
 
+  /**
+   * Takes back what was announced, or is about to be, once it no longer holds.
+   * With one region, the same message is read again only after this.
+   */
+  clear() {
+    this.#pending = [];
+    this.regions = this.#empty();
+  }
+
   // 250 ms, as upstream: a focus change at the same time can drop it (NVDA).
   flush = task({ drop: true }, async () => {
     await timeout(250);
-    const text = this.#pending
+    const texts = this.#pending
       .map((message) => (typeof message === 'function' ? message() : message))
-      .filter(Boolean)
-      .join(' ');
+      .filter(Boolean);
+    // Each once, as a chat that opens again can load several players.
+    const text = [...new Set(texts)].join(' ');
 
     this.#pending = [];
 
@@ -56,3 +73,9 @@ export class Announcer {
     this.#next = (this.#next + 1) % this.regions.length;
   });
 }
+
+/**
+ * The announcer of the chat around a component, whose messages it joins
+ * instead of speaking at the same time.
+ */
+export const AnnouncerContext = new Context<Announcer>('Announcer');
