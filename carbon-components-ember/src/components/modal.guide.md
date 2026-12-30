@@ -54,6 +54,8 @@ When it opens, focus goes to the first of these that it has:
 
 When it closes, focus goes back to the element that had it before. If that element is gone by then, such as a button in a popover that closed as the modal opened, give `@launcherButtonRef` the element to focus instead: the popover's trigger, for example.
 
+A button in a list goes too when its action refreshes the list with new objects, as `{{#each}}` then renders every row again. Give the `{{#each}}` a `key`, such as `key="id"`, and the row and its focused button stay.
+
 When its content changes while it's open, from a form to the result for example, the focused element may go with the old content. Move focus to the new content then, such as its heading with `tabindex="-1"`.
 
 ### Specifying a query selector to the target element
