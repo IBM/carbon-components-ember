@@ -52,7 +52,7 @@ When it opens, focus goes to the first of these that it has:
 2. in a `@danger` modal, the secondary button, so that <kbd>Enter</kbd> doesn't run the dangerous action by accident
 3. the primary button, or a passive modal's close button
 
-When it closes, focus goes back to the element that had it before.
+When it closes, focus goes back to the element that had it before. If that element is gone by then, such as a button in a popover that closed as the modal opened, give `@launcherButtonRef` the element to focus instead: the popover's trigger, for example.
 
 When its content changes while it's open, from a form to the result for example, the focused element may go with the old content. Move focus to the new content then, such as its heading with `tabindex="-1"`.
 

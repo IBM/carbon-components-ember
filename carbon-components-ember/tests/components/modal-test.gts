@@ -15,11 +15,19 @@ import { tracked } from '@glimmer/tracking';
 import { trackedObject } from '@ember/reactive/collections';
 import { run } from '@ember/runloop';
 import ComboBox from '#src/components/combo-box.gts';
+import ComposedModal from '#src/components/composed-modal.gts';
 import Modal from '#src/components/modal.gts';
 import Portal from '#src/components/portal.gts';
+import Tearsheet from '#src/components/tearsheet.gts';
 import { pressEscape } from '../helpers';
 
 import type { RenderingTestContext } from '@ember/test-helpers';
+import type { ComponentLike } from '@glint/template';
+import type { ModalSignature } from '#src/components/modal.gts';
+
+type LaunchedModal = ComponentLike<{
+  Args: Pick<ModalSignature['Args'], 'open' | 'launcherButtonRef'>;
+}>;
 
 const DIALOG = 'dialog.cds--modal';
 const PRIMARY = '.cds--modal-footer .cds--btn--primary';
@@ -689,6 +697,102 @@ module('Integration | Component | Modal', function (hooks) {
       shown.value = false;
       await settled();
       assert.dom(DIALOG).doesNotExist();
+      assert.dom('[data-test-launch]').isFocused();
+    });
+
+    for (const [name, AnyModal] of Object.entries({
+      Modal,
+      ComposedModal,
+      Tearsheet,
+    } as Record<string, LaunchedModal>)) {
+      test(`focus goes to @launcherButtonRef from a ${name} whose launcher is gone`, async function (assert) {
+        const open = tracked(false);
+        const launcher = tracked<HTMLElement | null>(null);
+        const launch = () => (open.value = true);
+
+        await render(
+          <template>
+            <div data-test-row><button type="button">Actions</button></div>
+            {{#unless open.value}}
+              <button type="button" data-test-launch {{on "click" launch}}>
+                Launch
+              </button>
+            {{/unless}}
+            <AnyModal
+              @open={{open.value}}
+              @launcherButtonRef={{launcher.value}}
+            />
+          </template>,
+        );
+
+        // An element with the button in it does too, as in Carbon React.
+        for (const selector of ['[data-test-row] button', '[data-test-row]']) {
+          launcher.value = find(selector) as HTMLElement;
+          await click('[data-test-launch]');
+          assert.dom('dialog').hasAttribute('open');
+
+          open.value = false;
+          await settled();
+          assert.dom('[data-test-row] button').isFocused(selector);
+        }
+      });
+    }
+
+    test('focus goes to @launcherButtonRef when the browser closes it, too', async function (assert) {
+      const open = tracked(false);
+      const launcher = tracked<HTMLElement | null>(null);
+      const launch = () => (open.value = true);
+      const close = () => (open.value = false);
+
+      await render(
+        <template>
+          <button type="button" data-test-actions>Actions</button>
+          {{#unless open.value}}
+            <button type="button" data-test-launch {{on "click" launch}}>
+              Launch
+            </button>
+          {{/unless}}
+          <Modal
+            @open={{open.value}}
+            @onRequestClose={{close}}
+            @launcherButtonRef={{launcher.value}}
+          />
+        </template>,
+      );
+
+      launcher.value = find('[data-test-actions]') as HTMLElement;
+      await click('[data-test-launch]');
+      cancel({ cancelable: false });
+      const closed = new Promise((resolve) =>
+        dialog().addEventListener('close', resolve, { once: true }),
+      );
+
+      dialog().close();
+      await closed;
+      await settled();
+      assert.false(open.value);
+      assert.dom('[data-test-actions]').isFocused();
+    });
+
+    test('focus goes back to what had it when @launcherButtonRef is gone', async function (assert) {
+      const shown = tracked(false);
+      const gone = document.createElement('button');
+      const launch = () => (shown.value = true);
+
+      await render(
+        <template>
+          <button type="button" data-test-launch {{on "click" launch}}>
+            Launch
+          </button>
+          {{#if shown.value}}
+            <Modal @open={{true}} @launcherButtonRef={{gone}} />
+          {{/if}}
+        </template>,
+      );
+
+      await click('[data-test-launch]');
+      shown.value = false;
+      await settled();
       assert.dom('[data-test-launch]').isFocused();
     });
   });

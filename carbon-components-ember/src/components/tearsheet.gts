@@ -55,6 +55,8 @@ export interface TearsheetSignature {
     variant?: 'wide' | 'narrow';
     /** Names the tearsheet, which otherwise takes its title as its name. */
     ariaLabel?: string;
+    /** The element to return focus to once it closes, as `Modal`'s. */
+    launcherButtonRef?: ComposedModalSignature['Args']['launcherButtonRef'];
     /**
      * Called when the user asks to close the tearsheet: with its close
      * button, with Escape or with a click outside it. It closes when
@@ -357,6 +359,7 @@ export default class Tearsheet extends Component<TearsheetSignature> {
         @containerClassName="cds--tearsheet__container
           {{@containerClassName}}"
         @isFullWidth={{true}}
+        @launcherButtonRef={{@launcherButtonRef}}
         @onClose={{this.close}}
         @open={{this.open}}
         @preventCloseOnClickOutside={{@preventCloseOnClickOutside}}
