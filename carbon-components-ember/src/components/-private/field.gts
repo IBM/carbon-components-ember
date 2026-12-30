@@ -95,13 +95,13 @@ export interface FieldHelperBlocks {
 }
 
 /**
- * A field's blocks without the ones for its texts, for the fluid fields, which
- * don't pass those on.
+ * A field's blocks without the ones for its texts, and `Label`, the one for its
+ * label, for the fluid fields, which don't pass those on.
  */
-export type WithoutTextBlocks<Blocks> = Omit<
+export type WithoutTextBlocks<
   Blocks,
-  keyof FieldValidationBlocks | keyof FieldHelperBlocks
->;
+  Label extends keyof Blocks = never,
+> = Omit<Blocks, keyof FieldValidationBlocks | keyof FieldHelperBlocks | Label>;
 
 /** The args for a form control's helper text and read-only state. */
 export interface FieldHelperArgs {
@@ -127,6 +127,34 @@ export interface FieldLabelArgs {
    * @default false
    */
   hideLabel?: boolean;
+}
+
+/** The block that takes the place of `@labelText`. */
+export interface FieldLabelBlocks {
+  /**
+   * The label, in place of `@labelText`, when it's more than plain text, such
+   * as one with a required marker.
+   */
+  labelText: [];
+}
+
+/** The block that takes the place of a list box's `@titleText`. */
+export interface FieldTitleBlocks {
+  /**
+   * The label, in place of `@titleText`, when it's more than plain text, such
+   * as one with a required marker.
+   */
+  titleText: [];
+}
+
+/** The block that takes the place of a group's `@legendText`. */
+export interface FieldLegendBlocks {
+  /**
+   * The legend, in place of `@legendText`, when it's more than plain text, such
+   * as one with a required marker. An AI label goes in `<:decorator>`, where
+   * the group has one, so the group's name leaves it out.
+   */
+  legendText: [];
 }
 
 export interface FieldMessageSignature {

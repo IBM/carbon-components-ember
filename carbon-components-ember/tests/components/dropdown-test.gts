@@ -40,6 +40,18 @@ module('Integration | Component | Dropdown', (hooks) => {
     assert.dom('.cds--list-box__field').hasAttribute('aria-expanded', 'false');
   });
 
+  test('without a title it renders no label, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Dropdown @label="Select an option" @items={{items}} />
+      </template>,
+    );
+
+    assert.dom('label').doesNotExist();
+    assert.dom('[role="combobox"]').doesNotHaveAria('labelledby');
+    assert.dom('[role="listbox"]').doesNotHaveAria('labelledby');
+  });
+
   test('clicking the trigger opens the menu and lists items', async function (assert) {
     await render(
       <template>

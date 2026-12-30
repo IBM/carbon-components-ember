@@ -55,11 +55,12 @@ import type {
 import type { WithBoundArgs } from '@glint/template';
 import type { ElementAttributes } from '../modifiers/set-attributes.ts';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
-  FieldLabelArgs,
-  FieldValidationBlocks,
   FieldHelperBlocks,
+  FieldLabelArgs,
+  FieldTitleBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
 import type { ListBoxSelectionTranslationId } from './-private/list-box/list-box-selection.gts';
@@ -206,7 +207,8 @@ export interface FilterableMultiSelectSignature<T> {
      * field. Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  } & FieldValidationBlocks &
+  } & FieldTitleBlocks &
+    FieldValidationBlocks &
     FieldHelperBlocks;
 }
 
@@ -962,7 +964,7 @@ export default class FilterableMultiSelect<T> extends Component<
       ...attributes
       {{onPressElsewhere this.isOpen this.leave}}
     >
-      {{#if @titleText}}
+      {{#if (or (has-block "titleText") @titleText)}}
         <label
           id={{this.labelId}}
           for={{this.inputId}}
@@ -971,7 +973,8 @@ export default class FilterableMultiSelect<T> extends Component<
             {{if this.isReadOnly 'cds--label--readonly'}}
             {{if @hideLabel 'cds--visually-hidden'}}"
         >
-          {{~@titleText~}}
+          {{~unless (has-block "titleText") @titleText~}}
+          {{~yield to="titleText"~}}
           <span class="cds--visually-hidden">{{this.selectionSummary}}</span>
         </label>
       {{/if}}
@@ -1077,7 +1080,10 @@ export default class FilterableMultiSelect<T> extends Component<
         {{/if}}
         <ListBoxMenu
           @id={{this.menuId}}
-          aria-labelledby={{if @titleText this.labelId}}
+          aria-labelledby={{if
+            (or (has-block "titleText") @titleText)
+            this.labelId
+          }}
           hidden={{not this.isOpen}}
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus in the input, see keepFocus }}
           {{on "mousedown" this.keepFocus}}

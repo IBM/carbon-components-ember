@@ -17,11 +17,12 @@ import './text-area.scss';
 
 import type { WithBoundArgs } from '@glint/template';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
-  FieldLabelArgs,
-  FieldValidationBlocks,
   FieldHelperBlocks,
+  FieldLabelArgs,
+  FieldLabelBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 import type { CounterTranslationArgs } from './-private/counter-alert.gts';
 
@@ -139,7 +140,8 @@ export interface TextAreaSignature {
      * Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  } & FieldValidationBlocks &
+  } & FieldLabelBlocks &
+    FieldValidationBlocks &
     FieldHelperBlocks;
 }
 
@@ -319,7 +321,7 @@ export default class TextArea extends Component<TextAreaSignature> {
   <template>
     <div class="cds--form-item {{@className}}">
       <div class="cds--text-area__label-wrapper">
-        {{#if @labelText}}
+        {{#if (or (has-block "labelText") @labelText)}}
           <label
             for={{this.id}}
             class="cds--label
@@ -328,7 +330,8 @@ export default class TextArea extends Component<TextAreaSignature> {
             dir="auto"
             {{followTextDirection}}
           >
-            {{~@labelText~}}
+            {{~unless (has-block "labelText") @labelText~}}
+            {{~yield to="labelText"~}}
           </label>
         {{/if}}
         {{#if this.showCounter}}

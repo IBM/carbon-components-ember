@@ -25,7 +25,7 @@ export interface FluidMultiSelectSignature<T> {
       isFilterable?: boolean;
     };
   Element: MultiSelectSignature<T>['Element'];
-  Blocks: WithoutTextBlocks<MultiSelectSignature<T>['Blocks']>;
+  Blocks: WithoutTextBlocks<MultiSelectSignature<T>['Blocks'], 'titleText'>;
 }
 
 /**

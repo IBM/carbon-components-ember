@@ -26,11 +26,12 @@ import { FieldMessage, fieldState } from './-private/field.gts';
 
 import type { WithBoundArgs } from '@glint/template';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
-  FieldLabelArgs,
-  FieldValidationBlocks,
   FieldHelperBlocks,
+  FieldLabelArgs,
+  FieldLabelBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 
 export interface SelectSignature {
@@ -99,7 +100,8 @@ export interface SelectSignature {
      * field. Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  } & FieldValidationBlocks &
+  } & FieldLabelBlocks &
+    FieldValidationBlocks &
     FieldHelperBlocks;
 }
 
@@ -277,7 +279,10 @@ export default class Select extends Component<SelectSignature> {
               {{if this.field.readOnly 'cds--label--readonly'}}"
             dir="auto"
             {{followTextDirection}}
-          >{{this.labelText}}</label>
+          >
+            {{~unless (has-block "labelText") this.labelText~}}
+            {{~yield to="labelText"~}}
+          </label>
         {{/unless}}
         {{! Inline, the field and its validation message share a wrapper. }}
         {{#let (element (if @inline "div" "")) as |InlineWrapper|}}

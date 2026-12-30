@@ -189,7 +189,7 @@ export const TabTip = meta.story({
               @defaultSelected="small"
               @orientation="vertical"
             >
-              <:heading>Row height 1</:heading>
+              <:legendText>Row height 1</:legendText>
               <:default as |Radio|>
                 <Radio @value="small">Small</Radio>
                 <Radio @value="large">Large</Radio>
@@ -231,7 +231,7 @@ export const TabTip = meta.story({
               @defaultSelected="small-2"
               @orientation="vertical"
             >
-              <:heading>Row height 2</:heading>
+              <:legendText>Row height 2</:legendText>
               <:default as |Radio|>
                 <Radio @value="small-2">Small</Radio>
                 <Radio @value="large-2">Large</Radio>

@@ -17,10 +17,11 @@ import { translator } from '../utils/translator.ts';
 
 import type Owner from '@ember/owner';
 import type {
-  FieldValidationArgs,
-  FieldValidationBlocks,
   FieldHelperArgs,
   FieldLabelArgs,
+  FieldLabelBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 
 export type HandlePosition = 'lower' | 'upper';
@@ -147,7 +148,7 @@ export interface SliderSignature {
       unstable_valueUpper?: number;
     };
   Element: HTMLDivElement;
-  Blocks: FieldValidationBlocks;
+  Blocks: FieldLabelBlocks & FieldValidationBlocks;
 }
 
 export default class Slider extends Component<SliderSignature> {
@@ -765,7 +766,8 @@ export default class Slider extends Component<SliderSignature> {
         dir="auto"
         {{followTextDirection}}
       >
-        {{~@labelText~}}
+        {{~unless (has-block "labelText") @labelText~}}
+        {{~yield to="labelText"~}}
       </label>
       <div
         class="cds--slider-container

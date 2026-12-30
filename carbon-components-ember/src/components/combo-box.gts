@@ -45,10 +45,11 @@ import type {
 } from './-private/list-box/list-box.gts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
-  FieldValidationBlocks,
   FieldHelperBlocks,
+  FieldTitleBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
 import type { ListBoxSelectionTranslationId } from './-private/list-box/list-box-selection.gts';
@@ -178,7 +179,8 @@ export interface ComboBoxSignature<T> {
      * field. Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  } & FieldValidationBlocks &
+  } & FieldTitleBlocks &
+    FieldValidationBlocks &
     FieldHelperBlocks;
 }
 
@@ -239,10 +241,11 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
         : this.internalSelectedItem;
   }
 
-  // Names the input and the menu without a `@titleText` to label them.
-  get ariaLabel() {
-    return this.args.titleText ? undefined : this.defaultText('aria-label');
-  }
+  // Names the input and the menu without a title to label them.
+  ariaLabel = (hasTitleBlock: boolean) =>
+    hasTitleBlock || this.args.titleText
+      ? undefined
+      : this.defaultText('aria-label');
 
   get id() {
     return this.args.id ?? `combo-box-${this.guid}`;
@@ -987,7 +990,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
         }}
         {{@className}}"
     >
-      {{#if @titleText}}
+      {{#if (or (has-block "titleText") @titleText)}}
         <label
           id={{this.labelId}}
           for={{this.id}}
@@ -996,7 +999,10 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
           class="cds--label
             {{if @disabled 'cds--label--disabled'}}
             {{if this.isReadOnly 'cds--label--readonly'}}"
-        >{{@titleText}}</label>
+        >
+          {{~unless (has-block "titleText") @titleText~}}
+          {{~yield to="titleText"~}}
+        </label>
       {{/if}}
       <ListBox
         class={{this.comboBoxClasses}}
@@ -1019,8 +1025,11 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
             aria-expanded={{if this.isOpen "true" "false"}}
             aria-controls={{this.menuId}}
             aria-activedescendant={{this.activeDescendant}}
-            aria-labelledby={{if @titleText this.labelId}}
-            aria-label={{this.ariaLabel}}
+            aria-labelledby={{if
+              (or (has-block "titleText") @titleText)
+              this.labelId
+            }}
+            aria-label={{this.ariaLabel (has-block "titleText")}}
             autocomplete="off"
             title={{this.inputValue}}
             value={{this.inputValue}}
@@ -1090,8 +1099,11 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
         {{/if}}
         <ListBoxMenu
           @id={{this.menuId}}
-          aria-labelledby={{if @titleText this.labelId}}
-          aria-label={{this.ariaLabel}}
+          aria-labelledby={{if
+            (or (has-block "titleText") @titleText)
+            this.labelId
+          }}
+          aria-label={{this.ariaLabel (has-block "titleText")}}
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus in the input, see keepFocus }}
           {{on "mousedown" this.keepFocus}}
           {{scrollToHighlighted this.highlightedIndex}}

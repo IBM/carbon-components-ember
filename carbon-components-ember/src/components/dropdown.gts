@@ -40,11 +40,12 @@ import type {
 } from './-private/list-box/list-box.gts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
-  FieldLabelArgs,
-  FieldValidationBlocks,
   FieldHelperBlocks,
+  FieldLabelArgs,
+  FieldTitleBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
 
@@ -70,7 +71,7 @@ export interface DropdownSignature<T> {
       /**
        * The field's label, rendered above the control.
        */
-      titleText: string;
+      titleText?: string;
       /**
        * Placeholder text shown in the field when nothing is selected.
        */
@@ -154,7 +155,8 @@ export interface DropdownSignature<T> {
      * Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  } & FieldValidationBlocks &
+  } & FieldTitleBlocks &
+    FieldValidationBlocks &
     FieldHelperBlocks;
 }
 
@@ -640,14 +642,19 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         }}"
       ...attributes
     >
-      <label
-        id={{this.labelId}}
-        for={{this.buttonId}}
-        class="cds--label
-          {{if @disabled 'cds--label--disabled'}}
-          {{if this.isReadOnly 'cds--label--readonly'}}
-          {{if @hideLabel 'cds--visually-hidden'}}"
-      >{{@titleText}}</label>
+      {{#if (or (has-block "titleText") @titleText)}}
+        <label
+          id={{this.labelId}}
+          for={{this.buttonId}}
+          class="cds--label
+            {{if @disabled 'cds--label--disabled'}}
+            {{if this.isReadOnly 'cds--label--readonly'}}
+            {{if @hideLabel 'cds--visually-hidden'}}"
+        >
+          {{~unless (has-block "titleText") @titleText~}}
+          {{~yield to="titleText"~}}
+        </label>
+      {{/if}}
       <ListBox
         id={{@id}}
         class={{this.dropdownClasses}}
@@ -676,7 +683,10 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           aria-expanded={{if this.isOpen "true" "false"}}
           aria-controls={{this.menuId}}
           aria-activedescendant={{this.activeDescendant}}
-          aria-labelledby={{this.labelId}}
+          aria-labelledby={{if
+            (or (has-block "titleText") @titleText)
+            this.labelId
+          }}
           aria-describedby={{this.describedBy (has-block "helperText")}}
           aria-disabled={{if @readOnly "true"}}
           disabled={{@disabled}}
@@ -710,7 +720,10 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         {{/if}}
         <ListBoxMenu
           @id={{this.menuId}}
-          aria-labelledby={{this.labelId}}
+          aria-labelledby={{if
+            (or (has-block "titleText") @titleText)
+            this.labelId
+          }}
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus on the field, see preventMenuMouseDown }}
           {{on "mousedown" this.preventMenuMouseDown}}
           {{on "mouseleave" this.handleMenuMouseLeave}}

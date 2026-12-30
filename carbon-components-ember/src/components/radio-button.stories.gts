@@ -198,7 +198,7 @@ export const CustomHeading = meta.story({
     docs: {
       description: {
         story:
-          'The `heading` block replaces `@legendText` when the legend needs markup.',
+          'The `legendText` block replaces `@legendText` when the legend needs markup.',
       },
     },
   },
@@ -212,7 +212,9 @@ export const CustomHeading = meta.story({
 
     return <template>
       <RadioButtonGroup @onChange={{onChange}} @orientation="vertical">
-        <:heading>Radio button group with a <em>custom</em> heading</:heading>
+        <:legendText>Radio button group with a
+          <em>custom</em>
+          heading</:legendText>
         <:default as |Radio|>
           <Radio @value="a" @labelText="Option A" />
           <Radio @value="b" @labelText="Option B" />

@@ -20,9 +20,10 @@ import { textDefaults } from '../utils/translator.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
   FieldLabelArgs,
+  FieldLabelBlocks,
+  FieldValidationArgs,
   FieldValidationBlocks,
 } from './-private/field.gts';
 
@@ -98,7 +99,8 @@ export interface TimePickerSignature {
     default: [
       TimePickerSelect: WithBoundArgs<typeof TimePickerSelect, 'picker'>,
     ];
-  } & Pick<FieldValidationBlocks, 'invalidText'>;
+  } & FieldLabelBlocks &
+    Pick<FieldValidationBlocks, 'invalidText'>;
 }
 
 export default class TimePicker extends Component<TimePickerSignature> {
@@ -146,14 +148,17 @@ export default class TimePicker extends Component<TimePickerSignature> {
 
   <template>
     <div class="cds--form-item {{@className}}">
-      {{#if @labelText}}
+      {{#if (or (has-block "labelText") @labelText)}}
         <label
           for={{this.id}}
           class="cds--label
             {{if @hideLabel 'cds--visually-hidden'}}
             {{if @disabled 'cds--label--disabled'}}
             {{if this.field.readOnly 'cds--label--readonly'}}"
-        >{{@labelText}}</label>
+        >
+          {{~unless (has-block "labelText") @labelText~}}
+          {{~yield to="labelText"~}}
+        </label>
       {{/if}}
       <div
         class="cds--time-picker

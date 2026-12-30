@@ -55,11 +55,12 @@ import type {
 } from './-private/list-box/items.ts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
-  FieldLabelArgs,
-  FieldValidationBlocks,
   FieldHelperBlocks,
+  FieldLabelArgs,
+  FieldTitleBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
 import type { ListBoxSelectionTranslationId } from './-private/list-box/list-box-selection.gts';
@@ -198,7 +199,8 @@ export interface MultiSelectSignature<T> {
      * field. Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  } & FieldValidationBlocks &
+  } & FieldTitleBlocks &
+    FieldValidationBlocks &
     FieldHelperBlocks;
 }
 
@@ -862,7 +864,8 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
           {{if this.isReadOnly 'cds--label--readonly'}}
           {{if @hideLabel 'cds--visually-hidden'}}"
       >
-        {{~@titleText~}}
+        {{~unless (has-block "titleText") @titleText~}}
+        {{~yield to="titleText"~}}
         {{~#if this.selectedItems.length~}}
           <span class="cds--visually-hidden">{{this.selectionSummary}}</span>
         {{~/if~}}

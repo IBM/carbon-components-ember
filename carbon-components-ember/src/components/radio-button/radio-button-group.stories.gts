@@ -14,7 +14,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A `<fieldset>` that groups mutually exclusive `RadioButton`s, with `@helperText`, `@invalidText` or `@warnText` below it. It yields a `RadioButton` already wired to the group: the group owns the shared `name`, the selection (`@defaultSelected`, or `@valueSelected` to control it) and reports changes through `@onChange`; a `@readOnly` group keeps its selection. The legend is `@legendText`, or the `heading` block for richer content. `@className` goes on the form item around the fieldset, and `class` and other attributes on the fieldset. See `RadioButton` for the buttons themselves.',
+          'A `<fieldset>` that groups mutually exclusive `RadioButton`s, with `@helperText`, `@invalidText` or `@warnText` below it. It yields a `RadioButton` already wired to the group: the group owns the shared `name`, the selection (`@defaultSelected`, or `@valueSelected` to control it) and reports changes through `@onChange`; a `@readOnly` group keeps its selection. The legend is `@legendText`, or the `legendText` block for richer content. `@className` goes on the form item around the fieldset, and `class` and other attributes on the fieldset. See `RadioButton` for the buttons themselves.',
       },
     },
   },

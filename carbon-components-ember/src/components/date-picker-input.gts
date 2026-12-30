@@ -21,11 +21,12 @@ import formReset from '../modifiers/form-reset.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
-  FieldLabelArgs,
-  FieldValidationBlocks,
   FieldHelperBlocks,
+  FieldLabelArgs,
+  FieldLabelBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 
 /** What a `DatePicker` binds to its inputs: its `@invalid` and `@warn`. */
@@ -42,7 +43,8 @@ export interface DatePickerInputSignature {
      * Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  } & FieldValidationBlocks &
+  } & FieldLabelBlocks &
+    FieldValidationBlocks &
     FieldHelperBlocks;
   Args: FieldValidationArgs &
     FieldHelperArgs &
@@ -76,8 +78,6 @@ export interface DatePickerInputSignature {
       isFluid?: boolean;
       /** Bound by the `DatePicker` that yields this input. */
       picker?: DatePickerState;
-      // Carbon React requires it, unlike the other fields' label.
-      labelText: string;
     };
 }
 
@@ -164,11 +164,15 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
     {{~this.featureFlags.marker~}}
     <div
       class="cds--date-picker-container
-        {{unless @labelText 'cds--date-picker--nolabel'}}
+        {{if
+          (or (has-block 'labelText') @labelText)
+          ''
+          'cds--date-picker--nolabel'
+        }}
         {{if this.fluidInvalid 'cds--date-picker--fluid--invalid'}}
         {{if this.fluidWarn 'cds--date-picker--fluid--warn'}}"
     >
-      {{#if @labelText}}
+      {{#if (or (has-block "labelText") @labelText)}}
         <label
           for={{this.id}}
           dir="auto"
@@ -177,7 +181,10 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
             {{if @hideLabel 'cds--visually-hidden'}}
             {{if @disabled 'cds--label--disabled'}}
             {{if this.isReadOnly 'cds--label--readonly'}}"
-        >{{@labelText}}</label>
+        >
+          {{~unless (has-block "labelText") @labelText~}}
+          {{~yield to="labelText"~}}
+        </label>
       {{/if}}
       <div
         class="cds--date-picker-input__wrapper

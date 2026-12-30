@@ -28,7 +28,7 @@ export interface FluidSelectSignature {
     /** Classes for the wrapper, after Carbon's `cds--select--fluid`. */
     className?: string;
   };
-  Blocks: WithoutTextBlocks<SelectSignature['Blocks']>;
+  Blocks: WithoutTextBlocks<SelectSignature['Blocks'], 'labelText'>;
   Element: SelectSignature['Element'];
 }
 

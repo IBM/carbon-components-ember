@@ -7,6 +7,7 @@
 
 import legendId from '../modifiers/legend-id.ts';
 
+import type { FieldLegendBlocks } from './-private/field.gts';
 import type { TOC } from '@ember/component/template-only';
 
 export interface FormGroupSignature {
@@ -29,7 +30,7 @@ export interface FormGroupSignature {
     /**
      * Provide the text to be rendered inside of the fieldset legend
      */
-    legendText: string;
+    legendText?: string;
     /**
      * Specify whether the message should be displayed in the FormGroup
      * @default false
@@ -43,7 +44,7 @@ export interface FormGroupSignature {
   Element: HTMLFieldSetElement;
   Blocks: {
     default: [];
-  };
+  } & FieldLegendBlocks;
 }
 
 const FormGroup: TOC<FormGroupSignature> = <template>
@@ -54,7 +55,10 @@ const FormGroup: TOC<FormGroupSignature> = <template>
     aria-labelledby={{@legendId}}
     ...attributes
     {{legendId @legendId}}
-  ><legend class="cds--label" id={{@legendId}}>{{@legendText}}</legend>
+  ><legend class="cds--label" id={{@legendId}}>
+      {{~unless (has-block "legendText") @legendText~}}
+      {{~yield to="legendText"~}}
+    </legend>
     {{~yield~}}
     {{#if @message~}}
       <div class="cds--form__requirements">{{@messageText}}</div>

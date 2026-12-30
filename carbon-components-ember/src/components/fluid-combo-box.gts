@@ -18,7 +18,7 @@ export interface FluidComboBoxSignature<T> {
     isCondensed?: boolean;
   };
   Element: ComboBoxSignature<T>['Element'];
-  Blocks: WithoutTextBlocks<ComboBoxSignature<T>['Blocks']>;
+  Blocks: WithoutTextBlocks<ComboBoxSignature<T>['Blocks'], 'titleText'>;
 }
 
 /**

@@ -22,11 +22,12 @@ import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type { InputType } from '@carbon/utilities/date-picker';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
-  FieldLabelArgs,
-  FieldValidationBlocks,
   FieldHelperBlocks,
+  FieldLabelArgs,
+  FieldLabelBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 import type { DatePickerInputSignature } from './date-picker-input.gts';
 import type PreviewDatePicker from './preview-date-picker.gts';
@@ -91,7 +92,8 @@ export interface PreviewDatePickerInputSignature {
      * field. Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  } & FieldValidationBlocks &
+  } & FieldLabelBlocks &
+    FieldValidationBlocks &
     FieldHelperBlocks;
 }
 
@@ -263,13 +265,15 @@ export default class PreviewDatePickerInput extends Component<PreviewDatePickerI
         {{if this.isFrom 'cds--date-picker-container--from'}}
         {{if this.isTo 'cds--date-picker-container--to'}}"
     >
-      {{#if @labelText}}
+      {{#if (or (has-block "labelText") @labelText)}}
         <label
           for={{this.id}}
           class="cds--label
             {{if @hideLabel 'cds--visually-hidden'}}
             {{if @disabled 'cds--label--disabled'}}"
-        >{{~@labelText~}}
+        >
+          {{~unless (has-block "labelText") @labelText~}}
+          {{~yield to="labelText"~}}
           {{~#if @required~}}
             <span class="cds--label__required">*</span>
           {{~/if~}}

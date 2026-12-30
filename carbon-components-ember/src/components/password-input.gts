@@ -27,11 +27,12 @@ import { textDefaults } from '../utils/translator.ts';
 
 import type { NewPopoverAlignment } from './popover.gts';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
-  FieldLabelArgs,
-  FieldValidationBlocks,
   FieldHelperBlocks,
+  FieldLabelArgs,
+  FieldLabelBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 
 export interface PasswordInputSignature {
@@ -101,14 +102,7 @@ export interface PasswordInputSignature {
       isFluid?: boolean;
     };
   Element: HTMLInputElement;
-  Blocks: {
-    /**
-     * The label, in place of `@labelText`, when it's more than plain text,
-     * such as formatted text or a required marker.
-     */
-    labelText: [];
-  } & FieldValidationBlocks &
-    FieldHelperBlocks;
+  Blocks: FieldLabelBlocks & FieldValidationBlocks & FieldHelperBlocks;
 }
 
 export default class PasswordInput extends Component<PasswordInputSignature> {

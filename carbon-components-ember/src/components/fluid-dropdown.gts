@@ -15,9 +15,11 @@ export interface FluidDropdownSignature<T> {
   Args: Omit<DropdownSignature<T>['Args'], 'isFluid' | 'hasBlocks'> & {
     /** Renders the menu's items in the condensed height. */
     isCondensed?: boolean;
+    /** The field's label, inside the field. */
+    titleText: string;
   };
   Element: DropdownSignature<T>['Element'];
-  Blocks: WithoutTextBlocks<DropdownSignature<T>['Blocks']>;
+  Blocks: WithoutTextBlocks<DropdownSignature<T>['Blocks'], 'titleText'>;
 }
 
 /**

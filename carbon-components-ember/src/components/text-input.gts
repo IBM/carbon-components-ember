@@ -21,11 +21,12 @@ import { translator } from '../utils/translator.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
-  FieldLabelArgs,
-  FieldValidationBlocks,
   FieldHelperBlocks,
+  FieldLabelArgs,
+  FieldLabelBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 import type { CounterTranslationArgs } from './-private/counter-alert.gts';
 
@@ -103,16 +104,12 @@ export interface TextInputSignature {
   Element: HTMLInputElement;
   Blocks: {
     /**
-     * The label, in place of `@labelText`, when it's more than plain text,
-     * such as formatted text or a required marker.
-     */
-    labelText: [];
-    /**
      * **Experimental:** an AI label, or any other decorator, shown in the field.
      * Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  } & FieldValidationBlocks &
+  } & FieldLabelBlocks &
+    FieldValidationBlocks &
     FieldHelperBlocks;
 }
 

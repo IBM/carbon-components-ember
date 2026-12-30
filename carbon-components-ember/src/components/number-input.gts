@@ -202,6 +202,11 @@ export interface NumberInputSignature {
      * Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
+    /**
+     * The label, in place of `@label`, when it's more than plain text, such as
+     * one with a required marker.
+     */
+    label: [];
   } & FieldValidationBlocks &
     FieldHelperBlocks;
 }
@@ -679,7 +684,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
           }}"
         data-invalid={{if this.isInvalid "true"}}
       >
-        {{#if @label}}
+        {{#if (or (has-block "label") @label)}}
           <label
             for={{this.id}}
             class="cds--label
@@ -689,7 +694,8 @@ export default class NumberInput extends Component<NumberInputSignature> {
             dir="auto"
             {{followTextDirection}}
           >
-            {{~@label~}}
+            {{~unless (has-block "label") @label~}}
+            {{~yield to="label"~}}
           </label>
         {{/if}}
         <div

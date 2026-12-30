@@ -18,9 +18,10 @@ import legendId from '../modifiers/legend-id.ts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldHelperArgs,
+  FieldHelperBlocks,
+  FieldLegendBlocks,
   FieldValidationArgs,
   FieldValidationBlocks,
-  FieldHelperBlocks,
 } from './-private/field.gts';
 import type { FormGroupSignature } from './form-group.gts';
 
@@ -35,7 +36,7 @@ export interface CheckboxGroupSignature {
        * at.
        */
       legendId?: FormGroupSignature['Args']['legendId'];
-      legendText: FormGroupSignature['Args']['legendText'];
+      legendText?: FormGroupSignature['Args']['legendText'];
       /**
        * Provide the orientation for how the checkboxes should be displayed.
        * @default 'vertical'
@@ -55,7 +56,8 @@ export interface CheckboxGroupSignature {
      * legend. Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size' | 'kind'>];
-  } & FieldValidationBlocks &
+  } & FieldLegendBlocks &
+    FieldValidationBlocks &
     FieldHelperBlocks;
 }
 
@@ -110,7 +112,10 @@ export default class CheckboxGroup extends Component<CheckboxGroupSignature> {
       }}
       {{legendId @legendId}}
     >
-      <legend class="cds--label" id={{@legendId}}>{{@legendText}}</legend>
+      <legend class="cds--label" id={{@legendId}}>
+        {{~unless (has-block "legendText") @legendText~}}
+        {{~yield to="legendText"~}}
+      </legend>
       {{#if (has-block "decorator")}}
         <div class="cds--checkbox-group-inner--decorator">
           {{~yield
