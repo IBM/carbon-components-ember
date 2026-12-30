@@ -117,9 +117,11 @@ type Icon = {
     const content = `
 import Icon from '../icon.gts';
 ${imports}
+
+import type { IconType } from '../icon.gts';
 ${sized}
 export default class ${iconNames[icon]} extends Icon {
-  get svg() {
+  get svg(): IconType {
     return ${svg};
   }
 }

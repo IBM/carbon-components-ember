@@ -10,7 +10,7 @@
     "format": "prettier . --cache --write",
     "lint": "prettier . --cache --check",
     "lint:stories": "node lint-stories.mjs",
-    "lint:types": "ember-tsc --noEmit",
+    "lint:types": "node lint-types.mjs",
     "start": "vite",
     "test": "vite build --mode development && testem --file testem.cjs ci --port 0"
   },
