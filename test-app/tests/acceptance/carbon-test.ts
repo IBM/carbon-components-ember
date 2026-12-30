@@ -33,5 +33,8 @@ module('carbon-components-ember', function (hooks) {
 
     await click('#open');
     assert.dom('dialog[open]').includesText('A modal');
+    assert
+      .dom('dialog[open] .cds--modal-close-button')
+      .hasText('Fermer', 'a translation');
   });
 });
