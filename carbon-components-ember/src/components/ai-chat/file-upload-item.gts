@@ -27,6 +27,10 @@ import type {
 export interface FileUploadItemSignature {
   Element: HTMLDivElement;
   Args: {
+    /**
+     * The file to show: a `FileUpload` being uploaded, or a `FileAttachment` of
+     * a sent message.
+     */
     upload: FileUpload | FileAttachment | null;
     /**
      * Renders the chip without status or a remove button, for a file on an already-sent message.

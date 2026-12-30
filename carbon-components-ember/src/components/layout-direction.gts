@@ -10,6 +10,7 @@ export interface LayoutDirectionSignature {
      * @default 'div'
      */
     as?: keyof HTMLElementTagNameMap;
+    /** The direction of what's inside, `ltr` or `rtl`. */
     dir: LayoutDirectionType;
   };
   Blocks: {

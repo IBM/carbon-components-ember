@@ -22,6 +22,7 @@ export interface FullPageErrorSignature {
     kind?: 'custom' | '403' | '404';
     /** The error, above the title, such as `Error 404`. */
     label: string;
+    /** The page's heading, such as `Page not found`. */
     title: string;
   };
   Blocks: {

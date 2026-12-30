@@ -614,7 +614,9 @@ export function argumentsTable(apiDescription) {
       /^## Arguments\n([\s\S]*?)(?=^## |(?![\s\S]))/m,
     )?.[1] ?? '';
 
-  return [...table.matchAll(/^\| `@([^`]+)` \|(.*)\|\s*$/gm)].map(
+  return [
+    ...table.matchAll(/^\| `@([^`]+)`(?: \(required\))? \|(.*)\|\s*$/gm),
+  ].map(
     ([, name, cells]) => ({
       name,
       // Pipes inside a cell are escaped.
