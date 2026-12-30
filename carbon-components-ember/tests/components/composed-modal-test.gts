@@ -327,6 +327,10 @@ module('Integration | Component | ComposedModal', function (hooks) {
               {{#each lines key="@index" as |line|}}
                 <p>{{line}}</p>
               {{/each}}
+              <input id="middle" aria-label="Middle" />
+              {{#each lines key="@index" as |line|}}
+                <p>{{line}}</p>
+              {{/each}}
               <input id="last" aria-label="Last" />
             </ModalBody>
           </ComposedModal>
@@ -335,7 +339,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
 
       const calls: unknown[] = [];
 
-      for (const id of ['second', 'last']) {
+      for (const id of ['second', 'middle', 'last']) {
         (find(`#${id}`) as HTMLElement).scrollIntoView = (options) =>
           void calls.push([id, options]);
       }
@@ -345,7 +349,18 @@ module('Integration | Component | ComposedModal', function (hooks) {
       assert.deepEqual(calls, [], 'one in view stays where it is');
 
       await focus('#last');
-      assert.deepEqual(calls, [['last', { block: 'center' }]]);
+      assert.deepEqual(calls.splice(0), [['last', { block: 'center' }]]);
+
+      const content = find('.cds--modal-content')!;
+      const { bottom } = find('#middle')!.getBoundingClientRect();
+
+      content.scrollTop += bottom - content.getBoundingClientRect().bottom + 10;
+      await focus('#middle');
+      assert.deepEqual(
+        calls,
+        [['middle', { block: 'center' }]],
+        "Carbon's fade hides one at the bottom",
+      );
     });
 
     test("scrolling content is a region named after the header's label", async function (assert) {

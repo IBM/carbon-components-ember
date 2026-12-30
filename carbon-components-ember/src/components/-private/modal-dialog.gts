@@ -277,9 +277,9 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
     }
   };
 
-  // Focus moving to a field that scrolling content hides brings it into view,
-  // as in Carbon React. A field being pressed stays where it is, or the click
-  // would miss it.
+  // Focus moving to a field that scrolling content hides or fades out brings it
+  // into view, as in Carbon React. A field being pressed stays where it is, or
+  // the click would miss it.
   handleFocusOut = (event: FocusEvent) => {
     const next = event.relatedTarget;
 
@@ -299,8 +299,10 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
 
     const box = content.getBoundingClientRect();
     const { top, bottom } = next.getBoundingClientRect();
+    // Carbon's mask fades out the last 80px.
+    const fade = getComputedStyle(content).maskImage === 'none' ? 0 : 80;
 
-    if (top < box.top || bottom > box.bottom) {
+    if (top < box.top || bottom > box.bottom - fade) {
       next.scrollIntoView({ block: 'center' });
     }
   };
