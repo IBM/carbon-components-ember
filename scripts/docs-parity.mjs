@@ -616,16 +616,14 @@ export function argumentsTable(apiDescription) {
 
   return [
     ...table.matchAll(/^\| `@([^`]+)`(?: \(required\))? \|(.*)\|\s*$/gm),
-  ].map(
-    ([, name, cells]) => ({
-      name,
-      // Pipes inside a cell are escaped.
-      description: cells
-        .split(/(?<!\\)\|/)
-        .at(-1)
-        .trim(),
-    }),
-  );
+  ].map(([, name, cells]) => ({
+    name,
+    // Pipes inside a cell are escaped.
+    description: cells
+      .split(/(?<!\\)\|/)
+      .at(-1)
+      .trim(),
+  }));
 }
 
 /**
