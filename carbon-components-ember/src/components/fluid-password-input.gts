@@ -9,6 +9,7 @@ import PasswordInput from './password-input.gts';
 
 import type { PasswordInputSignature } from './password-input.gts';
 import type { TOC } from '@ember/component/template-only';
+import type { WithoutTextBlocks } from './-private/field.gts';
 
 export interface FluidPasswordInputSignature {
   Args: Pick<
@@ -30,7 +31,7 @@ export interface FluidPasswordInputSignature {
     /** Classes for the `<input>`, as Carbon React's `className`. */
     className?: string;
   };
-  Blocks: PasswordInputSignature['Blocks'];
+  Blocks: WithoutTextBlocks<PasswordInputSignature['Blocks']>;
   Element: PasswordInputSignature['Element'];
 }
 

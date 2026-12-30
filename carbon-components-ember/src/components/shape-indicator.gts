@@ -48,7 +48,9 @@ export interface ShapeIndicatorSignature {
      * viewport, moving it to another side when it would otherwise overflow
      */
     autoAlign?: boolean;
+    /** The status to show, which picks the shape and its color. */
     kind: ShapeIndicatorKind;
+    /** The text beside the shape. */
     label: string;
     /** `true` to show only the shape, with the label in a tooltip. */
     compact?: boolean;

@@ -9,7 +9,7 @@ import { concat } from '@ember/helper';
 import { stopKey } from '../../../utils/keyboard.ts';
 
 import type { TOC } from '@ember/component/template-only';
-import type { FieldValidationArgs } from '../field.gts';
+import type { FieldValidationArgs, FieldValidationBlocks } from '../field.gts';
 
 /** The list boxes' heights, as Carbon React's `listBoxSizes`. */
 export const listBoxSizes = ['xs', 'sm', 'md', 'lg'] as const;
@@ -37,25 +37,17 @@ export interface ListBoxMenuArgs {
 
 export interface ListBoxSignature {
   Element: HTMLDivElement;
-  Args: FieldValidationArgs & {
+  Args: Pick<FieldValidationArgs, 'invalid' | 'warn'> & {
     size?: ListBoxSize;
     disabled?: boolean;
     isOpen?: boolean;
-    invalidTextId?: string;
-    warnTextId?: string;
     type?: ListBoxType;
-    /** Renders the fluid divider, as Carbon React's ListBox in a fluid form. */
-    isFluid?: boolean;
   };
   Blocks: {
     default: [];
   };
 }
 
-/**
- * The box of a list box field (Dropdown, ComboBox and MultiSelect), with its
- * invalid or warning text after it, as Carbon React's internal `ListBox`.
- */
 // As Carbon React's ListBox, every Escape inside the box stops here, so
 // closing the menu doesn't also close an enclosing Popover or Modal (nor
 // does Escape on a closed field). React's ListBox also stops clicks; that
@@ -66,6 +58,10 @@ const stopEscape = (event: KeyboardEvent) => {
   }
 };
 
+/**
+ * The box of a list box field (Dropdown, ComboBox and MultiSelect), as Carbon
+ * React's internal `ListBox`, with a `ListBoxMessage` after it.
+ */
 const ListBox: TOC<ListBoxSignature> = <template>
   {{! eslint-disable-next-line ember/template-no-invalid-interactive -- the handler only stops Escape, as Carbon React's ListBox does ~}}
   <div
@@ -82,15 +78,34 @@ const ListBox: TOC<ListBoxSignature> = <template>
   >
     {{~yield~}}
   </div>
+  {{~! No space before its ListBoxMessage. ~}}
+</template>;
+
+export interface ListBoxMessageSignature {
+  Args: Pick<FieldValidationArgs, 'invalid' | 'warn'> & {
+    invalidTextId?: string;
+    warnTextId?: string;
+    /** Renders the fluid divider, as Carbon React's ListBox in a fluid form. */
+    isFluid?: boolean;
+  };
+  Blocks: FieldValidationBlocks;
+}
+
+/**
+ * A list box field's invalid or warning text, which Carbon React's `ListBox`
+ * renders after the box.
+ */
+export const ListBoxMessage: TOC<ListBoxMessageSignature> = <template>
   {{~#if @isFluid~}}<hr class="cds--list-box__divider" />{{~/if~}}
   {{~#if @invalid~}}
-    <div
-      id={{@invalidTextId}}
-      class="cds--form-requirement"
-    >{{@invalidText}}</div>
+    <div id={{@invalidTextId}} class="cds--form-requirement">{{yield
+        to="invalidText"
+      }}</div>
   {{~else if @warn~}}
-    <div id={{@warnTextId}} class="cds--form-requirement">{{@warnText}}</div>
-  {{~/if}}
+    <div id={{@warnTextId}} class="cds--form-requirement">{{yield
+        to="warnText"
+      }}</div>
+  {{~/if~}}
 </template>;
 
 export default ListBox;

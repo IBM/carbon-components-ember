@@ -22,9 +22,12 @@ import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type { InputType } from '@carbon/utilities/date-picker';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
+  FieldHelperBlocks,
   FieldLabelArgs,
+  FieldLabelBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 import type { DatePickerInputSignature } from './date-picker-input.gts';
 import type PreviewDatePicker from './preview-date-picker.gts';
@@ -89,7 +92,9 @@ export interface PreviewDatePickerInputSignature {
      * field. Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  };
+  } & FieldLabelBlocks &
+    FieldValidationBlocks &
+    FieldHelperBlocks;
 }
 
 /**
@@ -178,29 +183,30 @@ export default class PreviewDatePickerInput extends Component<PreviewDatePickerI
     return !this.args.invalid && this.args.warn;
   }
 
-  get showInvalidText() {
-    return this.args.invalid && this.args.invalidText;
-  }
+  showInvalidText = (hasBlock: boolean) =>
+    this.args.invalid && (hasBlock || this.args.invalidText);
 
-  get showWarnText() {
-    return !this.args.invalid && this.args.warn && this.args.warnText;
-  }
+  showWarnText = (hasBlock: boolean) =>
+    !this.args.invalid && this.args.warn && (hasBlock || this.args.warnText);
 
-  get showHelperText() {
-    return !this.args.invalid && !this.args.warn && this.args.helperText;
-  }
+  showHelperText = (hasBlock: boolean) =>
+    !this.args.invalid && !this.args.warn && (hasBlock || this.args.helperText);
 
-  get describedBy() {
-    if (this.showInvalidText) {
+  describedBy = (
+    blocks: Record<'helperText' | 'invalidText' | 'warnText', boolean>,
+  ) => {
+    if (this.showInvalidText(blocks.invalidText)) {
       return `${this.id}-error`;
     }
 
-    if (this.showWarnText) {
+    if (this.showWarnText(blocks.warnText)) {
       return `${this.id}-warn`;
     }
 
-    return this.showHelperText ? `${this.id}-helper` : undefined;
-  }
+    return this.showHelperText(blocks.helperText)
+      ? `${this.id}-helper`
+      : undefined;
+  };
 
   setElement = (element: HTMLElement) => {
     this.element = element as HTMLInputElement;
@@ -259,13 +265,15 @@ export default class PreviewDatePickerInput extends Component<PreviewDatePickerI
         {{if this.isFrom 'cds--date-picker-container--from'}}
         {{if this.isTo 'cds--date-picker-container--to'}}"
     >
-      {{#if @labelText}}
+      {{#if (or (has-block "labelText") @labelText)}}
         <label
           for={{this.id}}
           class="cds--label
             {{if @hideLabel 'cds--visually-hidden'}}
             {{if @disabled 'cds--label--disabled'}}"
-        >{{~@labelText~}}
+        >
+          {{~unless (has-block "labelText") @labelText~}}
+          {{~yield to="labelText"~}}
           {{~#if @required~}}
             <span class="cds--label__required">*</span>
           {{~/if~}}
@@ -284,9 +292,23 @@ export default class PreviewDatePickerInput extends Component<PreviewDatePickerI
             type="text"
             autocomplete="off"
             placeholder={{this.defaultText "placeholder"}}
-            aria-describedby={{this.describedBy}}
+            aria-describedby={{this.describedBy
+              (hash
+                helperText=(has-block "helperText")
+                invalidText=(has-block "invalidText")
+                warnText=(has-block "warnText")
+              )
+            }}
             ...attributes
-            {{describedBy this.describedBy}}
+            {{describedBy
+              (this.describedBy
+                (hash
+                  helperText=(has-block "helperText")
+                  invalidText=(has-block "invalidText")
+                  warnText=(has-block "warnText")
+                )
+              )
+            }}
             id={{this.id}}
             class="cds--date-picker__input
               {{if (eq @size 'sm') 'cds--date-picker__input--sm'}}
@@ -322,23 +344,23 @@ export default class PreviewDatePickerInput extends Component<PreviewDatePickerI
           {{/unless}}
         </span>
       </div>
-      {{#if this.showInvalidText}}
-        <div
-          id="{{this.id}}-error"
-          class="cds--form-requirement"
-        >{{@invalidText}}</div>
+      {{#if (this.showInvalidText (has-block "invalidText"))}}
+        <div id="{{this.id}}-error" class="cds--form-requirement">{{unless
+            (has-block "invalidText")
+            @invalidText
+          }}{{yield to="invalidText"}}</div>
       {{/if}}
-      {{#if this.showWarnText}}
-        <div
-          id="{{this.id}}-warn"
-          class="cds--form-requirement"
-        >{{@warnText}}</div>
+      {{#if (this.showWarnText (has-block "warnText"))}}
+        <div id="{{this.id}}-warn" class="cds--form-requirement">{{unless
+            (has-block "warnText")
+            @warnText
+          }}{{yield to="warnText"}}</div>
       {{/if}}
-      {{#if this.showHelperText}}
-        <div
-          id="{{this.id}}-helper"
-          class="cds--form__helper-text"
-        >{{@helperText}}</div>
+      {{#if (this.showHelperText (has-block "helperText"))}}
+        <div id="{{this.id}}-helper" class="cds--form__helper-text">{{unless
+            (has-block "helperText")
+            @helperText
+          }}{{yield to="helperText"}}</div>
       {{/if}}
     </div>
   </template>

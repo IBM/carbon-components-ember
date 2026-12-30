@@ -18,7 +18,10 @@ import legendId from '../modifiers/legend-id.ts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldHelperArgs,
+  FieldHelperBlocks,
+  FieldLegendBlocks,
   FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 import type { FormGroupSignature } from './form-group.gts';
 
@@ -33,7 +36,8 @@ export interface CheckboxGroupSignature {
        * at.
        */
       legendId?: FormGroupSignature['Args']['legendId'];
-      legendText: FormGroupSignature['Args']['legendText'];
+      /** Provide the text to be rendered inside of the fieldset legend. */
+      legendText?: FormGroupSignature['Args']['legendText'];
       /**
        * Provide the orientation for how the checkboxes should be displayed.
        * @default 'vertical'
@@ -53,7 +57,9 @@ export interface CheckboxGroupSignature {
      * legend. Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size' | 'kind'>];
-  };
+  } & FieldLegendBlocks &
+    FieldValidationBlocks &
+    FieldHelperBlocks;
 }
 
 const ariaBoolean = (value?: boolean) =>
@@ -67,14 +73,13 @@ export default class CheckboxGroup extends Component<CheckboxGroupSignature> {
   }
 
   get helperId() {
-    return this.args.helperText
-      ? `checkbox-group-helper-text-${this.guid}`
-      : undefined;
+    return `checkbox-group-helper-text-${this.guid}`;
   }
 
-  get showHelper() {
-    return !this.field.invalid && !this.field.warn && !!this.args.helperText;
-  }
+  showHelper = (hasHelperBlock: boolean) =>
+    !this.field.invalid &&
+    !this.field.warn &&
+    (hasHelperBlock || !!this.args.helperText);
 
   get readOnlyLabel() {
     return this.args.disabled ? undefined : ariaBoolean(this.args.readOnly);
@@ -98,12 +103,20 @@ export default class CheckboxGroup extends Component<CheckboxGroupSignature> {
       aria-labelledby={{@legendId}}
       aria-readonly={{this.readOnlyLabel}}
       aria-disabled={{this.disabledLabel}}
-      aria-describedby={{if this.showHelper this.helperId}}
+      aria-describedby={{if
+        (this.showHelper (has-block "helperText"))
+        this.helperId
+      }}
       ...attributes
-      {{describedBy (if this.showHelper this.helperId)}}
+      {{describedBy
+        (if (this.showHelper (has-block "helperText")) this.helperId)
+      }}
       {{legendId @legendId}}
     >
-      <legend class="cds--label" id={{@legendId}}>{{@legendText}}</legend>
+      <legend class="cds--label" id={{@legendId}}>
+        {{~unless (has-block "legendText") @legendText~}}
+        {{~yield to="legendText"~}}
+      </legend>
       {{#if (has-block "decorator")}}
         <div class="cds--checkbox-group-inner--decorator">
           {{~yield
@@ -116,19 +129,25 @@ export default class CheckboxGroup extends Component<CheckboxGroupSignature> {
       <div class="cds--checkbox-group__validation-msg">
         {{~#if this.field.invalid~}}
           <WarningFilled @svgClass="cds--checkbox__invalid-icon" />
-          <div class="cds--form-requirement">{{@invalidText}}</div>
+          <div class="cds--form-requirement">{{unless
+              (has-block "invalidText")
+              @invalidText
+            }}{{yield to="invalidText"}}</div>
         {{~else if this.field.warn~}}
           <WarningAltFilled
             @svgClass="cds--checkbox__invalid-icon cds--checkbox__invalid-icon--warning"
           />
-          <div class="cds--form-requirement">{{@warnText}}</div>
+          <div class="cds--form-requirement">{{unless
+              (has-block "warnText")
+              @warnText
+            }}{{yield to="warnText"}}</div>
         {{~/if~}}
       </div>
-      {{#if this.showHelper}}
-        <div
-          id={{this.helperId}}
-          class="cds--form__helper-text"
-        >{{@helperText}}</div>
+      {{#if (this.showHelper (has-block "helperText"))}}
+        <div id={{this.helperId}} class="cds--form__helper-text">{{unless
+            (has-block "helperText")
+            @helperText
+          }}{{yield to="helperText"}}</div>
       {{/if}}
     </fieldset>
   </template>

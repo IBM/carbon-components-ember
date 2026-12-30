@@ -38,6 +38,8 @@ import type {
   FieldValidationArgs,
   FieldHelperArgs,
   FieldLabelArgs,
+  FieldValidationBlocks,
+  FieldHelperBlocks,
 } from './-private/field.gts';
 
 /** The messages of a NumberInput, as Carbon React's. */
@@ -200,7 +202,13 @@ export interface NumberInputSignature {
      * Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  };
+    /**
+     * The label, in place of `@label`, when it's more than plain text, such as
+     * one with a required marker.
+     */
+    label: [];
+  } & FieldValidationBlocks &
+    FieldHelperBlocks;
 }
 
 function decimalPlaces(num: number): number {
@@ -413,7 +421,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
   }
 
   // As Carbon React's: the invalid or warning text, else the helper text.
-  get describedBy() {
+  describedBy = (hasHelperBlock: boolean) => {
     if (this.isInvalid) {
       return this.field.invalidId;
     }
@@ -422,8 +430,10 @@ export default class NumberInput extends Component<NumberInputSignature> {
       return this.field.warnId;
     }
 
-    return this.args.helperText ? this.field.helperId : undefined;
-  }
+    return hasHelperBlock || this.args.helperText
+      ? this.field.helperId
+      : undefined;
+  };
 
   get steppersDisabled() {
     return !!this.args.disabled || !!this.args.readOnly;
@@ -674,7 +684,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
           }}"
         data-invalid={{if this.isInvalid "true"}}
       >
-        {{#if @label}}
+        {{#if (or (has-block "label") @label)}}
           <label
             for={{this.id}}
             class="cds--label
@@ -684,7 +694,8 @@ export default class NumberInput extends Component<NumberInputSignature> {
             dir="auto"
             {{followTextDirection}}
           >
-            {{~@label~}}
+            {{~unless (has-block "label") @label~}}
+            {{~yield to="label"~}}
           </label>
         {{/if}}
         <div
@@ -698,11 +709,11 @@ export default class NumberInput extends Component<NumberInputSignature> {
           <input
             pattern={{unless this.isText "[0-9]*"}}
             inputmode="decimal"
-            aria-describedby={{this.describedBy}}
+            aria-describedby={{this.describedBy (has-block "helperText")}}
             disabled={{this.field.disabled}}
             readonly={{this.field.readOnly}}
             ...attributes
-            {{describedBy this.describedBy}}
+            {{describedBy (this.describedBy (has-block "helperText"))}}
             id={{this.id}}
             type={{if this.isText "text" "number"}}
             data-invalid={{if this.isInvalid "true"}}
@@ -774,11 +785,22 @@ export default class NumberInput extends Component<NumberInputSignature> {
         {{/if}}
         <FieldMessage
           @field={{this.field}}
-          @invalidText={{@invalidText}}
-          @warnText={{@warnText}}
-          @helperText={{@helperText}}
+          @hasHelper={{or (has-block "helperText") @helperText}}
           @disabled={{@disabled}}
-        />
+        >
+          <:invalidText>
+            {{~unless (has-block "invalidText") @invalidText~}}
+            {{~yield to="invalidText"~}}
+          </:invalidText>
+          <:warnText>
+            {{~unless (has-block "warnText") @warnText~}}
+            {{~yield to="warnText"~}}
+          </:warnText>
+          <:helperText>
+            {{~unless (has-block "helperText") @helperText~}}
+            {{~yield to="helperText"~}}
+          </:helperText>
+        </FieldMessage>
       </div>
     </div>
   </template>

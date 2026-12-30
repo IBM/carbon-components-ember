@@ -10,6 +10,7 @@ import { concat } from '@ember/helper';
 import ComboBox from './combo-box.gts';
 
 import type { ComboBoxSignature } from './combo-box.gts';
+import type { WithoutTextBlocks } from './-private/field.gts';
 
 export interface FluidComboBoxSignature<T> {
   Args: Omit<ComboBoxSignature<T>['Args'], 'isFluid'> & {
@@ -17,7 +18,7 @@ export interface FluidComboBoxSignature<T> {
     isCondensed?: boolean;
   };
   Element: ComboBoxSignature<T>['Element'];
-  Blocks: ComboBoxSignature<T>['Blocks'];
+  Blocks: WithoutTextBlocks<ComboBoxSignature<T>['Blocks'], 'titleText'>;
 }
 
 /**

@@ -15,7 +15,10 @@ import type { WithBoundArgs } from '@glint/template';
 import type { Value } from '../radio-button.gts';
 import type {
   FieldHelperArgs,
+  FieldHelperBlocks,
+  FieldLegendBlocks,
   FieldValidationArgs,
+  FieldValidationBlocks,
 } from '../-private/field.gts';
 
 export interface RadioButtonGroupSignature {
@@ -33,7 +36,7 @@ export interface RadioButtonGroupSignature {
        * @default 'right'
        */
       labelPosition?: 'left' | 'right';
-      /** The legend's text. For markup, use the `<:heading>` block. */
+      /** The legend's text. */
       legendText?: string;
       /**
        * The `name` of the group's radio buttons. Auto-generated when omitted.
@@ -64,8 +67,6 @@ export interface RadioButtonGroupSignature {
     };
   Element: HTMLFieldSetElement;
   Blocks: {
-    /** The legend's content. Keep it text: put an AI label in `<:decorator>`. */
-    heading: [];
     default: [RadioButton: WithBoundArgs<typeof RadioButton, 'group'>];
     /**
      * **Experimental:** an AI label, or any other decorator, shown after the
@@ -73,7 +74,9 @@ export interface RadioButtonGroupSignature {
      * kind, as Carbon React does.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size' | 'kind'>];
-  };
+  } & FieldLegendBlocks &
+    FieldValidationBlocks &
+    FieldHelperBlocks;
 }
 
 export default class RadioButtonGroup extends Component<RadioButtonGroupSignature> {
@@ -106,20 +109,15 @@ export default class RadioButtonGroup extends Component<RadioButtonGroupSignatur
   }
 
   get helperId() {
-    return this.args.helperText
-      ? `radio-button-group-helper-text-${this.guid}`
-      : undefined;
+    return `radio-button-group-helper-text-${this.guid}`;
   }
 
   // As in Carbon React, the raw `invalid` and `warn` hide the helper text.
-  get showHelper() {
-    return (
-      !this.args.invalid &&
-      !this.args.warn &&
-      !this.args.disabled &&
-      !!this.args.helperText
-    );
-  }
+  showHelper = (hasHelperBlock: boolean) =>
+    !this.args.invalid &&
+    !this.args.warn &&
+    !this.args.disabled &&
+    (hasHelperBlock || !!this.args.helperText);
 
   // A form reset too: its radio buttons call this.
   reset() {
@@ -146,18 +144,20 @@ export default class RadioButtonGroup extends Component<RadioButtonGroupSignatur
           {{if (has-block 'decorator') 'cds--radio-button-group--decorator'}}"
         disabled={{@disabled}}
         data-invalid={{if @invalid "true"}}
-        aria-describedby={{if this.showHelper this.helperId}}
+        aria-describedby={{if
+          (this.showHelper (has-block "helperText"))
+          this.helperId
+        }}
         ...attributes
-        {{describedBy (if this.showHelper this.helperId)}}
+        {{describedBy
+          (if (this.showHelper (has-block "helperText")) this.helperId)
+        }}
         {{readOnlyRadios @readOnly}}
       >
-        {{#if (or (has-block "heading") @legendText)}}
+        {{#if (or (has-block "legendText") @legendText)}}
           <legend class="cds--label" dir="auto" {{followTextDirection}}>
-            {{~#if (has-block "heading")~}}
-              {{yield to="heading"}}
-            {{~else~}}
-              {{@legendText}}
-            {{~/if~}}
+            {{~unless (has-block "legendText") @legendText~}}
+            {{~yield to="legendText"~}}
           </legend>
           {{#if (has-block "decorator")}}
             <div class="cds--radio-button-group-inner--decorator">
@@ -173,20 +173,28 @@ export default class RadioButtonGroup extends Component<RadioButtonGroupSignatur
       <div class="cds--radio-button__validation-msg">
         {{~#if this.field.invalid~}}
           <WarningFilled @svgClass="cds--radio-button__invalid-icon" />
-          <div class="cds--form-requirement">{{@invalidText}}</div>
+          <div class="cds--form-requirement">{{unless
+              (has-block "invalidText")
+              @invalidText
+            }}{{yield to="invalidText"}}</div>
         {{~else if this.field.warn~}}
           <WarningAltFilled
             @svgClass="cds--radio-button__invalid-icon cds--radio-button__invalid-icon--warning"
           />
-          <div class="cds--form-requirement">{{@warnText}}</div>
+          <div class="cds--form-requirement">{{unless
+              (has-block "warnText")
+              @warnText
+            }}{{yield to="warnText"}}</div>
         {{~/if~}}
       </div>
-      {{#if this.showHelper}}
+      {{#if (this.showHelper (has-block "helperText"))}}
         <div
           id={{this.helperId}}
           class="cds--form__helper-text
             {{if @disabled 'cds--form__helper-text--disabled'}}"
-        >{{@helperText}}</div>
+        >{{unless (has-block "helperText") @helperText}}{{yield
+            to="helperText"
+          }}</div>
       {{/if}}
     </div>
   </template>

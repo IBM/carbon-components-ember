@@ -394,6 +394,7 @@ class TreeNode extends Component<TreeNodeSignature> {
 export interface TreeViewSignature {
   Element: HTMLUListElement;
   Args: {
+    /** Names the tree, in a label above it. */
     label: string;
     /**
      * Hides the label, which then names the tree with `aria-label`.

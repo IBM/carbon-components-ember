@@ -17,9 +17,11 @@ import { translator } from '../utils/translator.ts';
 
 import type Owner from '@ember/owner';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
   FieldLabelArgs,
+  FieldLabelBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 
 export type HandlePosition = 'lower' | 'upper';
@@ -85,9 +87,11 @@ export interface SliderSignature {
        * @default 'number'
        */
       inputType?: string;
+      /** The highest value the slider takes. */
       max: number;
       /** The label beside the maximum value. */
       maxLabel?: string;
+      /** The lowest value the slider takes. */
       min: number;
       /** The label beside the minimum value. */
       minLabel?: string;
@@ -138,6 +142,7 @@ export interface SliderSignature {
         id: SliderTranslationId,
         args?: { correctedValue?: string },
       ) => string | undefined;
+      /** The slider's value; with two handles, the lower one's. */
       value: number;
       /**
        * The upper value. Setting it gives the slider two handles, with `@value`
@@ -146,6 +151,7 @@ export interface SliderSignature {
       unstable_valueUpper?: number;
     };
   Element: HTMLDivElement;
+  Blocks: FieldLabelBlocks & FieldValidationBlocks;
 }
 
 export default class Slider extends Component<SliderSignature> {
@@ -763,7 +769,8 @@ export default class Slider extends Component<SliderSignature> {
         dir="auto"
         {{followTextDirection}}
       >
-        {{~@labelText~}}
+        {{~unless (has-block "labelText") @labelText~}}
+        {{~yield to="labelText"~}}
       </label>
       <div
         class="cds--slider-container
@@ -918,7 +925,8 @@ export default class Slider extends Component<SliderSignature> {
           dir="auto"
           {{followTextDirection}}
         >
-          {{~@invalidText~}}
+          {{~unless (has-block "invalidText") @invalidText~}}
+          {{~yield to="invalidText"~}}
         </div>
       {{/if}}
       {{#if this.warn}}
@@ -927,7 +935,8 @@ export default class Slider extends Component<SliderSignature> {
           dir="auto"
           {{followTextDirection}}
         >
-          {{~@warnText~}}
+          {{~unless (has-block "warnText") @warnText~}}
+          {{~yield to="warnText"~}}
         </div>
       {{/if}}
       {{#if this.correctedValue}}

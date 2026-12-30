@@ -22,6 +22,8 @@ import type {
   FieldHelperArgs,
   FieldLabelArgs,
   FieldValidationArgs,
+  FieldValidationBlocks,
+  FieldHelperBlocks,
 } from './-private/field.gts';
 
 export interface CheckboxSignature {
@@ -76,7 +78,8 @@ export interface CheckboxSignature {
      * `@kind="inline"`, also pass `@size="md"`.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  };
+  } & FieldValidationBlocks &
+    FieldHelperBlocks;
 }
 
 export default class Checkbox extends Component<CheckboxSignature> {
@@ -101,14 +104,13 @@ export default class Checkbox extends Component<CheckboxSignature> {
   }
 
   get helperId() {
-    return this.args.helperText
-      ? `checkbox-helper-text-${this.guid}`
-      : undefined;
+    return `checkbox-helper-text-${this.guid}`;
   }
 
-  get showHelper() {
-    return !this.field.invalid && !this.field.warn && !!this.args.helperText;
-  }
+  showHelper = (hasHelperBlock: boolean) =>
+    !this.field.invalid &&
+    !this.field.warn &&
+    (hasHelperBlock || !!this.args.helperText);
 
   get checked() {
     return this.args.checked ?? this.#defaultChecked;
@@ -186,19 +188,25 @@ export default class Checkbox extends Component<CheckboxSignature> {
       <div class="cds--checkbox__validation-msg">
         {{~#if this.field.invalid~}}
           <WarningFilled @svgClass="cds--checkbox__invalid-icon" />
-          <div class="cds--form-requirement">{{@invalidText}}</div>
+          <div class="cds--form-requirement">{{unless
+              (has-block "invalidText")
+              @invalidText
+            }}{{yield to="invalidText"}}</div>
         {{~else if this.field.warn~}}
           <WarningAltFilled
             @svgClass="cds--checkbox__invalid-icon cds--checkbox__invalid-icon--warning"
           />
-          <div class="cds--form-requirement">{{@warnText}}</div>
+          <div class="cds--form-requirement">{{unless
+              (has-block "warnText")
+              @warnText
+            }}{{yield to="warnText"}}</div>
         {{~/if~}}
       </div>
-      {{#if this.showHelper}}
-        <div
-          id={{this.helperId}}
-          class="cds--form__helper-text"
-        >{{@helperText}}</div>
+      {{#if (this.showHelper (has-block "helperText"))}}
+        <div id={{this.helperId}} class="cds--form__helper-text">{{unless
+            (has-block "helperText")
+            @helperText
+          }}{{yield to="helperText"}}</div>
       {{/if}}
     </div>
   </template>

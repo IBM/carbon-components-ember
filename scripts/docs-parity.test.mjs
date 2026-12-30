@@ -220,6 +220,7 @@ test('reads the table of arguments, with escaped pipes in types', () => {
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | \`@align\` | \`"start" \\| "end"\` |  |  |
+| \`@label\` (required) | \`string\` |  |  |
 | \`@size\` | \`"sm" \\| "md"\` | \`"md"\` | The size, \`sm\` \\| \`md\`. |
 
 ## Blocks
@@ -227,6 +228,7 @@ test('reads the table of arguments, with escaped pipes in types', () => {
 - default block`),
     [
       { name: 'align', description: '' },
+      { name: 'label', description: '' },
       { name: 'size', description: 'The size, `sm` \\| `md`.' },
     ],
   );

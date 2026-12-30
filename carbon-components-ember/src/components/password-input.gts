@@ -27,9 +27,12 @@ import { textDefaults } from '../utils/translator.ts';
 
 import type { NewPopoverAlignment } from './popover.gts';
 import type {
-  FieldValidationArgs,
   FieldHelperArgs,
+  FieldHelperBlocks,
   FieldLabelArgs,
+  FieldLabelBlocks,
+  FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 
 export interface PasswordInputSignature {
@@ -99,13 +102,7 @@ export interface PasswordInputSignature {
       isFluid?: boolean;
     };
   Element: HTMLInputElement;
-  Blocks: {
-    /**
-     * The label, in place of `@labelText`, when it's more than plain text,
-     * such as formatted text or a required marker.
-     */
-    labelText: [];
-  };
+  Blocks: FieldLabelBlocks & FieldValidationBlocks & FieldHelperBlocks;
 }
 
 export default class PasswordInput extends Component<PasswordInputSignature> {
@@ -155,7 +152,7 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
 
   // The invalid or warning text, else the helper text. Carbon React only
   // makes the invalid text the error message, which nothing announces.
-  get describedBy() {
+  describedBy = (hasHelperBlock: boolean) => {
     if (this.isInvalid) {
       return this.field.invalidId;
     }
@@ -164,8 +161,10 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
       return this.field.warnId;
     }
 
-    return this.args.helperText ? this.field.helperId : undefined;
-  }
+    return hasHelperBlock || this.args.helperText
+      ? this.field.helperId
+      : undefined;
+  };
 
   get hidePasswordLabel() {
     return (
@@ -277,12 +276,12 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
             />
           {{/if}}
           <input
-            aria-describedby={{this.describedBy}}
+            aria-describedby={{this.describedBy (has-block "helperText")}}
             aria-errormessage={{if this.isInvalid this.field.invalidId}}
             disabled={{@disabled}}
             readonly={{this.field.readOnly}}
             ...attributes
-            {{describedBy this.describedBy}}
+            {{describedBy (this.describedBy (has-block "helperText"))}}
             id={{this.id}}
             type={{this.type.value}}
             class="cds--text-input cds--password-input
@@ -327,34 +326,61 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
             </button>
           </Tooltip>
           {{#if (and @isFluid (not @inline))}}
-            <FieldMessage
-              @field={{this.field}}
-              @invalidText={{@invalidText}}
-              @warnText={{@warnText}}
-            />
+            <FieldMessage @field={{this.field}}>
+              <:invalidText>
+                {{~unless (has-block "invalidText") @invalidText~}}
+                {{~yield to="invalidText"~}}
+              </:invalidText>
+              <:warnText>
+                {{~unless (has-block "warnText") @warnText~}}
+                {{~yield to="warnText"~}}
+              </:warnText>
+            </FieldMessage>
           {{/if}}
         </div>
         {{#unless (or @isFluid @inline)}}
           <FieldMessage
             @field={{this.field}}
-            @invalidText={{@invalidText}}
-            @warnText={{@warnText}}
-            @helperText={{@helperText}}
+            @hasHelper={{or (has-block "helperText") @helperText}}
             @disabled={{@disabled}}
             @plainHelper={{true}}
-          />
+          >
+            <:invalidText>
+              {{~unless (has-block "invalidText") @invalidText~}}
+              {{~yield to="invalidText"~}}
+            </:invalidText>
+            <:warnText>
+              {{~unless (has-block "warnText") @warnText~}}
+              {{~yield to="warnText"~}}
+            </:warnText>
+            <:helperText>
+              {{~unless (has-block "helperText") @helperText~}}
+              {{~yield to="helperText"~}}
+            </:helperText>
+          </FieldMessage>
         {{/unless}}
       </div>
       {{#if (and @inline (not @isFluid))}}
         <FieldMessage
           @field={{this.field}}
-          @invalidText={{@invalidText}}
-          @warnText={{@warnText}}
-          @helperText={{@helperText}}
+          @hasHelper={{or (has-block "helperText") @helperText}}
           @disabled={{@disabled}}
           @plainHelper={{true}}
           @inline={{true}}
-        />
+        >
+          <:invalidText>
+            {{~unless (has-block "invalidText") @invalidText~}}
+            {{~yield to="invalidText"~}}
+          </:invalidText>
+          <:warnText>
+            {{~unless (has-block "warnText") @warnText~}}
+            {{~yield to="warnText"~}}
+          </:warnText>
+          <:helperText>
+            {{~unless (has-block "helperText") @helperText~}}
+            {{~yield to="helperText"~}}
+          </:helperText>
+        </FieldMessage>
       {{/if}}
     </div>
   </template>

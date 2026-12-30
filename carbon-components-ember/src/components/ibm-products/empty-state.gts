@@ -91,6 +91,7 @@ export interface EmptyStateSignature {
     size?: 'lg' | 'sm';
     /** The text under the title. Use the `<:subtitle>` block for a link or a tooltip. */
     subtitle?: string;
+    /** The heading. */
     title: string;
   };
   Blocks: {

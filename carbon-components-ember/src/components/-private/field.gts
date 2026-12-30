@@ -68,6 +68,41 @@ export interface FieldValidationArgs {
   warnText?: string;
 }
 
+/**
+ * The blocks that take the place of `@invalidText` and `@warnText`, for text
+ * with markup in it.
+ */
+export interface FieldValidationBlocks {
+  /**
+   * The text of the invalid state, in place of `@invalidText`, when it's more
+   * than plain text, such as one with a link.
+   */
+  invalidText: [];
+  /**
+   * The text of the warning state, in place of `@warnText`, when it's more
+   * than plain text, such as one with a link.
+   */
+  warnText: [];
+}
+
+/** The block that takes the place of `@helperText`. */
+export interface FieldHelperBlocks {
+  /**
+   * The helper text, in place of `@helperText`, when it's more than plain
+   * text, such as one with a link.
+   */
+  helperText: [];
+}
+
+/**
+ * A field's blocks without the ones for its texts, and `Label`, the one for its
+ * label, for the fluid fields, which don't pass those on.
+ */
+export type WithoutTextBlocks<
+  Blocks,
+  Label extends keyof Blocks = never,
+> = Omit<Blocks, keyof FieldValidationBlocks | keyof FieldHelperBlocks | Label>;
+
 /** The args for a form control's helper text and read-only state. */
 export interface FieldHelperArgs {
   /**
@@ -94,22 +129,52 @@ export interface FieldLabelArgs {
   hideLabel?: boolean;
 }
 
+/** The block that takes the place of `@labelText`. */
+export interface FieldLabelBlocks {
+  /**
+   * The label, in place of `@labelText`, when it's more than plain text, such
+   * as one with a required marker.
+   */
+  labelText: [];
+}
+
+/** The block that takes the place of a list box's `@titleText`. */
+export interface FieldTitleBlocks {
+  /**
+   * The label, in place of `@titleText`, when it's more than plain text, such
+   * as one with a required marker.
+   */
+  titleText: [];
+}
+
+/** The block that takes the place of a group's `@legendText`. */
+export interface FieldLegendBlocks {
+  /**
+   * The legend, in place of `@legendText`, when it's more than plain text, such
+   * as one with a required marker. An AI label goes in `<:decorator>`, where
+   * the group has one, so the group's name leaves it out.
+   */
+  legendText: [];
+}
+
 export interface FieldMessageSignature {
-  Args: Pick<FieldValidationArgs, 'invalidText' | 'warnText'> &
-    Pick<FieldHelperArgs, 'helperText'> & {
-      field: FieldState;
-      /** Greys out the helper text. */
-      disabled?: boolean;
-      /** The invalid or warning text's role, as TextArea's `alert`. */
-      role?: string;
-      /** A plain helper text, without `dir`, as PasswordInput's in React. */
-      plainHelper?: boolean;
-      /**
-       * Wraps the text in Carbon React's inline `label-helper-wrapper` div,
-       * which is there even when empty, and classes the helper text.
-       */
-      inline?: boolean;
-    };
+  Args: {
+    field: FieldState;
+    /** Whether there's a helper text. The text itself will do. */
+    hasHelper?: boolean | string;
+    /** Greys out the helper text. */
+    disabled?: boolean;
+    /** The invalid or warning text's role, as TextArea's `alert`. */
+    role?: string;
+    /** A plain helper text, without `dir`, as PasswordInput's in React. */
+    plainHelper?: boolean;
+    /**
+     * Wraps the text in Carbon React's inline `label-helper-wrapper` div,
+     * which is there even when empty, and classes the helper text.
+     */
+    inline?: boolean;
+  };
+  Blocks: FieldValidationBlocks & FieldHelperBlocks;
 }
 
 /**
@@ -127,7 +192,7 @@ export const FieldMessage: TOC<FieldMessageSignature> = <template>
           role={{@role}}
           dir="auto"
           {{followTextDirection}}
-        >{{@invalidText}}</div>
+        >{{yield to="invalidText"}}</div>
       {{~else if @field.warn~}}
         <div
           class="cds--form-requirement"
@@ -135,8 +200,8 @@ export const FieldMessage: TOC<FieldMessageSignature> = <template>
           role={{@role}}
           dir="auto"
           {{followTextDirection}}
-        >{{@warnText}}</div>
-      {{~else if @helperText~}}
+        >{{yield to="warnText"}}</div>
+      {{~else if @hasHelper~}}
         <div
           id={{@field.helperId}}
           class="cds--form__helper-text
@@ -144,7 +209,7 @@ export const FieldMessage: TOC<FieldMessageSignature> = <template>
             {{if @inline 'cds--form__helper-text--inline'}}"
           dir={{unless @plainHelper "auto"}}
           {{followTextDirection}}
-        >{{@helperText}}</div>
+        >{{yield to="helperText"}}</div>
       {{~/if~}}
     </Wrapper>
   {{~/let~}}

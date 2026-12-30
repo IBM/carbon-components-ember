@@ -9,14 +9,17 @@ import Component from '@glimmer/component';
 import Dropdown from './dropdown.gts';
 
 import type { DropdownSignature } from './dropdown.gts';
+import type { WithoutTextBlocks } from './-private/field.gts';
 
 export interface FluidDropdownSignature<T> {
   Args: Omit<DropdownSignature<T>['Args'], 'isFluid' | 'hasBlocks'> & {
     /** Renders the menu's items in the condensed height. */
     isCondensed?: boolean;
+    /** The field's label, inside the field. */
+    titleText: string;
   };
   Element: DropdownSignature<T>['Element'];
-  Blocks: DropdownSignature<T>['Blocks'];
+  Blocks: WithoutTextBlocks<DropdownSignature<T>['Blocks'], 'titleText'>;
 }
 
 /**
