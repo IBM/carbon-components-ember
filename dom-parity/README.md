@@ -179,6 +179,8 @@ For each component it reports:
 - **extra:** arguments React has no prop for. Arguments a parent binds
   when it yields the component (`WithBoundArgs`) don't count; they're
   Ember's stand-in for React context.
+- **required:** arguments our types require and React's don't. AI Chat's
+  elements don't say, so theirs aren't compared.
 - **values:** arguments whose fixed values differ from React's, such as a
   `size` missing `"xs"`.
 - **defaults:** arguments whose `@default` tag, which our docs show, isn't

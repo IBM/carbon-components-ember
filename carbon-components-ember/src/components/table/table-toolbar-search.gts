@@ -60,7 +60,7 @@ export interface TableToolbarSearchSignature {
     ) => void;
     /**
      * Called with the `input` event and the field's value as it changes, and
-     * with `''` and `@defaultValue` once at first.
+     * once at first with `''` and `@defaultValue`, if there is one.
      */
     onChange?: (
       event: '' | (Event & { target: HTMLInputElement }),
