@@ -10,6 +10,7 @@ import {
   triggerEvent,
   triggerKeyEvent,
 } from '@ember/test-helpers';
+import { run } from '@ember/runloop';
 import { tracked } from '@glimmer/tracking';
 import Modal from '#src/components/modal.gts';
 import OverflowMenu from '#src/components/overflow-menu.gts';
@@ -353,6 +354,32 @@ module('Integration | Component | OverflowMenu', (hooks) => {
 
     assert.false(closedFirst, 'the handler ran while the menu was open');
     assert.true(closed);
+  });
+
+  test('focus goes back to the trigger from a Modal an item opens', async function (assert) {
+    const open = tracked(false);
+    // The browser runs microtasks between a real click's listeners, so Ember
+    // renders the Modal before the item closes the menu, as `run` does here.
+    // eslint-disable-next-line ember/no-runloop
+    const launch = () => run(() => (open.value = true));
+
+    await render(
+      <template>
+        <OverflowMenu as |Item|>
+          <Item @itemText="Stop app" {{on "click" launch}} />
+        </OverflowMenu>
+        <Modal @open={{open.value}} @primaryButtonText="Stop" />
+      </template>,
+    );
+
+    await click(TRIGGER);
+    await click(item('Stop app'));
+    assert.dom(MENU).doesNotExist();
+    assert.dom('.cds--modal-footer .cds--btn--primary').isFocused();
+
+    open.value = false;
+    await settled();
+    assert.dom(TRIGGER).isFocused();
   });
 
   test('closes on a click outside, and when focus leaves it', async function (assert) {

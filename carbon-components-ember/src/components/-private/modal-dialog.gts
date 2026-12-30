@@ -10,6 +10,7 @@ import { service } from '@ember/service';
 import { buildWaiter } from '@ember/test-waiters';
 import { modifier } from 'ember-modifier';
 import { afterRender } from '../../utils/after-render.ts';
+import { tabbables } from '../../utils/tabbable.ts';
 import EscapeWatch from './escape-watch.ts';
 import { LayerContext } from './layer-context.ts';
 import { ContextProvider } from '../../utils/context.ts';
@@ -36,6 +37,8 @@ export interface ModalDialogSignature {
     focusTarget: (dialog: HTMLDialogElement) => HTMLElement | null | undefined;
     /** When it changes while it's open, `@focusTarget`'s element is focused. */
     focusKey?: string;
+    /** The element to focus once it closes, instead of what had focus. */
+    launcherButtonRef?: HTMLElement | null;
     /**
      * Renders it only while it's present, open while it is, as Carbon React's
      * presence does. `@open` is ignored.
@@ -173,6 +176,19 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
     this.closing += 1;
     dialog.close();
 
+    this.returnFocus();
+  }
+
+  returnFocus() {
+    const launcher = this.args.launcherButtonRef;
+
+    if (launcher) {
+      // Or the first thing in it that Tab can reach, as in Carbon React.
+      const inside = launcher.tabIndex < 0 ? tabbables(launcher)[0] : undefined;
+
+      (inside ?? launcher).focus();
+    }
+
     // A dialog removed while open doesn't return focus by itself.
     if (document.activeElement === document.body && this.opener?.isConnected) {
       this.opener.focus();
@@ -225,7 +241,9 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
 
     this.refocus = undefined;
 
-    if (this.stayOpen && dialog.isConnected && !dialog.open) {
+    if (!this.stayOpen) {
+      this.returnFocus();
+    } else if (dialog.isConnected && !dialog.open) {
       showModal(dialog);
 
       if (refocus && dialog.contains(refocus)) {

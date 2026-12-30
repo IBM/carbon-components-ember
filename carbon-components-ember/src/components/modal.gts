@@ -65,6 +65,12 @@ export interface ModalSignature {
      * Specify whether or not the Modal content should have any inner padding.
      */
     isFullWidth?: boolean;
+    /**
+     * The element to return focus to once the modal closes. It needs one only
+     * when the element that had focus as it opened is gone by then, as a
+     * button in a popover that closes is.
+     */
+    launcherButtonRef?: HTMLElement | null;
     /** What the primary button says while `@loadingStatus` isn't `inactive`. */
     loadingDescription?: string;
     /** Labels the loading icon. Defaults to "loading", or to the status when it's finished or an error. */
@@ -367,6 +373,7 @@ export default class Modal extends Component<ModalSignature> {
       @closesOnOutsideClick={{this.closesOnOutsideClick}}
       @focusTarget={{this.focusTarget}}
       @focusKey={{this.focusKey}}
+      @launcherButtonRef={{@launcherButtonRef}}
       id={{@id}}
       class="{{unless @passiveModal 'cds--modal-tall'}}
         {{if @danger 'cds--modal--danger'}}
