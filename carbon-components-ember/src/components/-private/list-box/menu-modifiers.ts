@@ -7,7 +7,7 @@
 
 import { flip, hide, size } from '@floating-ui/dom';
 import { modifier } from 'ember-modifier';
-import { clippingBoundary, float } from '../../../utils/floating.ts';
+import { float } from '../../../utils/floating.ts';
 
 /**
  * When `enabled`, floats the open menu below or above its field (the ListBox
@@ -42,9 +42,6 @@ export const positionMenu = modifier(
     }
 
     let active = true;
-    // Derived on each update: a Modal opening in the same render isn't in
-    // the top layer yet when this runs.
-    const boundary = () => ({ boundary: clippingBoundary(field) });
 
     // Carbon's `cds--list-box--up` sets the menu's bottom, which would
     // stretch it down to there once it floats.
@@ -54,15 +51,14 @@ export const positionMenu = modifier(
       middleware: [
         autoAlign && flip({ crossAxis: flipCrossAxis }),
         fitHeight &&
-          size(() => ({
-            ...boundary(),
+          size({
             apply: ({ availableHeight }) => {
               if (active) {
                 menu.style.maxHeight = `${availableHeight}px`;
               }
             },
-          })),
-        autoAlign && hide(boundary),
+          }),
+        autoAlign && hide(),
       ],
       onUpdate: () => {
         menu.style.width = `${field.clientWidth}px`;

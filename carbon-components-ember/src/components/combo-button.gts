@@ -15,7 +15,7 @@ import IconButton from './icon-button.gts';
 import Menu from './menu.gts';
 import ChevronDown from './icons/chevron-down.ts';
 import captureElement from '../modifiers/capture-element.ts';
-import { clippingBoundary, float } from '../utils/floating.ts';
+import { float } from '../utils/floating.ts';
 import { translator } from '../utils/translator.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
@@ -134,10 +134,7 @@ export default class ComboButton extends Component<ComboButtonSignature> {
     const middleware: Middleware[] = [];
 
     if (!this.featureFlags.enabled('enable-v12-dynamic-floating-styles')) {
-      middleware.push(
-        flip({ crossAxis: false }),
-        hide(() => ({ boundary: clippingBoundary(container) })),
-      );
+      middleware.push(flip({ crossAxis: false }), hide());
     }
 
     if (alignment === 'bottom' || alignment === 'top') {

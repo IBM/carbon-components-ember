@@ -13,7 +13,7 @@ import { arrow, flip, hide, offset } from '@floating-ui/dom';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
 import { afterBlur } from '../utils/after-blur.ts';
 import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
-import { clippingBoundary, float } from '../utils/floating.ts';
+import { float } from '../utils/floating.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 import { stopKey } from '../utils/keyboard.ts';
 import { tabbables } from '../utils/tabbable.ts';
@@ -484,9 +484,7 @@ export default class Popover extends Component<PopoverSignature> {
           }),
         caretElement &&
           arrow({ element: caretElement, padding: v12Release ? 3 : 16 }),
-        // Derived on each update: a Modal opening in the same render isn't
-        // in the top layer yet when this runs.
-        autoAlign && hide(() => ({ boundary: clippingBoundary(reference) })),
+        autoAlign && hide(),
       ],
       onUpdate: ({ placement, middlewareData }) => {
         if (this.placement !== placement) {
