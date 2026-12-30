@@ -314,7 +314,9 @@ module('Integration | Component | ComposedModal', function (hooks) {
   });
 
   module('ModalBody', function () {
-    test('focus moving to a field in it brings the field into view', async function (assert) {
+    test('focus moving to a field out of view brings it into view', async function (assert) {
+      const lines = Array.from({ length: 100 }, (_, index) => index);
+
       await render(
         <template>
           <ComposedModal @open={{true}} as |ModalHeader ModalBody|>
@@ -322,6 +324,14 @@ module('Integration | Component | ComposedModal', function (hooks) {
             <ModalBody @hasScrollingContent={{true}}>
               <input id="first" aria-label="First" />
               <input id="second" aria-label="Second" />
+              {{#each lines key="@index" as |line|}}
+                <p>{{line}}</p>
+              {{/each}}
+              <input id="middle" aria-label="Middle" />
+              {{#each lines key="@index" as |line|}}
+                <p>{{line}}</p>
+              {{/each}}
+              <input id="last" aria-label="Last" />
             </ModalBody>
           </ComposedModal>
         </template>,
@@ -329,11 +339,28 @@ module('Integration | Component | ComposedModal', function (hooks) {
 
       const calls: unknown[] = [];
 
-      (find('#second') as HTMLElement).scrollIntoView = (options) =>
-        void calls.push(options);
+      for (const id of ['second', 'middle', 'last']) {
+        (find(`#${id}`) as HTMLElement).scrollIntoView = (options) =>
+          void calls.push([id, options]);
+      }
+
       await focus('#first');
       await focus('#second');
-      assert.deepEqual(calls, [{ block: 'center' }]);
+      assert.deepEqual(calls, [], 'one in view stays where it is');
+
+      await focus('#last');
+      assert.deepEqual(calls.splice(0), [['last', { block: 'center' }]]);
+
+      const content = find('.cds--modal-content')!;
+      const { bottom } = find('#middle')!.getBoundingClientRect();
+
+      content.scrollTop += bottom - content.getBoundingClientRect().bottom + 10;
+      await focus('#middle');
+      assert.deepEqual(
+        calls,
+        [['middle', { block: 'center' }]],
+        "Carbon's fade hides one at the bottom",
+      );
     });
 
     test("scrolling content is a region named after the header's label", async function (assert) {

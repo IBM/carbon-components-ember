@@ -13,7 +13,7 @@ import { flip, hide, offset } from '@floating-ui/dom';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
 import { afterBlur } from '../utils/after-blur.ts';
 import { afterRender } from '../utils/after-render.ts';
-import { clippingBoundary, float } from '../utils/floating.ts';
+import { float } from '../utils/floating.ts';
 import { RovingFocus } from '../utils/roving-focus.ts';
 import { textDefaults } from '../utils/translator.ts';
 import OverflowMenuItem from './overflow-menu/overflow-menu-item.gts';
@@ -353,9 +353,7 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
       middleware: [
         offset({ mainAxis, crossAxis }),
         flip({ fallbackPlacements }),
-        // Derived on each update: a Modal opening in the same render isn't
-        // in the top layer yet when this runs.
-        hide(() => ({ boundary: clippingBoundary(trigger) })),
+        hide(),
       ],
       onUpdate: ({ placement: placed }) => {
         if (this.placement !== placed) {
