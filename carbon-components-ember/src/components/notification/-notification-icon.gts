@@ -54,7 +54,7 @@ export default class NotificationIcon extends Component<NotificationIconSignatur
     );
   }
 
-  // eslint-disable-next-line ember/template-require-splattributes -- renders an icon component, which takes no attributes
+  // eslint-disable-next-line ember/template-require-splattributes -- the notifications give it arguments only
   <template>
     {{#let (iconFor @kind) as |KindIcon|}}
       {{#if KindIcon~}}

@@ -65,7 +65,7 @@ class="carbon-btn-set"
 
 ### 3. Component Styles
 
-Styles Carbon doesn't provide live next to the component (`icon.scss` beside `icon.gts`), and every component that uses them imports them explicitly (`import './icon.scss';`). Name their classes `cds--ember-<component>`. The build compiles every imported stylesheet into `dist/styles.css` (rollup-plugin-sass), the one stylesheet apps load after Carbon's, and leaves the imports out of the published JS and types, so apps need no Sass. It starts with `src/styles.scss`: what an app's own markup uses from Carbon that its compiled CSS leaves out (type classes, spacing and type tokens on `:root`).
+Styles Carbon doesn't provide live next to the component (`list-box-checkbox.scss` beside `list-box-checkbox.gts`), and every component that uses them imports them explicitly (`import './list-box-checkbox.scss';`). Name their classes `cds--ember-<component>`. The build compiles every imported stylesheet into `dist/styles.css` (rollup-plugin-sass), the one stylesheet apps load after Carbon's, and leaves the imports out of the published JS and types, so apps need no Sass. It starts with `src/styles.scss`: what an app's own markup uses from Carbon that its compiled CSS leaves out (type classes, spacing and type tokens on `:root`).
 
 ### 4. Component Arguments vs Props
 
@@ -175,7 +175,7 @@ For a cleaner registration example, read the charts: every yielded part extends 
 
 ### 2. Accept Components as Args
 
-Type a `renderIcon`-style arg as `IconComponent` from `icon.gts`, never `typeof Icon`, which rejects any icon that isn't an `Icon` subclass. Invoke it as Carbon React does, passing a `@size` only where React passes `size`: icons are 16px by default and render a bare `<svg>`, as `@carbon/icons-react`'s do. `@svgClass` is `@carbon/icons-react`'s `className`: pass the class Carbon React (or, for AI Chat, upstream) passes there, and nothing else.
+Type a `renderIcon`-style arg as `IconComponent` from `icon.gts`, never `typeof Icon`, which rejects any icon that isn't an `Icon` subclass. Invoke it as Carbon React does, passing a `@size` only where React passes `size`: icons are 16px by default and render a bare `<svg>`, as `@carbon/icons-react`'s do. Its class is `@svgClass`, as an `IconComponent` takes arguments only: pass the class Carbon React (or, for AI Chat, upstream) passes as `className`, and nothing else. An icon a template names takes `class` and other attributes.
 
 ```gts
 <@renderIcon />
