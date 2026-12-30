@@ -1,5 +1,7 @@
 # PageHeader
 
+Put the header first on the page, right under your app's own header. Its bars stick at the height where it starts, so a space above it stays there as the page scrolls, and the title shows through it.
+
 ## Observer Callbacks
 
 The header watches what scrolls out of view, and calls `@onContentFullyCollapsed`, `@onTitleClipped` and `@onContentActionsClipped` with whether it's out of view, each time that changes. Use them to change something outside the header.
