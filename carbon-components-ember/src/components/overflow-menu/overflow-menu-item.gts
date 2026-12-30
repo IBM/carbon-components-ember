@@ -98,6 +98,12 @@ export default class OverflowMenuItem extends Component<OverflowMenuItemSignatur
     return Boolean(this.args.isDelete && this.args.dangerDescription);
   }
 
+  // Before the caller's own click handler, which can open a Modal: that gives
+  // focus back to what has it as it opens, and the item will be gone by then.
+  focusTrigger = () => {
+    this.args.menu?.trigger?.focus();
+  };
+
   close = () => {
     this.args.menu?.close();
   };
@@ -121,6 +127,7 @@ export default class OverflowMenuItem extends Component<OverflowMenuItemSignatur
           title={{this.title}}
           {{(if @menu @menu.rovingFocus.item)}}
           ...attributes
+          {{on "click" this.focusTrigger capture=true}}
           {{on "click" this.close}}
         >
           {{#if (has-block)}}
@@ -147,6 +154,7 @@ export default class OverflowMenuItem extends Component<OverflowMenuItemSignatur
             disabled={{@disabled}}
             {{(if @menu @menu.rovingFocus.item) disabled=@disabled}}
             ...attributes
+            {{on "click" this.focusTrigger capture=true}}
             {{on "click" this.close}}
           >
             {{#if (has-block)}}

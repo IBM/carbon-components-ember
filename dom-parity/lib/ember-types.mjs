@@ -209,6 +209,9 @@ function members(checker, signature, key) {
     : [];
 }
 
+export const isOptional = (symbol) =>
+  Boolean(symbol.flags & ts.SymbolFlags.Optional);
+
 /** The arguments and blocks a component's `<Name>Signature` declares. */
 export function signatureTypes(checker, signature) {
   return {
@@ -218,6 +221,7 @@ export function signatureTypes(checker, signature) {
         {
           ...describe(checker.getTypeOfSymbol(arg)),
           default: documentedDefault(arg),
+          optional: isOptional(arg),
         },
       ]),
     ),

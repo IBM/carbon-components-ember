@@ -1,9 +1,7 @@
 import Component from '@glimmer/component';
-import Loading from '../components/loading.gts';
-import renderSvgPart from '../components/icon/-render-svg-part.ts';
-import './icon.scss';
+import { modifier } from 'ember-modifier';
+import svgContent from './icon/-svg-content.ts';
 
-import type { TrustedHTML } from '@ember/template';
 import type { ComponentLike } from '@glint/template';
 
 /** An icon descriptor from `@carbon/icons` (e.g. `@carbon/icons/es/add/16`). */
@@ -25,25 +23,10 @@ export function registerIcon(name: string, icon: IconType) {
 }
 
 export interface IconSignature {
+  Element: SVGSVGElement;
   Args: {
-    /**
-     * Indicates if the icon is in loading state
-     */
-    loading?: boolean;
-    /**
-     * Indicates if the icon is informative
-     */
-    info?: boolean;
-    /**
-     * Use this icon to display
-     */
+    /** The icon to draw: the name it was registered with, or its descriptor. */
     icon?: string | IconType;
-
-    /**
-     * Use this icon svg to display,
-     * marked as trusted with `trustHTML()`
-     */
-    iconSvg?: TrustedHTML;
     /**
      * Size of the icon, as in `@carbon/icons-react`. A size the icon has no
      * artwork for scales its 32px drawing; `"glyph"` draws its glyph, where it
@@ -53,7 +36,8 @@ export interface IconSignature {
     // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
     size?: 16 | 20 | 24 | 32 | number | string;
     /**
-     * Classes for the `<svg>`, as `@carbon/icons-react`'s `className`.
+     * Classes for the `<svg>`, as `class`. Components give the icons they take
+     * their classes with it.
      */
     svgClass?: string;
     /**
@@ -71,7 +55,8 @@ export interface IconSignature {
     title?: string;
     /**
      * Labels the icon for assistive technology, making it an image
-     * (`role="img"`) rather than decorative.
+     * (`role="img"`) rather than decorative. `aria-label` does too, but one
+     * that comes or goes after the icon renders needs this argument.
      */
     ariaLabel?: string;
   };
@@ -89,20 +74,37 @@ export type IconComponent = ComponentLike<{
   >;
 }>;
 
+// An icon with a label is an image, and one without is hidden. The label can
+// come through `...attributes`, which only the element knows. `label` is
+// `@ariaLabel`, to look again when it changes.
+const hideUnlessLabelled = modifier(
+  (svg: SVGSVGElement, [label]: [label: string | undefined]) => {
+    void label;
+    const isLabelled =
+      svg.getAttribute('aria-label') || svg.getAttribute('aria-labelledby');
+    const [name, value] = isLabelled
+      ? ['role', 'img']
+      : ['aria-hidden', 'true'];
+
+    // What the caller set, to put back.
+    const theirs = svg.getAttribute(name);
+
+    svg.setAttribute(name, value);
+
+    return () => {
+      if (theirs === null) {
+        svg.removeAttribute(name);
+      } else {
+        svg.setAttribute(name, theirs);
+      }
+    };
+  },
+);
+
 export default class Icon extends Component<IconSignature> {
   // As in @carbon/icons-react.
   get size() {
     return this.args.size ?? 16;
-  }
-
-  get classes() {
-    const classes: string[] = [];
-
-    if (this.args.info) {
-      classes.push('cds--icon--info');
-    }
-
-    return classes.join(' ');
   }
 
   get svg() {
@@ -113,25 +115,23 @@ export default class Icon extends Component<IconSignature> {
     return this.args.icon;
   }
 
-  // eslint-disable-next-line ember/template-require-splattributes -- the svg comes from a helper; use @svgClass
   <template>
-    {{#if @loading~}}
-      <span class="cds--ember-icon__loading">
-        <Loading
-          @small={{true}}
-          @withOverlay={{false}}
-          class={{this.classes}}
-        />
-      </span>
-    {{~else}}
-      {{~renderSvgPart
-        this.svg
-        class=(array @svgClass this.classes)
-        fill=(or @fill "currentColor")
-        size=this.size
-        title=@title
-        ariaLabel=@ariaLabel
-      ~}}
-    {{/if}}
+    {{~#if this.svg~}}
+      <svg
+        focusable="false"
+        preserveAspectRatio="xMidYMid meet"
+        xmlns="http://www.w3.org/2000/svg"
+        fill={{or @fill "currentColor"}}
+        width={{this.size}}
+        height={{this.size}}
+        viewBox={{this.svg.attrs.viewBox}}
+        aria-label={{@ariaLabel}}
+        class={{@svgClass}}
+        ...attributes
+        {{hideUnlessLabelled @ariaLabel}}
+      >
+        {{~svgContent this.svg @title~}}
+      </svg>
+    {{~/if~}}
   </template>
 }

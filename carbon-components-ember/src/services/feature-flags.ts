@@ -45,7 +45,7 @@ const CARBON_REACT_FLAGS: Partial<Record<FeatureFlagName, boolean>> = {
 
 // Carbon React's flags, then the global scope's as they are when the service
 // is created.
-function initialScope() {
+export function initialScope() {
   const scope = createScope(CARBON_REACT_FLAGS);
 
   scope.mergeWithScope(FeatureFlags);

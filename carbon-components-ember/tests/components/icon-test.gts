@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, findAll } from '@ember/test-helpers';
+import { trackedObject } from '@ember/reactive/collections';
+import { click, findAll, render, settled } from '@ember/test-helpers';
 import {
   Caution,
   Checkmark,
@@ -48,6 +49,132 @@ module('Integration | Component | Icon', (hooks) => {
 
     assert.dom(bare).doesNotHaveAttribute('class');
     assert.dom(classed).hasAttribute('class', 'my-icon');
+  });
+
+  test('takes attributes and modifiers, as @carbon/icons-react takes props', async function (assert) {
+    const onClick = () => assert.step('click');
+
+    await render(
+      <template>
+        <Task
+          @svgClass="from-a-component"
+          class="my-icon"
+          data-test-task
+          fill="red"
+          {{on "click" onClick}}
+        />
+      </template>,
+    );
+    await click('[data-test-task]');
+
+    assert.verifySteps(['click']);
+    assert
+      .dom('svg')
+      .hasClass('from-a-component')
+      .hasClass('my-icon')
+      .hasAttribute('fill', 'red')
+      .hasAttribute('aria-hidden', 'true');
+  });
+
+  test('aria-label and aria-labelledby make the icon an image too', async function (assert) {
+    await render(
+      <template>
+        <Task aria-label="Done" />
+        <span id="task-label">Done</span>
+        <Task aria-labelledby="task-label" />
+      </template>,
+    );
+
+    for (const svg of findAll('svg')) {
+      assert
+        .dom(svg)
+        .hasAttribute('role', 'img')
+        .doesNotHaveAttribute('aria-hidden');
+    }
+  });
+
+  test('its label, title, size and class can change', async function (assert) {
+    const state = trackedObject<{
+      label?: string;
+      title?: string;
+      size: number;
+      class?: string;
+    }>({ size: 16 });
+
+    await render(
+      <template>
+        <Checkmark
+          @ariaLabel={{state.label}}
+          @size={{state.size}}
+          @svgClass={{state.class}}
+          @title={{state.title}}
+          class="my-icon"
+        />
+      </template>,
+    );
+    assert.dom('svg').hasAttribute('aria-hidden', 'true');
+
+    Object.assign(state, {
+      label: 'Done',
+      title: 'Done',
+      size: 20,
+      class: 'theirs',
+    });
+    await settled();
+
+    assert
+      .dom('svg')
+      .hasAttribute('role', 'img')
+      .hasAttribute('aria-label', 'Done')
+      .hasAttribute('width', '20')
+      .hasAttribute('viewBox', '0 0 20 20')
+      .hasClass('theirs')
+      .hasClass('my-icon')
+      .doesNotHaveAttribute('aria-hidden');
+    assert.dom('svg title').hasText('Done');
+
+    state.label = undefined;
+    await settled();
+
+    assert
+      .dom('svg')
+      .hasAttribute('aria-hidden', 'true')
+      .doesNotHaveAttribute('role');
+  });
+
+  test("a label that goes brings back the caller's role", async function (assert) {
+    const state = trackedObject<{ label?: string }>({ label: 'Done' });
+
+    await render(
+      <template>
+        <Task @ariaLabel={{state.label}} role="presentation" />
+      </template>,
+    );
+    assert.dom('svg').hasAttribute('role', 'img');
+
+    state.label = undefined;
+    await settled();
+
+    assert
+      .dom('svg')
+      .hasAttribute('role', 'presentation')
+      .hasAttribute('aria-hidden', 'true');
+  });
+
+  test('an attribute with an empty label leaves the icon hidden', async function (assert) {
+    await render(
+      <template>
+        <Task aria-label="" />
+        <Task @ariaLabel="Done" aria-label={{undefined}} />
+      </template>,
+    );
+
+    for (const svg of findAll('svg')) {
+      assert
+        .dom(svg)
+        .hasAttribute('aria-hidden', 'true')
+        .doesNotHaveAttribute('role');
+    }
   });
 
   test('an icon whose name contains its size keeps it, as in @carbon/icons-react', async function (assert) {

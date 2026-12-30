@@ -36,6 +36,16 @@ module('Integration | Component | Tag', (hooks) => {
     assert.dom('.cds--tag__label').hasText('Tag content');
   });
 
+  test('@type can be left out, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Tag>Tag content</Tag>
+      </template>,
+    );
+
+    assert.dom('.cds--tag').hasAttribute('class', 'cds--tag');
+  });
+
   test('@as renders another element, a button with type="button"', async function (assert) {
     const as = tracked<'button' | 'section'>('button');
 

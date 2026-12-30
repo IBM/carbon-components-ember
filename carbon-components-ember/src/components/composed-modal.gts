@@ -36,6 +36,8 @@ export interface ComposedModalSignature {
     danger?: boolean;
     /** Specify whether the Modal content should have any inner padding. */
     isFullWidth?: boolean;
+    /** The element to return focus to once it closes, as `Modal`'s. */
+    launcherButtonRef?: ModalSignature['Args']['launcherButtonRef'];
     /**
      * Specify an optional handler for closing modal. Returning `false` here
      * prevents closing modal.
@@ -185,6 +187,7 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
       @closesOnOutsideClick={{this.closesOnOutsideClick}}
       @focusTarget={{this.focusTarget}}
       @focusKey={{@selectorPrimaryFocus}}
+      @launcherButtonRef={{@launcherButtonRef}}
       class="{{if @danger 'cds--modal--danger'}}
         {{if (has-block 'decorator') 'cds--modal--decorator'}}"
       aria-label={{this.ariaLabel}}

@@ -58,7 +58,8 @@ export interface TagSignature {
      * trigger.
      */
     tabIndex?: number;
-    type:
+    /** The tag's color, gray if not set. */
+    type?:
       | 'red'
       | 'magenta'
       | 'purple'
@@ -97,23 +98,6 @@ export default class Tag extends Component<TagSignature> {
     return this.args.id ?? `tag-${this.guid}`;
   }
 
-  get type() {
-    const types =
-      'red magenta purple blue cyan teal green gray cool-gray warm-gray high-contrast outline'.split(
-        ' ',
-      );
-
-    if (!types.includes(this.args.type)) {
-      console.error(
-        `${
-          this.args.type
-        } not supported type for Tag, supported are:${types.join(',')}`,
-      );
-    }
-
-    return this.args.type;
-  }
-
   // Typed as the elements `@as` usually is, so callers can pass `type` or
   // `target`, as Carbon React's types do for `as`.
   get tag() {
@@ -121,7 +105,7 @@ export default class Tag extends Component<TagSignature> {
   }
 
   get classes() {
-    return tagClasses({ ...this.args, type: this.type });
+    return tagClasses(this.args);
   }
 
   // Rendered `@as` another element, or disabled, it's no link.

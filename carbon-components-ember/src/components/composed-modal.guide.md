@@ -54,7 +54,7 @@ When it opens, focus goes to the first of these that it has:
 2. the footer's primary button
 3. the close button
 
-When it closes, focus goes back to the element that had it before.
+When it closes, focus goes back to the element that had it before. If that element is gone by then, such as a button in a popover that closed as the modal opened, give `@launcherButtonRef` the element to focus instead: the popover's trigger, for example.
 
 ### Specifying a query selector to the target element
 

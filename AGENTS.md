@@ -65,7 +65,7 @@ class="carbon-btn-set"
 
 ### 3. Component Styles
 
-Styles Carbon doesn't provide live next to the component (`icon.scss` beside `icon.gts`), and every component that uses them imports them explicitly (`import './icon.scss';`). Name their classes `cds--ember-<component>`. The build compiles every imported stylesheet into `dist/styles.css` (rollup-plugin-sass), the one stylesheet apps load after Carbon's, and leaves the imports out of the published JS and types, so apps need no Sass. It starts with `src/styles.scss`: what an app's own markup uses from Carbon that its compiled CSS leaves out (type classes, spacing and type tokens on `:root`).
+Styles Carbon doesn't provide live next to the component (`list-box-checkbox.scss` beside `list-box-checkbox.gts`), and every component that uses them imports them explicitly (`import './list-box-checkbox.scss';`). Name their classes `cds--ember-<component>`. The build compiles every imported stylesheet into `dist/styles.css` (rollup-plugin-sass), the one stylesheet apps load after Carbon's, and leaves the imports out of the published JS and types, so apps need no Sass. It starts with `src/styles.scss`: what an app's own markup uses from Carbon that its compiled CSS leaves out (type classes, spacing and type tokens on `:root`).
 
 ### 4. Component Arguments vs Props
 
@@ -175,7 +175,7 @@ For a cleaner registration example, read the charts: every yielded part extends 
 
 ### 2. Accept Components as Args
 
-Type a `renderIcon`-style arg as `IconComponent` from `icon.gts`, never `typeof Icon`, which rejects any icon that isn't an `Icon` subclass. Invoke it as Carbon React does, passing a `@size` only where React passes `size`: icons are 16px by default and render a bare `<svg>`, as `@carbon/icons-react`'s do. `@svgClass` is `@carbon/icons-react`'s `className`: pass the class Carbon React (or, for AI Chat, upstream) passes there, and nothing else.
+Type a `renderIcon`-style arg as `IconComponent` from `icon.gts`, never `typeof Icon`, which rejects any icon that isn't an `Icon` subclass. Invoke it as Carbon React does, passing a `@size` only where React passes `size`: icons are 16px by default and render a bare `<svg>`, as `@carbon/icons-react`'s do. Its class is `@svgClass`, as an `IconComponent` takes arguments only: pass the class Carbon React (or, for AI Chat, upstream) passes as `className`, and nothing else. An icon a template names takes `class` and other attributes.
 
 ```gts
 <@renderIcon />
@@ -290,7 +290,7 @@ Glimmer keeps the newlines and indentation JSX trims. A `{{yield}}` or `{{@label
 
 ### ❌ Pitfall 12: Handling an Event Before the Caller Does
 
-A caller's `{{on}}` runs before the component's own listeners on the same element, wherever `...attributes` sits, until its callback changes, which adds it again after them. To act first, such as undoing a change a read-only control mustn't make, listen in the capture phase on its parent, as `modifiers/read-only-select.ts` does.
+A caller's `{{on}}` runs before the component's own listeners on the same element, wherever `...attributes` sits, until its callback changes, which adds it again after them. To act first, such as undoing a change a read-only control mustn't make, listen in the capture phase on its parent, as `modifiers/read-only-select.ts` does. In the capture phase, a listener on the element itself also runs before the caller's. `OverflowMenuItem` moves focus to its trigger in one: the caller's click handler can open a Modal, which renders before the item's next listener runs and remembers what has focus.
 
 ### ❌ Pitfall 13: Switching a Modifier On and Off with `(if)`
 
@@ -320,6 +320,7 @@ NVDA and VoiceOver say nothing of a `role="status"` or `aria-live` element added
 - **Style snapshots** record the diff from an unstyled baseline: call `disableCarbonStyles()` before rendering, capture the baseline, then `enableCarbonStyles()` and `waitForAnimationFrame()` (from `tests/helpers`) so Carbon's transitions finish. A global hook re-enables Carbon after every test.
 - **Four pages at once**: `pnpm test` splits the tests between four pages (`tests/helpers/split.ts`), so adding one changes what runs before and after the others. Reset shared state in `afterEach`, not in the next test's `beforeEach`.
 - **The built package**: the tests and stories run on `src`, so they can't tell that the published package works. `test-app/`, an app that uses each entry point the README documents, does. After changing `package.json`'s `exports`, dependencies or the rollup config, run `pnpm build:carbon && pnpm --filter test-app test`, and use a new entry point there. `build:carbon` copies the files the package publishes into the app. Every week, and on PRs that change those, `new-app.yml` puts its routes, template and acceptance test in an app Ember's blueprint generates, so they may import only what such an app has once it follows the README. Unlike `test-app`, that app gets the services through `ember-addon.app-js`.
+- **The published types**: `pnpm --filter test-app lint:types` checks the declarations too. Apps don't get what `unpublished-development-types/` declares, so a type in `src` that names it is `any` there: use an exported type.
 - **Leaks**: `pnpm --filter carbon-components-ember test:leaks`, as CI's Test job runs, removes what each test rendered while its app still runs, and fails the test if a listener, observer, timer or element on the page outlives it. Its last test fails for elements still in memory. A test cleans up what it sets up outside its template, such as an element it adds to `<body>`. `?leaks` on the tests page does the same, but checks memory only in a Chrome started with `--js-flags=--expose-gc`.
 
 ---

@@ -9,6 +9,7 @@ import {
   waitUntil,
 } from '@ember/test-helpers';
 import Component from '@glimmer/component';
+import { setOwner } from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { trackedObject } from '@ember/reactive/collections';
 import ButtonSet from '#src/components/button-set.gts';
@@ -21,6 +22,7 @@ import ProgressBar from '#src/components/progress-bar.gts';
 import { ScopedFeatureFlags } from '#src/utils/feature-flags.ts';
 import { waitForAnimationFrame } from '../helpers';
 
+import type Owner from '@ember/owner';
 import type { RenderingTestContext } from '@ember/test-helpers';
 import type { FeatureFlagName } from '#src/services/feature-flags.ts';
 
@@ -244,5 +246,16 @@ module('Integration | Component | FeatureFlags', (hooks) => {
       bar('[data-test-outside]').style.transform,
       'scaleX(0.5)',
     );
+  });
+
+  test("in an app without the service, they're Carbon React's", function (assert) {
+    const component = {};
+
+    setOwner(component, { lookup: () => undefined } as unknown as Owner);
+
+    const flags = new ScopedFeatureFlags(component);
+
+    assert.true(flags.enabled('enable-css-grid'));
+    assert.false(flags.enabled('enable-v12-release'));
   });
 });

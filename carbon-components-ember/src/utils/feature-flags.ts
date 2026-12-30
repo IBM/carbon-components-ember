@@ -6,6 +6,7 @@
  */
 
 import { getOwner } from '@ember/owner';
+import { initialScope } from '../services/feature-flags.ts';
 import { Context, ContextConsumer } from './context.ts';
 
 import type {
@@ -17,6 +18,9 @@ import type {
 export const FeatureFlagsContext = new Context<FeatureFlagScope>(
   'FeatureFlags',
 );
+
+// For an app that doesn't register the service: Carbon React's flags.
+let defaultScope: FeatureFlagScope | undefined;
 
 /**
  * Carbon's feature flags where a component renders, as Carbon React's
@@ -37,7 +41,11 @@ export class ScopedFeatureFlags {
   }
 
   get scope(): FeatureFlagScope {
-    return this.#consumer.value ?? this.#service.scope;
+    return (
+      this.#consumer.value ??
+      this.#service?.scope ??
+      (defaultScope ??= initialScope())
+    );
   }
 
   enabled(name: FeatureFlagName): boolean {
@@ -45,6 +53,6 @@ export class ScopedFeatureFlags {
   }
 
   get #service() {
-    return getOwner(this.#component)!.lookup('service:carbon.feature-flags');
+    return getOwner(this.#component)?.lookup('service:carbon.feature-flags');
   }
 }

@@ -245,6 +245,11 @@
       "placeholder": "An attribute: it reaches the <input> through ...attributes."
     }
   },
+  "InlineCheckbox": {
+    "required": {
+      "ariaLabel": "Carbon React's `aria-label`, which it requires. Its own `ariaLabel` is the old name for it."
+    }
+  },
   "InlineNotification": {
     "extra": {
       "ariaLabel": "React's aria-label labels the close button; an aria-label attribute would label the notification."

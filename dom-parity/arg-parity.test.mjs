@@ -27,7 +27,13 @@ const compare = () =>
       }),
     ].map(([name, types]) => [name, compareArgs(types)]),
   );
-const none = { missing: [], extra: [], values: [], defaults: [] };
+const none = {
+  missing: [],
+  extra: [],
+  required: [],
+  values: [],
+  defaults: [],
+};
 
 test('compares the components both libraries have', () => {
   // Tag's barrel line also exports a helper; OnlyEmber has no React match.
@@ -46,6 +52,7 @@ test("reports React's props we lack, our extra arguments and values", () => {
     missing: ['hasIconOnly', 'onChange', 'onExpand'],
     // Not set, which ButtonSet binds when it yields Button.
     extra: ['loading'],
+    required: [],
     values: [
       { name: 'isExpressive', react: 'boolean', ember: 'string' },
       { name: 'kind', missing: ['ghost'], extra: [] },
@@ -108,6 +115,7 @@ test("reads polymorphic and union props React's types obscure", () => {
   assert.deepEqual(differences.get('Tag'), {
     missing: ['size'],
     extra: [],
+    required: ['type'],
     values: [],
     defaults: [],
   });
@@ -122,7 +130,7 @@ test('lists new differences and fixed known ones', () => {
       values: ['isExpressive', 'kind', 'size', 'type'],
       defaults: ['disabled', 'size', 'type'],
     },
-    Tag: { missing: ['size'] },
+    Tag: { missing: ['size'], required: ['type'] },
   });
 
   assert.deepEqual(
@@ -133,7 +141,7 @@ test('lists new differences and fixed known ones', () => {
         values: ['isExpressive', 'kind', 'size', 'type'],
         defaults: ['disabled', 'size', 'type'],
       },
-      Tag: { missing: ['size'] },
+      Tag: { missing: ['size'], required: ['type'] },
     }),
     {
       added: [{ component: 'Button', category: 'missing', name: 'onExpand' }],
@@ -154,7 +162,7 @@ test('leaves out accepted differences, and lists unused ones', () => {
 
   assert.throws(
     () => withoutAccepted(compare(), { Tag: { missng: { size: 'x' } } }),
-    /Tag\.missng: use missing, extra, values, defaults/,
+    /Tag\.missng: use missing, extra, required, values, defaults/,
   );
   assert.throws(
     () => withoutAccepted(compare(), { Tag: { missing: ['size'] } }),
@@ -194,6 +202,7 @@ test("compares AI Chat's components with the elements they port", () => {
     // Not onClose or onToggle, which stand in for panel-close-click and
     // panel-toggled. onToggle doesn't stand in for panel-body-toggled too.
     extra: ['padded'],
+    required: [],
     values: [{ name: 'size', missing: ['md'], extra: [] }],
     // Not open, whose tag is the manifest's.
     defaults: [{ name: 'size', upstream: "'sm'", documented: undefined }],
@@ -203,6 +212,7 @@ test("compares AI Chat's components with the elements they port", () => {
     // Not disabled, which the element inherits from Carbon's. Every HTML
     // element has a title, so that isn't from Carbon.
     extra: ['title'],
+    required: [],
     values: [{ name: 'label', react: 'number', ember: 'string' }],
     defaults: [],
   });

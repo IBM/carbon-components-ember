@@ -46,7 +46,7 @@ const meta = preview.type<{ args: IconSignature['Args'] }>().meta({
   parameters: {
     docs: {
       description: {
-        component: `Every icon in \`@carbon/icons\` is a component exported from \`carbon-components-ember/icons\` (\`<Bee />\`), as \`@carbon/icons-react\` exports them. Find one by what it shows in the [icon library](?path=/story/elements-icon-library--default), and copy its import. \`@size\` takes a number, in pixels, 16 by default, or a string with a unit: \`<Edit @size="1rem" />\` scales with the browser's font size, which helps people who make text bigger. A component that renders an icon you give it as \`@renderIcon\` takes one with its size bound the same way: \`@renderIcon={{component Edit size="1rem"}}\`.\n\nTo render an SVG from \`@carbon/icons\` by name, register it with \`registerIcon(name, svg)\` and render \`<Icon @icon="name" />\`.
+        component: `Every icon in \`@carbon/icons\` is a component exported from \`carbon-components-ember/icons\` (\`<Bee />\`), as \`@carbon/icons-react\` exports them. Find one by what it shows in the [icon library](?path=/story/elements-icon-library--default), and copy its import. \`@size\` takes a number, in pixels, 16 by default, or a string with a unit: \`<Edit @size="1rem" />\` scales with the browser's font size, which helps people who make text bigger. A component that renders an icon you give it as \`@renderIcon\` takes one with its size bound the same way: \`@renderIcon={{component Edit size="1rem"}}\`. \`class\`, \`aria-label\`, other attributes and modifiers go on the icon's \`<svg>\`; without a label, it's hidden from screen readers. A label that changes, or arrives late, goes in \`@ariaLabel\`.\n\nTo render an SVG from \`@carbon/icons\` by name, register it with \`registerIcon(name, svg)\` and render \`<Icon @icon="name" />\`.
 
 [Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/icon.gts) | [Usage guidelines](https://carbondesignsystem.com/elements/icons/usage/)`,
       },
@@ -162,8 +162,4 @@ export const Sizes = meta.story({
     <Bookmark @size={{24}} />
     <Bookmark @size={{32}} />
   </template>,
-});
-
-export const Loading = meta.story({
-  args: { loading: true },
 });
