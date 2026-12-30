@@ -20,6 +20,8 @@ import type {
   FieldValidationArgs,
   FieldHelperArgs,
   FieldLabelArgs,
+  FieldValidationBlocks,
+  FieldHelperBlocks,
 } from './-private/field.gts';
 import type { CounterTranslationArgs } from './-private/counter-alert.gts';
 
@@ -137,7 +139,8 @@ export interface TextAreaSignature {
      * Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  };
+  } & FieldValidationBlocks &
+    FieldHelperBlocks;
 }
 
 export default class TextArea extends Component<TextAreaSignature> {
@@ -178,7 +181,7 @@ export default class TextArea extends Component<TextAreaSignature> {
 
   // As Carbon React's: the warning, else the helper text and the counter's
   // limit. The invalid text is the textarea's error message instead.
-  get describedBy() {
+  describedBy = (hasHelperBlock: boolean) => {
     if (this.isInvalid) {
       return undefined;
     }
@@ -188,14 +191,14 @@ export default class TextArea extends Component<TextAreaSignature> {
     }
 
     const ids = [
-      this.args.helperText && !this.args.isFluid
+      (hasHelperBlock || this.args.helperText) && !this.args.isFluid
         ? this.field.helperId
         : undefined,
       this.counterDescriptionId,
     ].filter(Boolean);
 
     return ids.length > 0 ? ids.join(' ') : undefined;
-  }
+  };
 
   get count() {
     return this.args.counterMode === 'word'
@@ -368,7 +371,7 @@ export default class TextArea extends Component<TextAreaSignature> {
         {{/unless}}
         <textarea
           maxlength={{this.maxLength}}
-          aria-describedby={{this.describedBy}}
+          aria-describedby={{this.describedBy (has-block "helperText")}}
           aria-errormessage={{if this.isInvalid this.field.invalidId}}
           rows="4"
           disabled={{@disabled}}
@@ -376,7 +379,7 @@ export default class TextArea extends Component<TextAreaSignature> {
           readonly={{this.isReadOnly}}
           placeholder=""
           ...attributes
-          {{describedBy this.describedBy}}
+          {{describedBy (this.describedBy (has-block "helperText"))}}
           id={{this.id}}
           class="cds--text-area
             {{if @light 'cds--text-area--light'}}
@@ -411,7 +414,9 @@ export default class TextArea extends Component<TextAreaSignature> {
               role="alert"
               dir="auto"
               {{followTextDirection}}
-            >{{@invalidText}}<WarningFilled
+            >{{unless (has-block "invalidText") @invalidText}}{{yield
+                to="invalidText"
+              }}<WarningFilled
                 @size="16"
                 @svgClass="cds--text-area__invalid-icon"
               /></div>
@@ -422,7 +427,9 @@ export default class TextArea extends Component<TextAreaSignature> {
               role="alert"
               dir="auto"
               {{followTextDirection}}
-            >{{@warnText}}<WarningAltFilled
+            >{{unless (has-block "warnText") @warnText}}{{yield
+                to="warnText"
+              }}<WarningAltFilled
                 @size="16"
                 @svgClass="cds--text-area__invalid-icon cds--text-area__invalid-icon--warning"
               /></div>
@@ -432,12 +439,23 @@ export default class TextArea extends Component<TextAreaSignature> {
       {{#unless @isFluid}}
         <FieldMessage
           @field={{this.field}}
-          @invalidText={{@invalidText}}
-          @warnText={{@warnText}}
-          @helperText={{@helperText}}
+          @hasHelper={{or (has-block "helperText") @helperText}}
           @disabled={{@disabled}}
           @role="alert"
-        />
+        >
+          <:invalidText>
+            {{~unless (has-block "invalidText") @invalidText~}}
+            {{~yield to="invalidText"~}}
+          </:invalidText>
+          <:warnText>
+            {{~unless (has-block "warnText") @warnText~}}
+            {{~yield to="warnText"~}}
+          </:warnText>
+          <:helperText>
+            {{~unless (has-block "helperText") @helperText~}}
+            {{~yield to="helperText"~}}
+          </:helperText>
+        </FieldMessage>
       {{/unless}}
     </div>
   </template>

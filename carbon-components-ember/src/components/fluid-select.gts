@@ -10,6 +10,7 @@ import Select from './select.gts';
 
 import type { SelectSignature } from './select.gts';
 import type { TOC } from '@ember/component/template-only';
+import type { WithoutTextBlocks } from './-private/field.gts';
 
 export interface FluidSelectSignature {
   Args: Pick<
@@ -27,7 +28,7 @@ export interface FluidSelectSignature {
     /** Classes for the wrapper, after Carbon's `cds--select--fluid`. */
     className?: string;
   };
-  Blocks: SelectSignature['Blocks'];
+  Blocks: WithoutTextBlocks<SelectSignature['Blocks']>;
   Element: SelectSignature['Element'];
 }
 

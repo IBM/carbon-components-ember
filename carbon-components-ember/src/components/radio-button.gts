@@ -12,6 +12,7 @@ import type {
   FieldHelperArgs,
   FieldLabelArgs,
   FieldValidationArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 
 export type Value = string | number;
@@ -77,7 +78,7 @@ export interface RadioButtonSignature {
      * with `@kind="inline"`, also pass `@size="md"`.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  };
+  } & FieldValidationBlocks;
 }
 
 export default class RadioButton extends Component<RadioButtonSignature> {
@@ -205,11 +206,16 @@ export default class RadioButton extends Component<RadioButtonSignature> {
           {{~yield (component AILabel size="mini") to="decorator"~}}
         </div>
       {{/if}}
-      <FieldMessage
-        @field={{this.field}}
-        @invalidText={{@invalidText}}
-        @warnText={{@warnText}}
-      />
+      <FieldMessage @field={{this.field}}>
+        <:invalidText>
+          {{~unless (has-block "invalidText") @invalidText~}}
+          {{~yield to="invalidText"~}}
+        </:invalidText>
+        <:warnText>
+          {{~unless (has-block "warnText") @warnText~}}
+          {{~yield to="warnText"~}}
+        </:warnText>
+      </FieldMessage>
     </div>
   </template>
 }

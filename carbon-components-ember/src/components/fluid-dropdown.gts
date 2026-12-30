@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import Dropdown from './dropdown.gts';
 
 import type { DropdownSignature } from './dropdown.gts';
+import type { WithoutTextBlocks } from './-private/field.gts';
 
 export interface FluidDropdownSignature<T> {
   Args: Omit<DropdownSignature<T>['Args'], 'isFluid' | 'hasBlocks'> & {
@@ -16,7 +17,7 @@ export interface FluidDropdownSignature<T> {
     isCondensed?: boolean;
   };
   Element: DropdownSignature<T>['Element'];
-  Blocks: DropdownSignature<T>['Blocks'];
+  Blocks: WithoutTextBlocks<DropdownSignature<T>['Blocks']>;
 }
 
 /**

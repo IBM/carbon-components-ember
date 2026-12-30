@@ -14,7 +14,7 @@ import Checkmark from './icons/checkmark.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
-import ListBox from './-private/list-box/list-box.gts';
+import ListBox, { ListBoxMessage } from './-private/list-box/list-box.gts';
 import ListBoxMenu from './-private/list-box/list-box-menu.gts';
 import ListBoxMenuItem from './-private/list-box/list-box-menu-item.gts';
 import ListBoxSelection from './-private/list-box/list-box-selection.gts';
@@ -47,6 +47,8 @@ import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
   FieldHelperArgs,
+  FieldValidationBlocks,
+  FieldHelperBlocks,
 } from './-private/field.gts';
 import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
 import type { ListBoxSelectionTranslationId } from './-private/list-box/list-box-selection.gts';
@@ -176,7 +178,8 @@ export interface ComboBoxSignature<T> {
      * field. Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  };
+  } & FieldValidationBlocks &
+    FieldHelperBlocks;
 }
 
 /**
@@ -355,30 +358,29 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     return Boolean(this.args.readOnly && !this.args.disabled);
   }
 
-  get showHelperText() {
-    return (
-      Boolean(this.args.helperText) &&
-      !this.args.isFluid &&
-      !this.isInvalid &&
-      !this.isWarn
-    );
-  }
+  showHelperText = (hasHelperBlock: boolean) =>
+    (hasHelperBlock || Boolean(this.args.helperText)) &&
+    !this.args.isFluid &&
+    !this.isInvalid &&
+    !this.isWarn;
 
-  get describedBy() {
-    if (this.isInvalid && this.args.invalidText) {
+  describedBy = (
+    blocks: Record<'helperText' | 'invalidText' | 'warnText', boolean>,
+  ) => {
+    if (this.isInvalid && (blocks.invalidText || this.args.invalidText)) {
       return this.invalidId;
     }
 
-    if (this.isWarn && this.args.warnText) {
+    if (this.isWarn && (blocks.warnText || this.args.warnText)) {
       return this.warnId;
     }
 
-    if (this.showHelperText) {
+    if (this.showHelperText(blocks.helperText)) {
       return this.helperId;
     }
 
     return undefined;
-  }
+  };
 
   // None while the highlight is past the end of the items, once they change.
   get activeDescendant() {
@@ -1000,14 +1002,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
         class={{this.comboBoxClasses}}
         @size={{@size}}
         @disabled={{@disabled}}
-        @isFluid={{@isFluid}}
         @isOpen={{this.isOpen}}
         @invalid={{this.isInvalid}}
-        @invalidText={{@invalidText}}
-        @invalidTextId={{this.invalidId}}
         @warn={{this.isWarn}}
-        @warnText={{@warnText}}
-        @warnTextId={{this.warnId}}
         {{on "focusin" this.handleFocusIn}}
         {{on "focusout" this.handleFocusOut}}
       >
@@ -1027,9 +1024,23 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
             autocomplete="off"
             title={{this.inputValue}}
             value={{this.inputValue}}
-            aria-describedby={{this.describedBy}}
+            aria-describedby={{this.describedBy
+              (hash
+                helperText=(has-block "helperText")
+                invalidText=(has-block "invalidText")
+                warnText=(has-block "warnText")
+              )
+            }}
             ...attributes
-            {{describedBy this.describedBy}}
+            {{describedBy
+              (this.describedBy
+                (hash
+                  helperText=(has-block "helperText")
+                  invalidText=(has-block "invalidText")
+                  warnText=(has-block "warnText")
+                )
+              )
+            }}
             id={{this.id}}
             disabled={{@disabled}}
             readonly={{this.isReadOnly}}
@@ -1119,15 +1130,32 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
             {{/each}}
           {{~/if~}}
         </ListBoxMenu>
-      </ListBox>
-      {{#if this.showHelperText}}
+      </ListBox><ListBoxMessage
+        @isFluid={{@isFluid}}
+        @invalid={{this.isInvalid}}
+        @invalidTextId={{this.invalidId}}
+        @warn={{this.isWarn}}
+        @warnTextId={{this.warnId}}
+      >
+        <:invalidText>
+          {{~unless (has-block "invalidText") @invalidText~}}
+          {{~yield to="invalidText"~}}
+        </:invalidText>
+        <:warnText>
+          {{~unless (has-block "warnText") @warnText~}}
+          {{~yield to="warnText"~}}
+        </:warnText>
+      </ListBoxMessage>
+      {{#if (this.showHelperText (has-block "helperText"))}}
         <div
           id={{this.helperId}}
           dir="auto"
           {{followTextDirection}}
           class="cds--form__helper-text
             {{if @disabled 'cds--form__helper-text--disabled'}}"
-        >{{@helperText}}</div>
+        >{{unless (has-block "helperText") @helperText}}{{yield
+            to="helperText"
+          }}</div>
       {{/if}}
     </div>
   </template>

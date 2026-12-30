@@ -24,6 +24,8 @@ import type {
   FieldValidationArgs,
   FieldHelperArgs,
   FieldLabelArgs,
+  FieldValidationBlocks,
+  FieldHelperBlocks,
 } from './-private/field.gts';
 
 /** What a `DatePicker` binds to its inputs: its `@invalid` and `@warn`. */
@@ -40,7 +42,8 @@ export interface DatePickerInputSignature {
      * Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  };
+  } & FieldValidationBlocks &
+    FieldHelperBlocks;
   Args: FieldValidationArgs &
     FieldHelperArgs &
     FieldLabelArgs & {
@@ -152,13 +155,10 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
     return this.field.readOnly;
   }
 
-  get descriptionId() {
-    return `${this.id}-description`;
-  }
-
-  get hasDescription() {
-    return !!(this.isInvalid || this.isWarn || this.args.helperText);
-  }
+  description = (hasHelperBlock: boolean) =>
+    this.isInvalid || this.isWarn || hasHelperBlock || this.args.helperText
+      ? `${this.id}-description`
+      : undefined;
 
   <template>
     {{~this.featureFlags.marker~}}
@@ -192,9 +192,9 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
           <input
             type="text"
             pattern="\d{1,2}\/\d{1,2}\/\d{4}"
-            aria-describedby={{if this.hasDescription this.descriptionId}}
+            aria-describedby={{this.description (has-block "helperText")}}
             ...attributes
-            {{describedBy (if this.hasDescription this.descriptionId)}}
+            {{describedBy (this.description (has-block "helperText"))}}
             id={{this.id}}
             class="cds--date-picker__input
               {{concat 'cds--date-picker__input--' this.size}}
@@ -233,26 +233,32 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
       {{/if}}
       {{#if this.isInvalid}}
         <div
-          id={{this.descriptionId}}
+          id={{this.description (has-block "helperText")}}
           class="cds--form-requirement"
           dir="auto"
           {{followTextDirection}}
-        >{{@invalidText}}</div>
+        >{{unless (has-block "invalidText") @invalidText}}{{yield
+            to="invalidText"
+          }}</div>
       {{else if this.isWarn}}
         <div
-          id={{this.descriptionId}}
+          id={{this.description (has-block "helperText")}}
           class="cds--form-requirement"
           dir="auto"
           {{followTextDirection}}
-        >{{@warnText}}</div>
-      {{else if @helperText}}
+        >{{unless (has-block "warnText") @warnText}}{{yield
+            to="warnText"
+          }}</div>
+      {{else if (or (has-block "helperText") @helperText)}}
         <div
-          id={{this.descriptionId}}
+          id={{this.description (has-block "helperText")}}
           class="cds--form__helper-text
             {{if @disabled 'cds--form__helper-text--disabled'}}"
           dir="auto"
           {{followTextDirection}}
-        >{{@helperText}}</div>
+        >{{unless (has-block "helperText") @helperText}}{{yield
+            to="helperText"
+          }}</div>
       {{/if}}
     </div>
   </template>

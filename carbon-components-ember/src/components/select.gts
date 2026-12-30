@@ -29,6 +29,8 @@ import type {
   FieldValidationArgs,
   FieldHelperArgs,
   FieldLabelArgs,
+  FieldValidationBlocks,
+  FieldHelperBlocks,
 } from './-private/field.gts';
 
 export interface SelectSignature {
@@ -97,7 +99,8 @@ export interface SelectSignature {
      * field. Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  };
+  } & FieldValidationBlocks &
+    FieldHelperBlocks;
 }
 
 // Carbon titles the select with the selected option's text, or the first
@@ -129,14 +132,11 @@ export default class Select extends Component<SelectSignature> {
 
   // The invalid or warning text replaces the helper text, except inline or
   // fluid: it goes in the field's wrapper, and the helper stays below it.
-  get showHelper() {
-    return (
-      !!this.args.helperText &&
-      (!!this.args.inline ||
-        !!this.args.isFluid ||
-        (!this.field.invalid && !this.field.warn))
-    );
-  }
+  showHelper = (hasHelperBlock: boolean) =>
+    (hasHelperBlock || !!this.args.helperText) &&
+    (!!this.args.inline ||
+      !!this.args.isFluid ||
+      (!this.field.invalid && !this.field.warn));
 
   // Fluid, the validation text goes inside the field, under a divider.
   get isFluid() {
@@ -165,7 +165,7 @@ export default class Select extends Component<SelectSignature> {
     });
   }
 
-  get describedBy() {
+  describedBy = (hasHelperBlock: boolean) => {
     if (this.field.invalid) {
       return this.field.invalidId;
     }
@@ -174,12 +174,16 @@ export default class Select extends Component<SelectSignature> {
       return this.field.warnId;
     }
 
-    if (!this.args.inline && !this.args.isFluid && this.args.helperText) {
+    if (
+      !this.args.inline &&
+      !this.args.isFluid &&
+      (hasHelperBlock || this.args.helperText)
+    ) {
       return this.field.helperId;
     }
 
     return undefined;
-  }
+  };
 
   get sizeClasses() {
     const { size } = this.args;
@@ -289,9 +293,9 @@ export default class Select extends Component<SelectSignature> {
               <select
                 title={{this.title}}
                 disabled={{this.field.disabled}}
-                aria-describedby={{this.describedBy}}
+                aria-describedby={{this.describedBy (has-block "helperText")}}
                 ...attributes
-                {{describedBy this.describedBy}}
+                {{describedBy (this.describedBy (has-block "helperText"))}}
                 id={{this.id}}
                 class="cds--select-input"
                 aria-invalid={{if this.field.invalid "true"}}
@@ -323,30 +327,42 @@ export default class Select extends Component<SelectSignature> {
               {{/if}}
               {{#if this.isFluid}}
                 <hr class="cds--select__divider" />
-                <FieldMessage
-                  @field={{this.field}}
-                  @invalidText={{@invalidText}}
-                  @warnText={{@warnText}}
-                />
+                <FieldMessage @field={{this.field}}>
+                  <:invalidText>
+                    {{~unless (has-block "invalidText") @invalidText~}}
+                    {{~yield to="invalidText"~}}
+                  </:invalidText>
+                  <:warnText>
+                    {{~unless (has-block "warnText") @warnText~}}
+                    {{~yield to="warnText"~}}
+                  </:warnText>
+                </FieldMessage>
               {{/if}}
             </div>
             {{#unless this.isFluid}}
-              <FieldMessage
-                @field={{this.field}}
-                @invalidText={{@invalidText}}
-                @warnText={{@warnText}}
-              />
+              <FieldMessage @field={{this.field}}>
+                <:invalidText>
+                  {{~unless (has-block "invalidText") @invalidText~}}
+                  {{~yield to="invalidText"~}}
+                </:invalidText>
+                <:warnText>
+                  {{~unless (has-block "warnText") @warnText~}}
+                  {{~yield to="warnText"~}}
+                </:warnText>
+              </FieldMessage>
             {{/unless}}
           </InlineWrapper>
         {{/let}}
-        {{#if this.showHelper}}
+        {{#if (this.showHelper (has-block "helperText"))}}
           <div
             id={{this.field.helperId}}
             class="cds--form__helper-text
               {{if this.field.disabled 'cds--form__helper-text--disabled'}}"
             dir="auto"
             {{followTextDirection}}
-          >{{@helperText}}</div>
+          >{{unless (has-block "helperText") @helperText}}{{yield
+              to="helperText"
+            }}</div>
         {{/if}}
       </div>
     </div>

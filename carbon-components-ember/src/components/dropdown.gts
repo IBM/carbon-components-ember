@@ -13,7 +13,7 @@ import Checkmark from './icons/checkmark.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
-import ListBox from './-private/list-box/list-box.gts';
+import ListBox, { ListBoxMessage } from './-private/list-box/list-box.gts';
 import ListBoxMenu from './-private/list-box/list-box-menu.gts';
 import ListBoxMenuIcon from './-private/list-box/list-box-menu-icon.gts';
 import ListBoxMenuItem from './-private/list-box/list-box-menu-item.gts';
@@ -43,6 +43,8 @@ import type {
   FieldValidationArgs,
   FieldHelperArgs,
   FieldLabelArgs,
+  FieldValidationBlocks,
+  FieldHelperBlocks,
 } from './-private/field.gts';
 import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
 
@@ -152,7 +154,8 @@ export interface DropdownSignature<T> {
      * Yields an `AILabel` already set up for it.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
-  };
+  } & FieldValidationBlocks &
+    FieldHelperBlocks;
 }
 
 /**
@@ -231,7 +234,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     return this.field.helperId;
   }
 
-  get describedBy() {
+  describedBy = (hasHelperBlock: boolean) => {
     if (this.isInvalid) {
       return this.invalidId;
     }
@@ -240,12 +243,12 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
       return this.warnId;
     }
 
-    if (this.showHelperText) {
+    if (this.showHelperText(hasHelperBlock)) {
       return this.helperId;
     }
 
     return undefined;
-  }
+  };
 
   itemId = (index: number): string => {
     return `${this.menuId}-item-${index}`;
@@ -261,15 +264,12 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   }
 
   // As in Carbon React, the invalid or warning text replaces the helper.
-  get showHelperText() {
-    return !!(
-      this.args.helperText &&
-      !this.isInline &&
-      !this.args.isFluid &&
-      !this.isInvalid &&
-      !this.isWarn
-    );
-  }
+  showHelperText = (hasHelperBlock: boolean) =>
+    (hasHelperBlock || !!this.args.helperText) &&
+    !this.isInline &&
+    !this.args.isFluid &&
+    !this.isInvalid &&
+    !this.isWarn;
 
   get selectedItem(): T | null {
     return this.args.selectedItem !== undefined
@@ -653,14 +653,9 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         class={{this.dropdownClasses}}
         @size={{@size}}
         @disabled={{@disabled}}
-        @isFluid={{@isFluid}}
         @isOpen={{this.isOpen}}
         @invalid={{this.isInvalid}}
-        @invalidText={{@invalidText}}
-        @invalidTextId={{this.invalidId}}
         @warn={{this.isWarn}}
-        @warnText={{@warnText}}
-        @warnTextId={{this.warnId}}
       >
         {{#if this.isInvalid}}
           <WarningFilled @size="16" @svgClass="cds--list-box__invalid-icon" />
@@ -682,7 +677,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           aria-controls={{this.menuId}}
           aria-activedescendant={{this.activeDescendant}}
           aria-labelledby={{this.labelId}}
-          aria-describedby={{this.describedBy}}
+          aria-describedby={{this.describedBy (has-block "helperText")}}
           aria-disabled={{if @readOnly "true"}}
           disabled={{@disabled}}
           {{on "click" this.handleTriggerClick}}
@@ -756,13 +751,30 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
             {{/each}}
           {{~/if~}}
         </ListBoxMenu>
-      </ListBox>
-      {{#if this.showHelperText}}
+      </ListBox><ListBoxMessage
+        @isFluid={{@isFluid}}
+        @invalid={{this.isInvalid}}
+        @invalidTextId={{this.invalidId}}
+        @warn={{this.isWarn}}
+        @warnTextId={{this.warnId}}
+      >
+        <:invalidText>
+          {{~unless (has-block "invalidText") @invalidText~}}
+          {{~yield to="invalidText"~}}
+        </:invalidText>
+        <:warnText>
+          {{~unless (has-block "warnText") @warnText~}}
+          {{~yield to="warnText"~}}
+        </:warnText>
+      </ListBoxMessage>
+      {{#if (this.showHelperText (has-block "helperText"))}}
         <div
           id={{this.helperId}}
           class="cds--form__helper-text
             {{if @disabled 'cds--form__helper-text--disabled'}}"
-        >{{@helperText}}</div>
+        >{{unless (has-block "helperText") @helperText}}{{yield
+            to="helperText"
+          }}</div>
       {{/if}}
     </div>
   </template>

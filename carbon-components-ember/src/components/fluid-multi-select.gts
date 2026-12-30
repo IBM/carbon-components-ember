@@ -11,6 +11,7 @@ import MultiSelect from './multi-select.gts';
 
 import type { FilterableMultiSelectSignature } from './filterable-multi-select.gts';
 import type { MultiSelectSignature } from './multi-select.gts';
+import type { WithoutTextBlocks } from './-private/field.gts';
 
 export interface FluidMultiSelectSignature<T> {
   Args: Omit<MultiSelectSignature<T>['Args'], 'isFluid'> &
@@ -24,7 +25,7 @@ export interface FluidMultiSelectSignature<T> {
       isFilterable?: boolean;
     };
   Element: MultiSelectSignature<T>['Element'];
-  Blocks: MultiSelectSignature<T>['Blocks'];
+  Blocks: WithoutTextBlocks<MultiSelectSignature<T>['Blocks']>;
 }
 
 /**

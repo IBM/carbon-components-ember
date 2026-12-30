@@ -13,6 +13,7 @@ import type {
   DatePickerInputSignature,
   DatePickerState,
 } from './date-picker-input.gts';
+import type { WithoutTextBlocks } from './-private/field.gts';
 
 export interface FluidDatePickerInputSignature {
   Element: DatePickerInputSignature['Element'];
@@ -35,7 +36,7 @@ export interface FluidDatePickerInputSignature {
     /** Bound by the `FluidDatePicker` that yields this input. */
     picker?: FluidDatePickerState;
   };
-  Blocks: DatePickerInputSignature['Blocks'];
+  Blocks: WithoutTextBlocks<DatePickerInputSignature['Blocks']>;
 }
 
 /** What a `FluidDatePicker` passes to the inputs it yields. */

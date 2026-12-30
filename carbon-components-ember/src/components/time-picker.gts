@@ -23,6 +23,7 @@ import type {
   FieldValidationArgs,
   FieldHelperArgs,
   FieldLabelArgs,
+  FieldValidationBlocks,
 } from './-private/field.gts';
 
 export interface TimePickerSignature {
@@ -85,6 +86,11 @@ export interface TimePickerSignature {
   Element: HTMLInputElement;
   Blocks: {
     /**
+     * The text of the warning state, in place of `@warningText`, when it's more
+     * than plain text, such as one with a link.
+     */
+    warningText: [];
+    /**
      * Render `TimePickerSelect`s next to the `<input>` with the one it yields.
      * As in Carbon React, it takes the picker's `@disabled` unless given its
      * own, and is read-only while the picker is, unless it's disabled.
@@ -92,7 +98,7 @@ export interface TimePickerSignature {
     default: [
       TimePickerSelect: WithBoundArgs<typeof TimePickerSelect, 'picker'>,
     ];
-  };
+  } & Pick<FieldValidationBlocks, 'invalidText'>;
 }
 
 export default class TimePicker extends Component<TimePickerSignature> {
@@ -200,11 +206,16 @@ export default class TimePicker extends Component<TimePickerSignature> {
         </div>
         {{~yield (component TimePickerSelect picker=this)~}}
       </div>
-      <FieldMessage
-        @field={{this.field}}
-        @invalidText={{@invalidText}}
-        @warnText={{@warningText}}
-      />
+      <FieldMessage @field={{this.field}}>
+        <:invalidText>
+          {{~unless (has-block "invalidText") @invalidText~}}
+          {{~yield to="invalidText"~}}
+        </:invalidText>
+        <:warnText>
+          {{~unless (has-block "warningText") @warningText~}}
+          {{~yield to="warningText"~}}
+        </:warnText>
+      </FieldMessage>
     </div>
   </template>
 }

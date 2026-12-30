@@ -18,6 +18,7 @@ import { translator } from '../utils/translator.ts';
 import type Owner from '@ember/owner';
 import type {
   FieldValidationArgs,
+  FieldValidationBlocks,
   FieldHelperArgs,
   FieldLabelArgs,
 } from './-private/field.gts';
@@ -146,6 +147,7 @@ export interface SliderSignature {
       unstable_valueUpper?: number;
     };
   Element: HTMLDivElement;
+  Blocks: FieldValidationBlocks;
 }
 
 export default class Slider extends Component<SliderSignature> {
@@ -918,7 +920,8 @@ export default class Slider extends Component<SliderSignature> {
           dir="auto"
           {{followTextDirection}}
         >
-          {{~@invalidText~}}
+          {{~unless (has-block "invalidText") @invalidText~}}
+          {{~yield to="invalidText"~}}
         </div>
       {{/if}}
       {{#if this.warn}}
@@ -927,7 +930,8 @@ export default class Slider extends Component<SliderSignature> {
           dir="auto"
           {{followTextDirection}}
         >
-          {{~@warnText~}}
+          {{~unless (has-block "warnText") @warnText~}}
+          {{~yield to="warnText"~}}
         </div>
       {{/if}}
       {{#if this.correctedValue}}
