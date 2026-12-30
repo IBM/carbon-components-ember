@@ -63,6 +63,60 @@ try {
 </script>
 ```
 
+### In an App With Its Own Styles
+
+Carbon's compiled stylesheet resets every element and styles `<body>`, headings and links. That suits an app that's all Carbon, but in one that moves to Carbon page by page it changes the other pages too. There, build Carbon's styles from its Sass, with those rules kept to Carbon's components:
+
+```scss
+@use "@carbon/styles/scss/config" with (
+  $css--body: false,
+  $css--default-type: false,
+  $css--font-face: false,
+  $css--reset: false
+);
+@use "@carbon/styles/scss/reset";
+@use "@carbon/styles/scss/type";
+@use "@carbon/styles";
+
+// The reset for each component's own elements. `<html>` has the theme's class.
+:where([class*="cds--"]:not(button, dialog, hr, input, optgroup, option, select, svg, svg *, textarea)):not(html) {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  font: inherit;
+  vertical-align: baseline;
+}
+
+:is(button, input, select, textarea):where([class*="cds--"]) {
+  border-radius: 0;
+  font-family: inherit;
+}
+
+:is(ol, ul):where([class*="cds--"]) {
+  list-style: none;
+}
+
+// The reset and default type for what's inside them, except in `Content`,
+// which holds the app's pages.
+:where([class*="cds--"]:not(html, .cds--content)) {
+  box-sizing: border-box;
+
+  &::before,
+  &::after {
+    box-sizing: inherit;
+  }
+
+  @include reset.reset;
+  @include type.default-type;
+}
+```
+
+Load it in place of `@carbon/styles/css/styles.css`, after the app's own styles. The app needs `sass` installed. `carbon-components-ember/styles.css` stays as it is: all it sets for the whole page is custom properties on `:root`.
+
+- The components take the page's font, line height and text color, which Carbon sets on `<body>`. If the page's font is IBM Plex, set `$use-akamai-cdn: true` in place of `$css--font-face: false`, which loads it from IBM's CDN, as the compiled stylesheet does.
+- Your own markup inside a component, such as a Modal or a Tile, gets the reset too. If another component than `Content` holds your pages, add its class beside `.cds--content`.
+- Your app's rules for elements still reach Carbon's components where they're more specific than an element's name (`a:hover`, `:any-link`) or set something the reset leaves alone (`button { text-transform: uppercase; }`). Add `:not([class*="cds--"])` to those.
+
 ## Use
 
 Import components into your `.gts` templates, from the package or from each component's own module. In a classic ember-cli build, use the modules (`carbon-components-ember/components/button`): ember-auto-import bundles everything `carbon-components-ember/components` exports, whichever components you use.
