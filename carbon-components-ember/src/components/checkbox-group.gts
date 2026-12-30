@@ -36,6 +36,7 @@ export interface CheckboxGroupSignature {
        * at.
        */
       legendId?: FormGroupSignature['Args']['legendId'];
+      /** Provide the text to be rendered inside of the fieldset legend. */
       legendText?: FormGroupSignature['Args']['legendText'];
       /**
        * Provide the orientation for how the checkboxes should be displayed.
