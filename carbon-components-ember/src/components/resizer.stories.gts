@@ -198,6 +198,10 @@ TwoPanelsVertical.test(
   'arrow keys resize the panels and Home collapses the first',
   async ({ canvas, canvasElement, userEvent }) => {
     const left = canvasElement.querySelector<HTMLElement>('[data-test-left]')!;
+
+    // The panel is as wide as its text, so its font must have loaded.
+    left.getBoundingClientRect();
+    await document.fonts.ready;
     const before = left.getBoundingClientRect().width;
 
     canvas.getByRole('separator').focus();

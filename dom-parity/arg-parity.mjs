@@ -26,6 +26,7 @@ import {
   createProgram,
   describe,
   emberComponents,
+  isOptional,
   readOwnTypes,
   signatureOf,
   signatureTypes,
@@ -57,7 +58,7 @@ export const isIdiom = (name, prop) =>
   /^(aria|data)-|^(role|style|tabIndex)$/.test(name) ||
   prop.domEvent;
 
-const CATEGORIES = ['missing', 'extra', 'values', 'defaults'];
+const CATEGORIES = ['missing', 'extra', 'required', 'values', 'defaults'];
 
 const USAGE = `Usage: pnpm --filter dom-parity args [options]
 
@@ -72,6 +73,7 @@ component of the same name, in the @carbon/react version dom-parity pins:
            (...attributes)
   extra    arguments React has no prop for, other than those a parent binds
            when it yields the component
+  required arguments our types require and React's don't
   values   arguments whose values differ from React's
   defaults arguments whose @default tag, which the docs show, isn't React's
            default, or without one, what our code falls back to
@@ -221,7 +223,15 @@ function unionProps(checker, reactModule, name, type) {
     members.find((props) =>
       declared.every((prop) => props.some((p) => p.name === prop)),
     );
-  return own || [...new Map(members.flat().map((p) => [p.name, p])).values()];
+  if (own) return own;
+  const props = new Map();
+  for (const prop of members.flat()) {
+    // One that any member requires counts as required.
+    if (!props.has(prop.name) || isOptional(props.get(prop.name))) {
+      props.set(prop.name, prop);
+    }
+  }
+  return [...props.values()];
 }
 
 const exported = (checker, reactModule, name) => {
@@ -347,13 +357,19 @@ export function readTypes({
         // passes on to the component it renders.
         own: isReactOwn(prop) && !passedOnNames.has(prop.name),
         deprecated: isDeprecated(prop),
+        optional: isOptional(prop),
         domEvent: isDomEvent(checker, domEvents, prop.name, type),
         default: defaults.get(prop.name),
         ...describe(type),
       });
     }
     if (polymorphic) {
-      props.set('as', { own: true, deprecated: false, kind: 'other' });
+      props.set('as', {
+        own: true,
+        deprecated: false,
+        optional: true,
+        kind: 'other',
+      });
     }
 
     const module = checker.getAliasedSymbol(exports.get(`Ember_${name}`));
@@ -419,6 +435,7 @@ export function compareArgs({
 }) {
   const missing = [];
   const extra = [];
+  const required = [];
   const values = [];
   const defaults = [];
   for (const [name, prop] of props) {
@@ -433,12 +450,21 @@ export function compareArgs({
       if (!bound.has(name)) extra.push(name);
       continue;
     }
+    if (
+      prop.optional &&
+      !prop.deprecated &&
+      !arg.optional &&
+      !bound.has(name)
+    ) {
+      required.push(name);
+    }
     const difference = compareValues(prop, arg);
     if (difference) values.push({ name, ...difference });
   }
   return {
     missing: missing.sort(),
     extra: extra.sort(),
+    required: required.sort(),
     values: values.sort((a, b) => a.name.localeCompare(b.name)),
     defaults: defaults.sort((a, b) => a.name.localeCompare(b.name)),
   };
@@ -452,7 +478,14 @@ export function compareOwnDefaults({ args, fallbacks }) {
     blocks: new Set(),
     fallbacks,
   });
-  return { missing: [], extra: [], values: [], defaults, own: true };
+  return {
+    missing: [],
+    extra: [],
+    required: [],
+    values: [],
+    defaults,
+    own: true,
+  };
 }
 
 const namesOf = (difference, category) =>
@@ -529,6 +562,7 @@ export function withoutAccepted(differences, accepted) {
       ...difference,
       missing: difference.missing.filter((name) => ok('missing', name)),
       extra: difference.extra.filter((name) => ok('extra', name)),
+      required: difference.required.filter((name) => ok('required', name)),
       values: difference.values.filter(({ name }) => ok('values', name)),
       defaults: difference.defaults.filter(({ name }) => ok('defaults', name)),
     });
@@ -584,6 +618,11 @@ export function formatComponent(name, difference) {
   }
   if (difference.extra.length) {
     lines.push(`  extra:   ${difference.extra.map((n) => `@${n}`).join(', ')}`);
+  }
+  if (difference.required.length) {
+    lines.push(
+      `  required: ${difference.required.map((n) => `@${n}`).join(', ')}`,
+    );
   }
   if (difference.values.length) {
     lines.push(
