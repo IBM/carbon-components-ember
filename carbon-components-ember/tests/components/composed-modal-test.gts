@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { click, find, focus, render, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import style from 'ember-style-modifier';
 import ComposedModal from '#src/components/composed-modal.gts';
 
 const DIALOG = 'dialog.cds--modal';
@@ -344,14 +345,21 @@ module('Integration | Component | ComposedModal', function (hooks) {
           void calls.push([id, options]);
       }
 
+      const content = find('.cds--modal-content') as HTMLElement;
+
+      content.scrollIntoView = (options) =>
+        void calls.push(['content', options]);
+
       await focus('#first');
       await focus('#second');
       assert.deepEqual(calls, [], 'one in view stays where it is');
 
+      await focus(content);
+      assert.deepEqual(calls, [], 'the content itself does too');
+
       await focus('#last');
       assert.deepEqual(calls.splice(0), [['last', { block: 'center' }]]);
 
-      const content = find('.cds--modal-content')!;
       const { bottom } = find('#middle')!.getBoundingClientRect();
 
       content.scrollTop += bottom - content.getBoundingClientRect().bottom + 10;
@@ -361,6 +369,38 @@ module('Integration | Component | ComposedModal', function (hooks) {
         [['middle', { block: 'center' }]],
         "Carbon's fade hides one at the bottom",
       );
+    });
+
+    test('a field focused as the modal opens is brought out from under the fade', async function (assert) {
+      const open = tracked(false);
+      const lines = Array.from({ length: 100 }, (_, index) => index);
+
+      await render(
+        <template>
+          <ComposedModal @open={{open.value}} as |ModalHeader ModalBody|>
+            <ModalHeader />
+            <ModalBody @hasScrollingContent={{true}}>
+              {{#each lines key="@index" as |line|}}
+                <p>{{line}}</p>
+              {{/each}}
+              <input
+                aria-label="Domain"
+                data-modal-primary-focus
+                {{style position="sticky" bottom="10px"}}
+              />
+            </ModalBody>
+          </ComposedModal>
+        </template>,
+      );
+
+      const calls: unknown[] = [];
+
+      find('[data-modal-primary-focus]')!.scrollIntoView = (options) =>
+        void calls.push(options);
+
+      open.value = true;
+      await settled();
+      assert.deepEqual(calls, [{ block: 'center' }]);
     });
 
     test("scrolling content is a region named after the header's label", async function (assert) {

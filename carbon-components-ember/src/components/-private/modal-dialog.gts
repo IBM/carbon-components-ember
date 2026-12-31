@@ -293,16 +293,15 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
 
     const content = next.closest('.cds--modal-scroll-content');
 
-    if (!content) {
+    if (!content || content === next) {
       return;
     }
 
     const box = content.getBoundingClientRect();
     const { top, bottom } = next.getBoundingClientRect();
-    // Carbon's mask fades out the last 80px.
-    const fade = getComputedStyle(content).maskImage === 'none' ? 0 : 80;
 
-    if (top < box.top || bottom > box.bottom - fade) {
+    // Carbon fades out the last 80px, a frame after the modal opens.
+    if (top < box.top || bottom > box.bottom - 80) {
       next.scrollIntoView({ block: 'center' });
     }
   };
