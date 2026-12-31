@@ -977,6 +977,61 @@ module('Integration | Component | PageHeader', function (hooks) {
     assert.dom('.cds--page-header').doesNotHaveClass(sticky);
   });
 
+  test('what the page positions scrolls under the bars that stay', async function (assert) {
+    const state = trackedObject({ disable: false });
+
+    await render(
+      <template>
+        <style nonce={{nonce}}>
+          .scroller {
+            overflow: auto;
+            height: 200px;
+          }
+          .positioned {
+            position: relative;
+            z-index: 10;
+            height: 600px;
+          }
+        </style>
+        <div class="scroller">
+          <PageHeader as |PageHeader|>
+            <PageHeader.BreadcrumbBar />
+            <PageHeader.Content @title="Title" />
+            <PageHeader.TabBar @disableStickyTabBar={{state.disable}}>
+              Tabs
+            </PageHeader.TabBar>
+          </PageHeader>
+          <div class="positioned"></div>
+        </div>
+      </template>,
+    );
+
+    const scroller = document.querySelector('.scroller')!;
+
+    const inFront = (part: string) => {
+      const { left, top, width, height } = document
+        .querySelector(`.cds--page-header__${part}`)!
+        .getBoundingClientRect();
+
+      return document
+        .elementFromPoint(left + width / 2, top + height / 2)
+        ?.closest('.cds--page-header, .positioned')?.classList[0];
+    };
+
+    scroller.scrollTop = 400;
+    assert.strictEqual(inFront('breadcrumb-bar'), 'cds--page-header');
+    assert.strictEqual(inFront('tab-bar'), 'cds--page-header');
+
+    state.disable = true;
+    await settled();
+    scroller.scrollTop = 400;
+    assert.strictEqual(
+      inFront('breadcrumb-bar'),
+      'cds--page-header',
+      'the breadcrumb bar, when the tab bar scrolls away',
+    );
+  });
+
   test('its observers disconnect when the header goes', async function (assert) {
     const state = trackedObject({ shown: true });
 

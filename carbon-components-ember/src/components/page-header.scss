@@ -1,0 +1,10 @@
+// Carbon's header sticks to the top of the page without a layer of its own,
+// so what the page positions, such as a field, scrolls over it. This is above
+// the layers Carbon's components use inside a page (up to 10), and below its
+// popovers, menus, side nav and app header. Without a sticky tab bar, the
+// breadcrumb bar is what stays in place.
+.cds--page-header__next,
+.cds--page-header.cds--page-header__next.cds--page-header--disable-sticky-tab-bar
+  .cds--page-header__breadcrumb-bar {
+  z-index: 11;
+}
