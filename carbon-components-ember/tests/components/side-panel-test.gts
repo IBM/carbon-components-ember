@@ -653,6 +653,123 @@ module('Integration | Component | SidePanel', function (hooks) {
 
       assert.dom('#launcher').isFocused();
     });
+
+    for (const [how, change] of [
+      ['closes', (state: State) => (state.open = false)],
+      ['is removed while open', (state: State) => (state.show = false)],
+    ] as const) {
+      test(`focus returns to where it came from when it ${how}`, async function (assert) {
+        const state = new State();
+
+        state.open = false;
+        await render(
+          <template>
+            <button type="button" id="opener">Open</button>
+            <button type="button" id="other">Other</button>
+            {{#if state.show}}
+              <SidePanel @open={{state.open}} @title="Title">
+                <input id="field" />
+              </SidePanel>
+            {{/if}}
+          </template>,
+        );
+        await focus('#opener');
+        state.open = true;
+        await waitUntil(() => document.activeElement?.closest(PANEL), {
+          timeout: 3000,
+        });
+        await focus('#field');
+
+        change(state);
+        await settled();
+
+        assert.dom('#opener').isFocused();
+      });
+
+      test(`focus stays where it went when it ${how}`, async function (assert) {
+        const state = new State();
+
+        state.open = false;
+        await render(
+          <template>
+            <button type="button" id="opener">Open</button>
+            <button type="button" id="other">Other</button>
+            {{#if state.show}}
+              <SidePanel @open={{state.open}} @title="Title" />
+            {{/if}}
+          </template>,
+        );
+        await focus('#opener');
+        state.open = true;
+        await waitUntil(() => document.activeElement?.closest(PANEL), {
+          timeout: 3000,
+        });
+        await focus('#other');
+
+        change(state);
+        await settled();
+
+        assert.dom('#other').isFocused();
+      });
+    }
+
+    test('a removed panel focuses @launcherButtonRef only if it had focus', async function (assert) {
+      const state = new State();
+
+      await render(
+        <template>
+          <button type="button" id="launcher" {{capture state}}>Open</button>
+          <button type="button" id="other">Other</button>
+          {{#if state.show}}
+            <SidePanel
+              @open={{true}}
+              @title="Title"
+              @launcherButtonRef={{state.launcher}}
+            >
+              <input id="field" />
+            </SidePanel>
+          {{/if}}
+        </template>,
+      );
+      await focus('#field');
+      state.show = false;
+      await settled();
+      assert.dom('#launcher').isFocused();
+
+      state.show = true;
+      await settled();
+      await focus('#other');
+      state.show = false;
+      await settled();
+      assert.dom('#other').isFocused();
+    });
+
+    test('a slide-in panel returns focus once it had it', async function (assert) {
+      const state = new State();
+
+      await render(
+        <template>
+          <button type="button" id="opener">Open</button>
+          <div id="page">
+            <SidePanel
+              @open={{state.open}}
+              @title="Title"
+              @slideIn={{true}}
+              @selectorPageContent="#page"
+            >
+              <input id="field" />
+            </SidePanel>
+          </div>
+        </template>,
+      );
+      await arrived();
+      await focus('#opener');
+      await focus('#field');
+
+      state.open = false;
+      await settled();
+      assert.dom('#opener').isFocused();
+    });
   });
 
   module('presence', function () {

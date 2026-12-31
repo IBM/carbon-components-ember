@@ -115,7 +115,8 @@ export interface SidePanelSignature {
     /** Text above the title. It needs a `@title`. */
     labelText?: string;
     /**
-     * The element to return focus to once the panel closes.
+     * The element to return focus to once the panel closes. Without it, focus
+     * goes back to the element it came to the panel from.
      */
     launcherButtonRef?: HTMLElement | null;
     /**
@@ -288,6 +289,8 @@ export default class SidePanel extends Component<SidePanelSignature> {
   }
 
   wasOpen = false;
+  // Where focus came to the panel from, to give it back once it closes.
+  opener?: HTMLElement;
   scrollAnimationDistance = 0;
   labelTextHeight = 0;
   previousStep?: number;
@@ -615,15 +618,45 @@ export default class SidePanel extends Component<SidePanelSignature> {
     },
   );
 
-  returnFocus = modifier((_panel: HTMLElement, [open]: [boolean]) => {
+  rememberOpener = (event: FocusEvent) => {
+    const panel = event.currentTarget as HTMLElement;
+    const from = event.relatedTarget;
+
+    if (from instanceof HTMLElement && !panel.contains(from)) {
+      this.opener ??= from;
+    }
+  };
+
+  returnFocus = modifier((panel: HTMLElement, [open]: [boolean]) => {
     const closed = this.wasOpen && !open;
 
     this.wasOpen = open;
 
     if (closed) {
-      afterRender(this, () => this.args.launcherButtonRef?.focus());
+      afterRender(this, () =>
+        // Carbon React focuses the ref wherever focus is by then.
+        this.giveFocusBack(panel, Boolean(this.args.launcherButtonRef)),
+      );
     }
   });
+
+  // An app can remove the panel while it's open. With no arguments, this one
+  // never runs again, so its teardown is the panel's.
+  returnFocusOnRemove = modifier((panel: HTMLElement) => () => {
+    if (this.wasOpen) {
+      this.giveFocusBack(panel);
+    }
+  });
+
+  giveFocusBack(panel: HTMLElement, always = false) {
+    const active = document.activeElement;
+
+    if (always || active === document.body || panel.contains(active)) {
+      (this.args.launcherButtonRef ?? this.opener)?.focus();
+    }
+
+    this.opener = undefined;
+  }
 
   lockScroll = modifier((_overlay: HTMLElement, [open]: [boolean]) => {
     if (!open) {
@@ -953,6 +986,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
         {{this.closeOnEscape @open @slideIn}}
         {{this.focusOnOpen @open this.complete @selectorPrimaryFocus @slideIn}}
         {{this.returnFocus @open}}
+        {{this.returnFocusOnRemove}}
         {{this.syncSlideIn
           @open
           @slideIn
@@ -973,6 +1007,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
         {{on "animationstart" this.handleAnimationStart}}
         {{on "animationend" this.handleAnimationEnd}}
         {{on "keydown" this.handleKeyDown}}
+        {{on "focusin" this.rememberOpener}}
       >
         {{#if this.showResizer}}
           <Resizer
