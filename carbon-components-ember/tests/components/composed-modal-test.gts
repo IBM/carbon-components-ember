@@ -345,14 +345,21 @@ module('Integration | Component | ComposedModal', function (hooks) {
           void calls.push([id, options]);
       }
 
+      const content = find('.cds--modal-content') as HTMLElement;
+
+      content.scrollIntoView = (options) =>
+        void calls.push(['content', options]);
+
       await focus('#first');
       await focus('#second');
       assert.deepEqual(calls, [], 'one in view stays where it is');
 
+      await focus(content);
+      assert.deepEqual(calls, [], 'the content itself does too');
+
       await focus('#last');
       assert.deepEqual(calls.splice(0), [['last', { block: 'center' }]]);
 
-      const content = find('.cds--modal-content')!;
       const { bottom } = find('#middle')!.getBoundingClientRect();
 
       content.scrollTop += bottom - content.getBoundingClientRect().bottom + 10;

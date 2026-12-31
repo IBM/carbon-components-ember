@@ -293,7 +293,7 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
 
     const content = next.closest('.cds--modal-scroll-content');
 
-    if (!content) {
+    if (!content || content === next) {
       return;
     }
 
