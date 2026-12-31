@@ -26,6 +26,8 @@ import {
   scrollableAncestor,
 } from './page-header/-page-header-utils.ts';
 
+import './page-header.scss';
+
 import type { WithBoundArgs } from '@glint/template';
 import type { PageHeaderObserverState } from './page-header/-page-header-utils.ts';
 
