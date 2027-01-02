@@ -262,6 +262,8 @@ jobs:
           merge-multiple: true
           path: diffs
 
+      # Only for its newest commit: an older run that finishes last mustn't
+      # replace the newer one's screenshots and comment.
       - name: Find the branch's pull request
         id: pr
         if: needs.changes.outputs.screenshots-run
@@ -270,7 +272,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f head="$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME" \
-            --jq '.[0] // empty | "number=\(.number)\npreview=\(any(.labels[]; .name == "preview"))"' >> "$GITHUB_OUTPUT"
+            --jq '.[0] // empty | select(.head.sha == env.GITHUB_SHA) | "number=\(.number)\npreview=\(any(.labels[]; .name == "preview"))"' >> "$GITHUB_OUTPUT"
 
       # As two commits, main's screenshots and then the branch's under the same
       # names, so GitHub can compare them. On a ref of the PR's own that isn't a
