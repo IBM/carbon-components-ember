@@ -4,6 +4,8 @@
 
 Your component keeps whether the modal is open. The modal never closes by itself: it calls `@onRequestClose` or `@onRequestSubmit`, and you clear `@open` there.
 
+The close button, <kbd>Escape</kbd> and the button with `@secondaryButtonText` (unless it has `@onSecondarySubmit`) call `@onRequestClose`. So does a click outside a passive modal, but not one outside a modal with action buttons, so that a stray click doesn't lose what the user filled in. Carbon's guidelines say the same of [passive](https://www.carbondesignsystem.com/components/modal/usage/#dismissing-a-passive-modal) and [transactional](https://www.carbondesignsystem.com/components/modal/usage/#dismissing-a-transactional-modal) modals. `@preventCloseOnClickOutside` changes it: `true` keeps a passive modal open, and `false` lets one with action buttons close, which Carbon advises against.
+
 [With State Manager](#anchor--components-modal--with-state-manager) shows it with a button that opens the modal.
 
 Render it wherever suits your component, next to the button that opens it, for example. An open modal is in the browser's top layer, so it needs no portal, and no ancestor's `overflow` or `z-index` affects it.
