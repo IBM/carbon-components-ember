@@ -99,16 +99,10 @@ export const Blue = meta.story({
   },
 });
 
-export const TemporaryExample = meta.story({
-  args: {
-    type: 'green',
-  },
-});
-
 export const Small = meta.story({
   args: {
     type: 'purple',
-    size: 'lg',
+    size: 'sm',
   },
 });
 
@@ -141,7 +135,7 @@ export const ReadOnly = meta.story({
   render: (args: StoryArgs) => <template>
     <div>
       {{#each TYPES as |type index|}}
-        <Tag @type={{type}} @size="lg" @disabled={{args.disabled}}>
+        <Tag @type={{type}} @size={{args.size}} @disabled={{args.disabled}}>
           {{if index args.label "Tag content with a long text description"}}
         </Tag>
       {{/each}}
