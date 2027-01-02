@@ -207,6 +207,7 @@ jobs:
         run: |
           ref="story-screenshots/pr-$PR"
           # Most pull requests have none.
-          if [[ -n $(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/$ref" --jq ".[] | select(.ref == \"refs/$ref\").ref") ]]; then
+          found=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/$ref" --jq ".[] | select(.ref == \"refs/$ref\").ref")
+          if [[ -n $found ]]; then
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/$ref"
           fi
