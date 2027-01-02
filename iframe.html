@@ -1,0 +1,25 @@
+<!doctype html>
+<!--
+  The docs site's root page. docs.yml publishes it as index.html and
+  iframe.html, so links to a story, or to one in a frame, work without
+  versions/main/: `/?path=/story/…` and `/iframe.html?id=…`.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Carbon Components Ember</title>
+    <link
+      rel="canonical"
+      href="https://ibm.github.io/carbon-components-ember/versions/main/"
+    />
+    <script>
+      const { pathname, search, hash } = window.location;
+      const page = pathname.endsWith('/iframe.html') ? 'iframe.html' : '';
+
+      window.location.replace(`versions/main/${page}${search}${hash}`);
+    </script>
+  </head>
+  <body>
+    <p><a href="versions/main/">Carbon Components Ember's documentation</a></p>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+import{n as r}from"./rolldown-runtime-CJg47qD-.js";import{At as t,kt as e}from"./iframe-DsCPeOIo.js";var n;function s(){return(s=r(()=>{e(),n=t((r,[t])=>{const e=new MutationObserver(()=>t());return e.observe(r,{childList:!0,subtree:!0}),()=>e.disconnect()})}))()}export{n,s as t};

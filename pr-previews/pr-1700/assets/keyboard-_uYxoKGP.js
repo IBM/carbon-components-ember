@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-BnWHs9CS.js";function t(n){return"Enter"===n.key||" "===n.key}function r(n){n.stopPropagation(),"Escape"===n.key&&n.preventDefault()}function e(){return(e=n(()=>{}))()}export{t as n,r,e as t};

@@ -1,0 +1,1 @@
+import{n as t}from"./rolldown-runtime-BnWHs9CS.js";function s({type:t,size:s,disabled:n},...a){return["cds--tag",...a,t&&`cds--tag--${t}`,n&&"cds--tag--disabled",s&&`cds--tag--${s}`,s&&`cds--layout--size-${s}`].filter(Boolean).join(" ")}function n(){return(n=t(()=>{}))()}export{s as n,n as t};

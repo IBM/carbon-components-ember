@@ -1,0 +1,1 @@
+.cds--text-area__wrapper:not(.cds--text-area__wrapper--cols) .cds--text-area{inline-size:100%}.cds--text-area__wrapper--cols .cds--text-area{resize:none}:is(.cds--form-item:has(.cds--text-area__wrapper--cols)>.cds--form__helper-text,.cds--form-item:has(.cds--text-area__wrapper--cols)>.cds--form-requirement){overflow-wrap:break-word;inline-size:0;min-inline-size:100%}

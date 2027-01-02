@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-BnWHs9CS.js";function n(e,n,o=null){"moveBefore"in e&&e.isConnected&&n.isConnected?e.moveBefore(n,o):e.insertBefore(n,o)}function o(){return(o=e(()=>{}))()}export{n,o as t};
