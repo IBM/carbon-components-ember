@@ -63,6 +63,15 @@ type TestContext = Parameters<Parameters<typeof Default.test>[2]>[0];
 
 const ERROR = '.cds-aichat-error-message__text';
 
+// Waits for a long answer. `findBy*` searches the whole page again for each word
+// that arrives, which takes Firefox longer than the answer on a slow machine.
+const answered = ({ canvasElement }: TestContext) =>
+  waitFor(() =>
+    expect(
+      canvasElement.querySelector('.ai-chat-example__feedback'),
+    ).not.toBeNull(),
+  );
+
 const openHistory = ({ canvas, userEvent }: TestContext) =>
   userEvent.click(canvas.getByRole('button', { name: 'Chat history' }));
 
@@ -80,13 +89,15 @@ const selectChat = async (context: TestContext, name: string) => {
 Default.test(
   'answers a suggestion with its steps and a table',
   { args: { delay: 2 } },
-  async ({ canvas, userEvent, args }) => {
+  async (context) => {
+    const { canvas, userEvent, args } = context;
     const prompt = 'Which services had the most errors?';
 
     await userEvent.click(await canvas.findByRole('button', { name: prompt }));
     await expect(args.onSend).toHaveBeenCalledWith(prompt);
     await expect(canvas.getByPlaceholderText('Type a message…')).toHaveFocus();
 
+    await answered(context);
     await canvas.findByText(/^Assistant said/);
     await expect(canvas.getByRole('table')).toBeVisible();
   },
@@ -176,8 +187,9 @@ Default.test(
     await userEvent.click(
       await canvas.findByRole('button', { name: /^Why did checkout/ }),
     );
+    await answered(context);
 
-    const dislike = await canvas.findByRole('button', { name: 'Bad response' });
+    const dislike = canvas.getByRole('button', { name: 'Bad response' });
 
     await userEvent.click(dislike);
     await userEvent.click(
@@ -219,7 +231,7 @@ Default.test(
     const prompt = 'Which services had the most errors?';
 
     await userEvent.click(await canvas.findByRole('button', { name: prompt }));
-    await canvas.findByRole('button', { name: 'Good response' });
+    await answered(context);
     await selectChat(context, 'Who owns the search service?');
     await expect(await canvas.findByText(/team does/)).toBeVisible();
     await expect(canvas.queryByRole('table')).toBeNull();
