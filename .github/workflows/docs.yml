@@ -273,8 +273,8 @@ jobs:
             --jq '.[0] // empty | "number=\(.number)\npreview=\(any(.labels[]; .name == "preview"))"' >> "$GITHUB_OUTPUT"
 
       # As two commits, main's screenshots and then the branch's under the same
-      # names, so the second one's page on GitHub compares them. On a ref of
-      # the PR's own that isn't a branch, which pr-preview.yml deletes.
+      # names, so GitHub can compare them. On a ref of the PR's own that isn't a
+      # branch, which pr-preview.yml deletes.
       - name: Publish the screenshots that differ
         id: publish
         if: steps.pr.outputs.number && hashFiles('diffs/**/*-actual-chromium-linux.png')
@@ -327,7 +327,6 @@ jobs:
           STORIES: ${{ needs.stories.result }}
         with:
           script: |
-            const { createHash } = require('node:crypto');
             const fs = require('node:fs');
             const path = require('node:path');
             const { owner, repo } = context.repo;
@@ -339,9 +338,7 @@ jobs:
             // By commit, so GitHub's image cache never shows an earlier one's.
             const { BRANCH_IMAGES, MAIN_IMAGES } = process.env;
             const raw = `https://raw.githubusercontent.com/${owner}/${repo}`;
-            const comparison = `${context.serverUrl}/${owner}/${repo}/commit/${BRANCH_IMAGES}`;
-            // GitHub's anchor for a file on a commit's page.
-            const anchor = (file) => `#diff-${createHash('sha256').update(file).digest('hex')}`;
+            const comparison = `${context.serverUrl}/${owner}/${repo}/compare/${MAIN_IMAGES}..${BRANCH_IMAGES}`;
 
             // diffs/**/<component>/<story>-actual-chromium-linux.png, with
             // -diff and -reference beside it when main has the story.
@@ -372,12 +369,11 @@ jobs:
                 reference && `[main's](${raw}/${MAIN_IMAGES}/${id}.png)`,
                 `[this branch's](${raw}/${BRANCH_IMAGES}/${id}.png)`,
               ].filter(Boolean);
-              const compare = reference ? `[compare](${comparison}${anchor(`${id}.png`)}) · ` : '';
               const shown = `${diff ? 'diffs/' : ''}${id}.png`;
               return [
                 `<details><summary>${id}</summary>`,
                 '',
-                `${links(id)} · ${compare}full size: ${full.join(', ')}`,
+                `${links(id)} · full size: ${full.join(', ')}`,
                 '',
                 `![${diff ? 'What changed' : "This branch's screenshot"}](${raw}/${BRANCH_IMAGES}/${shown})`,
                 '',
@@ -405,10 +401,13 @@ jobs:
               body = [
                 `At ${context.sha.slice(0, 7)}, these stories' screenshots differ from main's (${baseline}):`,
                 '',
+                ...(published
+                  ? [`[Compare them on GitHub](${comparison}) side by side, with a swipe or as an onion skin.`, '']
+                  : []),
                 ...entries,
                 '',
                 published
-                  ? `Expand a story to see what changed, or [compare them all](${comparison}) side by side, with a swipe or as an onion skin. The images are also in the [run's artifacts](${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}#artifacts).`
+                  ? `Expand a story to see what changed. The images are also in the [run's artifacts](${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}#artifacts).`
                   : `Their reference, actual and diff images are in the [run's artifacts](${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}#artifacts).`,
                 process.env.STALE
                   ? "Main has changed since, so some may be main's own; they don't fail the Docs check."
