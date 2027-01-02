@@ -98,11 +98,9 @@ jobs:
         uses: ./.github/actions/setup-pnpm
 
       - name: Install dependencies
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm --filter carbon-components-ember generate
+        run: pnpm install --frozen-lockfile
 
-      # The builds generate the barrels again, so a stale one would ship.
+      # Installing wrote them again, as packing does, so a stale one would ship.
       - name: Check the generated barrels are committed
         run: |
           if [ -n "$(git status --porcelain -- carbon-components-ember/src)" ]; then
@@ -187,7 +185,6 @@ jobs:
           pnpm install --frozen-lockfile
           # pnpm's side-effects cache can skip playwright-chromium's install script on a store cache hit, even though the browsers it downloads live outside the store and don't persist across runners.
           pnpm --filter carbon-components-ember exec playwright install chromium
-          pnpm --filter carbon-components-ember generate
 
       # The scenarios below run the tests without the leak checks.
       - name: Run tests, and fail those that leave something behind
@@ -218,9 +215,7 @@ jobs:
           pnpm --filter test-app exec playwright install chromium
 
       - name: Build the package
-        run: |
-          pnpm --filter carbon-components-ember generate
-          pnpm --filter carbon-components-ember build
+        run: pnpm --filter carbon-components-ember build
 
       - name: Check types
         run: pnpm --filter test-app lint:types
@@ -305,7 +300,6 @@ jobs:
           pnpm install --no-frozen-lockfile
           # See the same step's comment in the `test` job above.
           pnpm --filter carbon-components-ember exec playwright install chromium
-          pnpm --filter carbon-components-ember generate
 
       - name: Run tests
         if: needs.changes.outputs.addon == 'true'

@@ -26,9 +26,7 @@ jobs:
         uses: ./.github/actions/setup-pnpm
 
       - name: Install dependencies
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm --filter carbon-components-ember generate
+        run: pnpm install --frozen-lockfile
 
       - name: Build Storybook
         run: pnpm build:storybook

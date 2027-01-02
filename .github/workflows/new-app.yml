@@ -49,7 +49,6 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           cd carbon-components-ember
-          pnpm generate
           pnpm build
           pnpm --config.ignore-scripts=true pack --out "$RUNNER_TEMP/carbon-components-ember.tgz"
 

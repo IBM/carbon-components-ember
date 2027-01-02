@@ -113,6 +113,7 @@
     "lint:js:fix": "eslint . --fix",
     "lint:publish": "pnpm build && publint run --level error",
     "lint:types": "ember-tsc --noEmit",
+    "prepare": "pnpm generate",
     "prepack": "pnpm generate && rollup --config && pnpm build:skill",
     "start": "vite dev",
     "test": "vite build --mode=development --out-dir dist-tests && testem --file testem.cjs ci --port 0",

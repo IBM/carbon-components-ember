@@ -105,7 +105,6 @@ jobs:
           pnpm install --frozen-lockfile
           # See the same step's comment in the `test` job above.
           pnpm --filter carbon-components-ember exec playwright install chromium
-          pnpm --filter carbon-components-ember generate
 
       - name: Download main's story screenshots
         if: needs.changes.outputs.screenshots-run
@@ -183,9 +182,7 @@ jobs:
         uses: ./.github/actions/setup-pnpm
 
       - name: Install dependencies
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm --filter carbon-components-ember generate
+        run: pnpm install --frozen-lockfile
 
       - name: Build Storybook
         run: pnpm build:storybook
