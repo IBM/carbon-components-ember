@@ -45,7 +45,6 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm --filter carbon-components-ember exec playwright install --with-deps ${{ matrix.browser }}
-          pnpm --filter carbon-components-ember generate
 
       - name: Test stories
         env:

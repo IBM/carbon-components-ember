@@ -50,6 +50,7 @@ jobs:
           build() {
             cd "$1"
             pnpm install --frozen-lockfile
+            # A base from before `prepare` did it needs this.
             pnpm --filter carbon-components-ember generate
             pnpm --filter carbon-components-ember build
             pnpm --filter test-app build

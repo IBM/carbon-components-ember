@@ -2,12 +2,18 @@
  * Writes an Ember component for each `@carbon/icons` icon into
  * src/components/icons/, and the module declarations for their SVG data
  * into unpublished-development-types/carbon-icons.d.ts. barrels.mjs then
- * exports them from `carbon-components-ember/icons`.
+ * exports them from `carbon-components-ember/icons`. `pnpm install` runs both,
+ * so they write only the files that change: a running Storybook or test page
+ * reloads for each one.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+
+import { writeIfChanged } from './write-if-changed.mjs';
+
+const ICONS = './src/components/icons';
 
 // An icon size's drawing, to tell which sizes have artwork of their own.
 async function artwork(iconPath, size) {
@@ -76,10 +82,10 @@ type Icon = {
     iconNames[commonPath] = name.replace('Glyph', '');
   }
 
-  // Start clean, so icons renamed or removed upstream don't leave stale files.
-  fs.rmSync('./src/components/icons', { recursive: true, force: true });
-  fs.mkdirSync('./src/components/icons', { recursive: true });
-  fs.writeFileSync('./src/components/icons/.gitkeep', 'auto generated icons\n');
+  fs.mkdirSync(ICONS, { recursive: true });
+  writeIfChanged(`${ICONS}/.gitkeep`, 'auto generated icons\n');
+
+  const written = new Set(['.gitkeep']);
 
   for (const [icon, sizes] of Object.entries(icons)) {
     // As in @carbon/icons-react: a size with no artwork of its own scales the
@@ -130,7 +136,15 @@ export default class ${iconNames[icon]} extends Icon {
       .replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())
       .replace(/^-/, '');
 
-    fs.writeFileSync(`./src/components/icons/${dashed}.ts`, content);
+    writeIfChanged(`${ICONS}/${dashed}.ts`, content);
+    written.add(`${dashed}.ts`);
+  }
+
+  // Icons renamed or removed upstream.
+  for (const file of fs.readdirSync(ICONS)) {
+    if (!written.has(file)) {
+      fs.rmSync(`${ICONS}/${file}`, { recursive: true });
+    }
   }
 
   for (const [, fullPath] of matchList) {
@@ -138,7 +152,7 @@ export default class ${iconNames[icon]} extends Icon {
     typesContent += `declare module '${fullPath}' { export default {} as Icon };\n`;
   }
 
-  fs.writeFileSync(
+  writeIfChanged(
     './unpublished-development-types/carbon-icons.d.ts',
     typesContent,
   );

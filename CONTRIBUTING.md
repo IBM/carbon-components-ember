@@ -10,8 +10,9 @@ Before you start on an issue, check that nobody has taken it: it has no assignee
 
 1. Clone the repository, or your fork if you can't push to it: `git clone https://github.com/IBM/carbon-components-ember.git`, then `cd carbon-components-ember`.
 2. Install pnpm 10 or later if you don't have it ([pnpm.io/installation](https://pnpm.io/installation)). Here it switches itself to the version `package.json#packageManager` pins, downloads the Node that `devEngines.runtime` pins, and runs every script with that Node, whatever Node you have. npm and npx refuse to run in the repository unless your Node matches, so use `pnpm exec` and `pnpm dlx`.
-3. `pnpm install`. It also downloads the Chromium the tests run in. Its warning about peer dependencies is expected.
-4. `pnpm --filter carbon-components-ember generate`. It writes the icon components, which aren't committed, and the barrels (`src/components.ts` and the others), which are. Run it again when you pull a Carbon upgrade, and after you add a component, then commit the barrel it changed.
+3. `pnpm install`. It also downloads the Chromium the tests run in, and writes the icon components, which aren't committed. Its warning about peer dependencies is expected.
+
+After you add, rename or remove a component, run `pnpm --filter carbon-components-ember generate` and commit the barrel it changed (`src/components.ts` or one of the others).
 
 The root `package.json` has the scripts that run from the root, such as `pnpm test`, `pnpm lint` and `pnpm storybook`. The addon's others, such as `generate`, run as `pnpm --filter carbon-components-ember <script>`, or as `pnpm <script>` inside `carbon-components-ember/`.
 

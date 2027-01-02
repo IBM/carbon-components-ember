@@ -11,6 +11,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { writeIfChanged } from './write-if-changed.mjs';
+
 function createIndexFiles() {
   // Sorted, so the generated barrels are the same on every OS.
   const files = fs.readdirSync('./src', { recursive: true }).sort();
@@ -129,7 +131,7 @@ function writeBarrel(components, file) {
     );
   }
 
-  fs.writeFileSync(file, lines.join('\n'));
+  writeIfChanged(file, lines.join('\n'));
 }
 
 createIndexFiles();
