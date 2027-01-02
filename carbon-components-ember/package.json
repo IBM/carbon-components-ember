@@ -1,6 +1,6 @@
 {
   "name": "carbon-components-ember",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "IBM's Carbon Design System for Ember, in parity with Carbon React",
   "keywords": [
     "ember-addon",
